@@ -3,29 +3,25 @@
 # HELM and the operability checker read the connection-aware load decomposition
 # through BMOPFTools' public `load_components` API (the same decomposition its
 # linearized Y-bus and OPF load constraints use). The remaining private imports
-# are node typing, pair stamping and neutral/phase identification. Keep every
+# are node typing and neutral/phase identification. Keep every
 # private import in this file so an upstream change fails in one obvious place.
-using BMOPFTools: LoadComponent, load_components, load_power, load_admittance
-using BMOPFTools: _Node, _stamp_pair!, _neutral_terminal, _neutral_labels,
-    _neutral_pos, _phase_positions, _DEFAULT_CONFIG
-
-# `load_power` rejects a non-finite voltage magnitude. Diagnostic records are
-# also written for diverged candidates, where the power is reported as NaN.
-_load_power(component::LoadComponent, magnitude::Real; constant_impedance::Bool=true) =
-    isfinite(magnitude) ? load_power(component, magnitude; constant_impedance) :
-        complex(NaN, NaN)
+using BMOPFTools: LoadComponent, load_components, load_power, load_admittance,
+    load_law_terms, load_node_indices, stamp_load_admittance!
+using BMOPFTools: _Node, _neutral_terminal, _neutral_labels, _neutral_pos,
+    _phase_positions, _DEFAULT_CONFIG
 
 # Transformer representation, shunts and domain validation are owned by the
 # public ybus_augmented API. HELM consumes its full bordered matrix directly;
 # it needs no private transformer classification or primitive reconstruction.
 
 const _OPERABILITY_UPSTREAM_ADAPTER_VERSION =
-    "bmopftools-0.1.0-public-load-components/v2"
+    "bmopftools-0.1.0-public-load-components/v3"
 const _OPERABILITY_UPSTREAM_PRIVATE_IMPORTS = (
-    "_Node", "_stamp_pair!", "_neutral_terminal", "_neutral_labels",
-    "_neutral_pos", "_phase_positions", "_DEFAULT_CONFIG")
+    "_Node", "_neutral_terminal", "_neutral_labels", "_neutral_pos",
+    "_phase_positions", "_DEFAULT_CONFIG")
 const _OPERABILITY_UPSTREAM_PUBLIC_LOAD_API = (
-    "LoadComponent", "load_components", "load_power", "load_admittance")
+    "LoadComponent", "load_components", "load_power", "load_admittance",
+    "load_law_terms", "load_node_indices", "stamp_load_admittance!")
 
 """
     operability_upstream_audit()
@@ -34,7 +30,7 @@ Return the compatibility boundary used by the native operability and HELM
 implementations. The record is intentionally explicit: the pinned upstream
 release provides the public `ybus_linearized` equilibrium seam and the public
 `load_components` load decomposition; the remaining private imports (node
-typing, pair stamping, neutral and phase identification) are isolated here.
+typing, neutral and phase identification) are isolated here.
 The record is provenance, not a claim that generator, IBR, or controller
 equations are included in the native static closure.
 """

@@ -199,15 +199,11 @@ end
 # κ = −j·b (conj(P + jQ) = P − jQ).
 function _helm_current_terms(c::LoadComponent)
     acc = Dict{Float64,ComplexF64}()
-    add!(γ, κ) = iszero(κ) || (acc[γ] = get(acc, γ, 0.0im) + κ)
-    for (law, rot) in ((c.p, 1.0 + 0.0im), (c.q, -1.0im))
-        if law.exponential === nothing
-            add!(0.0, rot * law.constant)
-            add!(1.0, rot * law.linear)
-        else
-            (; scale, exponent) = law.exponential
-            add!(exponent, rot * scale / c.v_nominal^exponent)
-        end
+    for (law, rot) in ((c.p, 1.0 + 0.0im), (c.q, -1.0im)),
+        term in load_law_terms(law; constant_impedance=false)
+        # An exponential law is returned even when its coefficient is zero.
+        iszero(term.coefficient) && continue
+        acc[term.exponent] = get(acc, term.exponent, 0.0im) + rot * term.coefficient
     end
     Tuple{ComplexF64,Float64}[(κ, γ) for (γ, κ) in sort!(collect(acc); by=first)]
 end
@@ -597,13 +593,11 @@ function helm_series(net::Dict{String,Any}; config=_DEFAULT_CONFIG,
 
     # ── loads: constant-Z admittances and law-current sub-loads ──────────────
     subs = [(c.load_id, c) for c in load_components(net)]
-    endpoints(c) = (get(aug.index, c.positive, 0),
-                    c.negative === nothing ? 0 : get(aug.index, c.negative, 0))
+    endpoints(c) = load_node_indices(c, aug.index)
 
     Iz = Int[]; Jz = Int[]; Vz = ComplexF64[]
     for (_, sl) in subs
-        gp, gn = endpoints(sl)
-        _stamp_pair!(Iz, Jz, Vz, gp, gn, load_admittance(sl))
+        stamp_load_admittance!(Iz, Jz, Vz, sl, aug.index)
     end
     YZ = sparse(Iz, Jz, Vz, n, n)
     padn(Y) = blockdiag(Y, spzeros(ComplexF64, m + r, m + r))
@@ -616,7 +610,7 @@ function helm_series(net::Dict{String,Any}; config=_DEFAULT_CONFIG,
     Ygerm, Yrhs = if embedding === :load_scaling
         spzeros(ComplexF64, n, n), YZ
     else
-        Yg = _helm_germ_admittance(Kbase, YZ, law, endpoints, keep, Fidx, VF,
+        Yg = _helm_germ_admittance(Kbase, YZ, law, aug.index, keep, Fidx, VF,
                                    Erhs, posU, n, Vsrc, padn,
                                    _neutral_labels(net))
         YZ + Yg, -Yg
@@ -773,7 +767,7 @@ end
 # loaded) network where that network is solvable and the pair is energized,
 # else the sub-load's nominal voltage, else the largest source phasor (×√3
 # for a pair of two non-earth, non-neutral terminals).
-function _helm_germ_admittance(Kbase, YZ, law, endpoints, keep, Fidx, VF, Erhs,
+function _helm_germ_admittance(Kbase, YZ, law, index, keep, Fidx, VF, Erhs,
                                posU, n, Vsrc, padn, nlabels)
     x_nl = nothing
     try
@@ -789,7 +783,7 @@ function _helm_germ_admittance(Kbase, YZ, law, endpoints, keep, Fidx, VF, Erhs,
                 Vfix[gi]
     Ig = Int[]; Jg = Int[]; Vg = ComplexF64[]
     for (_, sl, terms) in law
-        gp, gn = endpoints(sl)
+        gp, gn = load_node_indices(sl, index)
         vref = abs(vnode(gp) - vnode(gn))
         if !(isfinite(vref) && vref > 1e-6 * max(Vsrc, 1.0))
             vref = sl.v_nominal !== nothing ? sl.v_nominal :
@@ -797,7 +791,7 @@ function _helm_germ_admittance(Kbase, YZ, law, endpoints, keep, Fidx, VF, Erhs,
         end
         yg = _helm_law_current(terms, complex(vref)) / vref
         iszero(yg) && continue
-        _stamp_pair!(Ig, Jg, Vg, gp, gn, yg)
+        stamp_load_admittance!(Ig, Jg, Vg, sl, index; admittance=yg)
     end
     sparse(Ig, Jg, Vg, n, n)
 end
