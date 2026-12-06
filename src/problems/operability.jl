@@ -788,39 +788,39 @@ function _operability_node_derivative(lin, meta, dx)
     _operability_node_map(lin, dV)
 end
 
-function _operability_connection_power_slope(sl, magnitude)
+function _operability_connection_power_slope(c, magnitude)
     magnitude == 0.0 && return 0.0im
     h = 1e-6 * max(abs(magnitude), 1.0)
-    (_subload_S(sl, magnitude + h) - _subload_S(sl, max(magnitude - h, 0.0))) /
+    (_load_power(c, magnitude + h) - _load_power(c, max(magnitude - h, 0.0))) /
         (magnitude + h - max(magnitude - h, 0.0))
 end
 
-function _operability_connection_power_slope_analytic(sl, magnitude)
+function _operability_connection_power_slope_analytic(c, magnitude)
     magnitude < 0.0 && throw(ArgumentError("voltage magnitude must be nonnegative"))
-    component_derivative(t) = if t.nl === nothing
-        2.0 * t.cW * magnitude + t.cs
+    law_derivative(law) = if law.exponential === nothing
+        2.0 * law.quadratic * magnitude + law.linear
     elseif magnitude == 0.0
-        γ = t.nl[2]
-        γ == 1.0 ? t.nl[1] / sl.Vnom : (γ > 1.0 ? 0.0 : Inf)
+        (; scale, exponent) = law.exponential
+        exponent == 1.0 ? scale / c.v_nominal : (exponent > 1.0 ? 0.0 : Inf)
     else
-        γ = t.nl[2]
-        t.nl[1] * γ / sl.Vnom * (magnitude / sl.Vnom)^(γ - 1.0)
+        (; scale, exponent) = law.exponential
+        scale * exponent / c.v_nominal * (magnitude / c.v_nominal)^(exponent - 1.0)
     end
-    component_derivative(sl.pt) + im * component_derivative(sl.qt)
+    law_derivative(c.p) + im * law_derivative(c.q)
 end
 
-function _operability_subload_nz_power_slope_analytic(sl, magnitude)
+function _operability_component_nz_power_slope_analytic(c, magnitude)
     magnitude < 0.0 && throw(ArgumentError("voltage magnitude must be nonnegative"))
-    component_derivative(t) = if t.nl === nothing
-        t.cs
+    law_derivative(law) = if law.exponential === nothing
+        law.linear
     elseif magnitude == 0.0
-        γ = t.nl[2]
-        γ == 1.0 ? t.nl[1] / sl.Vnom : (γ > 1.0 ? 0.0 : Inf)
+        (; scale, exponent) = law.exponential
+        exponent == 1.0 ? scale / c.v_nominal : (exponent > 1.0 ? 0.0 : Inf)
     else
-        γ = t.nl[2]
-        t.nl[1] * γ / sl.Vnom * (magnitude / sl.Vnom)^(γ - 1.0)
+        (; scale, exponent) = law.exponential
+        scale * exponent / c.v_nominal * (magnitude / c.v_nominal)^(exponent - 1.0)
     end
-    component_derivative(sl.pt) + im * component_derivative(sl.qt)
+    law_derivative(c.p) + im * law_derivative(c.q)
 end
 
 function _operability_analytic_jacobian(net::Dict{String,Any}, lin, meta, x)
@@ -831,17 +831,17 @@ function _operability_analytic_jacobian(net::Dict{String,Any}, lin, meta, x)
         (local_index, global_index) in enumerate(meta.free))
     dR_re = ComplexF64.(lin.Y[meta.free, meta.free])
     dR_im = im .* dR_re
-    for load in values(get(net, "load", Dict()))
-        for sl in _load_subloads(load, net)
-            pi = get(lin.index, sl.pos, 0)
-            ni = sl.neg === nothing ? 0 : get(lin.index, sl.neg, 0)
+    for id in keys(get(net, "load", Dict()))
+        for c in load_components(net, String(id))
+            pi = get(lin.index, c.positive, 0)
+            ni = c.negative === nothing ? 0 : get(lin.index, c.negative, 0)
             vp = pi == 0 ? 0.0im : V[pi]
             vn = ni == 0 ? 0.0im : V[ni]
             u = vp - vn
             a = abs(u)
             a > 0.0 || return nothing
-            s = ComplexF64(_subload_S_nz(sl, a))
-            ds = ComplexF64(_operability_subload_nz_power_slope_analytic(sl, a))
+            s = _load_power(c, a; constant_impedance=false)
+            ds = ComplexF64(_operability_component_nz_power_slope_analytic(c, a))
             all(isfinite, (real(s), imag(s), real(ds), imag(ds))) || return nothing
             k = conj(s) / a^2
             dk = conj(ds) / a^2 - 2.0 * conj(s) / a^3
@@ -880,23 +880,23 @@ end
 
 function _operability_load_records(net, vmap; dvmap=nothing, uniform_scale=false)
     records = Dict{String,Any}()
-    for (id_raw, load) in sort!(collect(get(net, "load", Dict())); by=x -> String(x[1]))
-        id = String(id_raw)
-        for (k, sl) in enumerate(_load_subloads(load, net))
-            vp = get(vmap, sl.pos, 0.0im)
-            vn = sl.neg === nothing ? 0.0im : get(vmap, sl.neg, 0.0im)
+    for id in sort!(String.(collect(keys(get(net, "load", Dict())))))
+        for c in load_components(net, id)
+            k = c.index
+            vp = get(vmap, c.positive, 0.0im)
+            vn = c.negative === nothing ? 0.0im : get(vmap, c.negative, 0.0im)
             dv = dvmap === nothing ? 0.0im :
-                (get(dvmap, sl.pos, 0.0im) -
-                 (sl.neg === nothing ? 0.0im : get(dvmap, sl.neg, 0.0im)))
+                (get(dvmap, c.positive, 0.0im) -
+                 (c.negative === nothing ? 0.0im : get(dvmap, c.negative, 0.0im)))
             u = vp - vn; mag = abs(u)
             dmag = dvmap === nothing || mag == 0 ? NaN : real(conj(u) * dv) / mag
             angle = mag == 0.0 ? NaN : atan(imag(u), real(u))
             dangle = dvmap === nothing || mag == 0.0 ? NaN : imag(conj(u) * dv) / mag^2
-            requested = ComplexF64(sl.p0 + im * sl.q0)
-            realized = ComplexF64(_subload_S(sl, mag))
-            local_dS_dmag_fd = ComplexF64(_operability_connection_power_slope(sl, mag))
+            requested = complex(c.p_nominal, c.q_nominal)
+            realized = _load_power(c, mag)
+            local_dS_dmag_fd = ComplexF64(_operability_connection_power_slope(c, mag))
             local_dS_dmag_analytic = ComplexF64(
-                _operability_connection_power_slope_analytic(sl, mag))
+                _operability_connection_power_slope_analytic(c, mag))
             derivative_error = abs(local_dS_dmag_analytic - local_dS_dmag_fd)
             derivative_scale = max(1.0, abs(local_dS_dmag_analytic),
                                    abs(local_dS_dmag_fd))
@@ -932,7 +932,7 @@ function _operability_load_records(net, vmap; dvmap=nothing, uniform_scale=false
             key = "$id/$k"
             records[key] = Dict{String,Any}(
                 "load" => id, "connection_index" => k,
-                "positive" => sl.pos, "negative" => sl.neg,
+                "positive" => c.positive, "negative" => c.negative,
                 "voltage" => ComplexF64(u), "magnitude" => mag,
                 "angle" => angle, "angle_units" => "radians",
                 "requested_power" => requested, "realized_power" => realized,
@@ -1255,32 +1255,32 @@ function _operability_fixed_point_certificate(net::Dict{String,Any}, lin, meta,
     local_index = Dict{Int,Int}(gi => li for
         (li, gi) in enumerate(meta.free))
     edges = NamedTuple[]
-    for (id_raw, load) in sort!(collect(get(net, "load", Dict())); by=x -> String(x[1]))
-        id = String(id_raw)
-        for (k, sl) in enumerate(_load_subloads(load, net))
+    for id in sort!(String.(collect(keys(get(net, "load", Dict())))))
+        for c in load_components(net, id)
+            k = c.index
             # The constant-Z component has already been absorbed into Y. The
             # remaining terms are represented as current-law Lipschitz terms.
             terms = NamedTuple[]
-            s = ComplexF64(sl.pt.cc + im * sl.qt.cc)
+            s = complex(c.p.constant, c.q.constant)
             abs(s) > 0.0 && push!(terms,
                 (kind=:constant_power, coefficient=abs(s), gamma=0.0))
-            current_coefficient = abs(sl.pt.cs + im * sl.qt.cs)
+            current_coefficient = abs(complex(c.p.linear, c.q.linear))
             current_coefficient > 0.0 && push!(terms,
                 (kind=:constant_current, coefficient=current_coefficient, gamma=1.0))
-            for component in (sl.pt, sl.qt)
-                component.nl === nothing && continue
-                coefficient, gamma = component.nl
-                if !(isfinite(Float64(coefficient)) && isfinite(Float64(gamma)))
+            for law in (c.p, c.q)
+                law.exponential === nothing && continue
+                (; scale, exponent) = law.exponential
+                if !(isfinite(scale) && isfinite(exponent))
                     push!(reasons, "load $(repr(id))/$k has non-finite exponential parameters")
                     continue
                 end
-                coefficient_abs = abs(Float64(coefficient)) / sl.Vnom^Float64(gamma)
+                coefficient_abs = abs(scale) / c.v_nominal^exponent
                 coefficient_abs > 0.0 && push!(terms,
-                    (kind=:exponential, coefficient=coefficient_abs, gamma=Float64(gamma)))
+                    (kind=:exponential, coefficient=coefficient_abs, gamma=exponent))
             end
             isempty(terms) && continue
-            pi = get(lin.index, sl.pos, 0)
-            ni = sl.neg === nothing ? 0 : get(lin.index, sl.neg, 0)
+            pi = get(lin.index, c.positive, 0)
+            ni = c.negative === nothing ? 0 : get(lin.index, c.negative, 0)
             a = zeros(Float64, nf)
             haskey(local_index, pi) && (a[local_index[pi]] += 1.0)
             haskey(local_index, ni) && (a[local_index[ni]] -= 1.0)
@@ -1289,7 +1289,7 @@ function _operability_fixed_point_certificate(net::Dict{String,Any}, lin, meta,
             vp = pi == 0 ? 0.0im : wfull[pi]
             vn = ni == 0 ? 0.0im : wfull[ni]
             dv0 = vp - vn
-            push!(edges, (key="$id/$k", pos=sl.pos, neg=sl.neg, sl=sl,
+            push!(edges, (key="$id/$k", pos=c.positive, neg=c.negative, component=c,
                 terms=terms, dv0=dv0, a=a, anorm=anorm,
                 zalpha=abs.(zsolve(a))))
         end
@@ -1640,9 +1640,9 @@ function _operability_fixed_point_certificate(net::Dict{String,Any}, lin, meta,
     end
     chosen_region = chosen === nothing ? nothing : chosen[1]
     if chosen !== nothing
-        current_jacobian(sl, dv) = begin
+        current_jacobian(c, dv) = begin
             h = 1e-6 * max(abs(dv), 1.0)
-            current(z) = conj(_subload_S_nz(sl, abs(z))) / conj(z)
+            current(z) = conj(_load_power(c, abs(z); constant_impedance=false)) / conj(z)
             plus_r = (current(dv + h) - current(dv - h)) / (2h)
             plus_i = (current(dv + im * h) - current(dv - im * h)) / (2h)
             [real(plus_r) real(plus_i); imag(plus_r) imag(plus_i)]
@@ -1656,7 +1656,7 @@ function _operability_fixed_point_certificate(net::Dict{String,Any}, lin, meta,
             ratios = Float64[]; numerical = Float64[]; bounds = Float64[]
             for radius in radii
                 dv = radius * edge.dv0 / abs(edge.dv0)
-                numerical_norm = opnorm(current_jacobian(edge.sl, dv), 2)
+                numerical_norm = opnorm(current_jacobian(edge.component, dv), 2)
                 bound = sum(term_bounds(term, radius, radius)[2]
                             for term in edge.terms)
                 ratio = bound == 0.0 ? 0.0 : numerical_norm / bound

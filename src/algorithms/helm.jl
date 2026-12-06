@@ -197,16 +197,16 @@ end
 # Current-law terms of a sub-load excluding its constant-impedance part:
 # I_drawn = Σ κ·|ΔV|^γ / conj(ΔV). The P family contributes κ = a, the Q family
 # κ = −j·b (conj(P + jQ) = P − jQ).
-function _helm_current_terms(sl::_SubLoad)
+function _helm_current_terms(c::LoadComponent)
     acc = Dict{Float64,ComplexF64}()
     add!(γ, κ) = iszero(κ) || (acc[γ] = get(acc, γ, 0.0im) + κ)
-    for (t, rot) in ((sl.pt, 1.0 + 0.0im), (sl.qt, -1.0im))
-        if t.nl === nothing
-            add!(0.0, rot * t.cc)
-            add!(1.0, rot * t.cs)
+    for (law, rot) in ((c.p, 1.0 + 0.0im), (c.q, -1.0im))
+        if law.exponential === nothing
+            add!(0.0, rot * law.constant)
+            add!(1.0, rot * law.linear)
         else
-            base, γ = t.nl
-            add!(Float64(γ), rot * base / sl.Vnom^γ)
+            (; scale, exponent) = law.exponential
+            add!(exponent, rot * scale / c.v_nominal^exponent)
         end
     end
     Tuple{ComplexF64,Float64}[(κ, γ) for (γ, κ) in sort!(collect(acc); by=first)]
@@ -596,18 +596,14 @@ function helm_series(net::Dict{String,Any}; config=_DEFAULT_CONFIG,
     Vsrc = maximum(abs, vcat(VF, [sr.E for sr in srows]); init=0.0)
 
     # ── loads: constant-Z admittances and law-current sub-loads ──────────────
-    loads = get(net, "load", Dict())
-    subs = Tuple{String,_SubLoad}[]
-    for lid in sort!(collect(String.(keys(loads))))
-        append!(subs, (lid, sl) for sl in _load_subloads(loads[lid], net))
-    end
-    endpoints(sl) = (get(aug.index, sl.pos, 0),
-                     sl.neg === nothing ? 0 : get(aug.index, sl.neg, 0))
+    subs = [(c.load_id, c) for c in load_components(net)]
+    endpoints(c) = (get(aug.index, c.positive, 0),
+                    c.negative === nothing ? 0 : get(aug.index, c.negative, 0))
 
     Iz = Int[]; Jz = Int[]; Vz = ComplexF64[]
     for (_, sl) in subs
         gp, gn = endpoints(sl)
-        _stamp_pair!(Iz, Jz, Vz, gp, gn, _subload_yz(sl))
+        _stamp_pair!(Iz, Jz, Vz, gp, gn, load_admittance(sl))
     end
     YZ = sparse(Iz, Jz, Vz, n, n)
     padn(Y) = blockdiag(Y, spzeros(ComplexF64, m + r, m + r))
@@ -716,7 +712,7 @@ function helm_series(net::Dict{String,Any}; config=_DEFAULT_CONFIG,
         dv = (gp == 0 ? 0.0im : Vfull[gp]) - (gn == 0 ? 0.0im : Vfull[gn])
         a = abs(dv)
         a > 0 || continue
-        Iload = conj(_subload_S(sl, a)) / conj(dv)      # drawn into the load
+        Iload = conj(load_power(sl, a)) / conj(dv)      # drawn into the load
         Iscale = max(Iscale, abs(Iload))
         gp != 0 && (mis[gp] += Iload)                   # injection = −draw
         gn != 0 && (mis[gn] -= Iload)
@@ -796,8 +792,8 @@ function _helm_germ_admittance(Kbase, YZ, law, endpoints, keep, Fidx, VF, Erhs,
         gp, gn = endpoints(sl)
         vref = abs(vnode(gp) - vnode(gn))
         if !(isfinite(vref) && vref > 1e-6 * max(Vsrc, 1.0))
-            vref = sl.Vnom != 1.0 ? sl.Vnom :
-                   (gn != 0 && !(sl.neg[2] in nlabels) ? sqrt(3.0) : 1.0) * Vsrc
+            vref = sl.v_nominal !== nothing ? sl.v_nominal :
+                   (gn != 0 && !(sl.negative[2] in nlabels) ? sqrt(3.0) : 1.0) * Vsrc
         end
         yg = _helm_law_current(terms, complex(vref)) / vref
         iszero(yg) && continue
