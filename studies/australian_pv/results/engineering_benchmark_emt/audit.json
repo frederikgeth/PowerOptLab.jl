@@ -1,0 +1,741 @@
+{
+  "accepted": true,
+  "checks": 13578,
+  "cases": {
+    "nominal_local_mean_vv_vw_pv_ld24_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.045376085243543446,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.8108456284324155,
+        "failed_engineering_checks": []
+      }
+    },
+    "nominal_local_worst_vv_vw_pv_ld2050_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.04588742576839073,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.8526620176694104,
+        "failed_engineering_checks": []
+      }
+    },
+    "nominal_local_sequence_vv_vw_pv_ld1668_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.045816728594690964,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.8108671034917507,
+        "failed_engineering_checks": []
+      }
+    },
+    "nominal_local_phase_vv_vw_pv_ld868_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.20328299668256225,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.8276714813761767,
+        "failed_engineering_checks": []
+      }
+    },
+    "nominal_opf_equal_service_mean_vv_vw_pv_ld24_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.04537608531833579,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.810845635110298,
+        "failed_engineering_checks": []
+      }
+    },
+    "nominal_opf_equal_service_worst_vv_vw_pv_ld2050_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.045887425868939145,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.8526620260896953,
+        "failed_engineering_checks": []
+      }
+    },
+    "nominal_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.045816728668641775,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.810867110056119,
+        "failed_engineering_checks": []
+      }
+    },
+    "nominal_opf_equal_service_phase_vv_vw_pv_ld868_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.20328300892623027,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.827671489980984,
+        "failed_engineering_checks": []
+      }
+    },
+    "nominal_opf_vv_released_mean_vv_vw_pv_ld24_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.0447120624753224,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.7392249752540736,
+        "failed_engineering_checks": []
+      }
+    },
+    "nominal_opf_vv_released_worst_vv_vw_pv_ld2050_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.0446857175975344,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.7362774469806683,
+        "failed_engineering_checks": []
+      }
+    },
+    "nominal_opf_vv_released_sequence_vv_vw_pv_ld1668_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.04518135621226583,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.741609640039004,
+        "failed_engineering_checks": []
+      }
+    },
+    "nominal_opf_vv_released_phase_vv_vw_pv_ld868_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.010642803139304574,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.739153147466366,
+        "failed_engineering_checks": []
+      }
+    },
+    "high_source_local_mean_vv_vw_pv_ld24_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.04952193076841478,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.90027920137618,
+        "failed_engineering_checks": []
+      }
+    },
+    "high_source_local_worst_vv_vw_pv_ld2050_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.05071632236177941,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.986916130083014,
+        "failed_engineering_checks": []
+      }
+    },
+    "high_source_local_sequence_vv_vw_pv_ld1668_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.04990108063753208,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.899720817275277,
+        "failed_engineering_checks": []
+      }
+    },
+    "high_source_local_phase_vv_vw_pv_ld868_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.22207703727422137,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.9207746042675207,
+        "failed_engineering_checks": []
+      }
+    },
+    "high_source_opf_equal_service_mean_vv_vw_pv_ld24_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.04952193096509083,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.9002792159857615,
+        "failed_engineering_checks": []
+      }
+    },
+    "high_source_opf_equal_service_worst_vv_vw_pv_ld2050_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.050716322580555806,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.9869161461269784,
+        "failed_engineering_checks": []
+      }
+    },
+    "high_source_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.049901080833504134,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.8997208318268304,
+        "failed_engineering_checks": []
+      }
+    },
+    "high_source_opf_equal_service_phase_vv_vw_pv_ld868_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.22207704216380544,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.9207746195992326,
+        "failed_engineering_checks": []
+      }
+    },
+    "high_source_opf_vv_released_mean_vv_vw_pv_ld24_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.04481633009012136,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.51712293526785,
+        "failed_engineering_checks": []
+      }
+    },
+    "high_source_opf_vv_released_worst_vv_vw_pv_ld2050_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.04504990100675049,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.564019863748711,
+        "failed_engineering_checks": []
+      }
+    },
+    "high_source_opf_vv_released_sequence_vv_vw_pv_ld1668_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.045259311501591286,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.519429310944287,
+        "failed_engineering_checks": []
+      }
+    },
+    "high_source_opf_vv_released_phase_vv_vw_pv_ld868_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.5086290804193073,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.6578672723189682,
+        "failed_engineering_checks": []
+      }
+    },
+    "rotated_unbalance_local_mean_vv_vw_pv_ld24_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.09543386879153218,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.8107463437289137,
+        "failed_engineering_checks": []
+      }
+    },
+    "rotated_unbalance_local_worst_vv_vw_pv_ld2050_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.09968137603441793,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.9715554853981545,
+        "failed_engineering_checks": []
+      }
+    },
+    "rotated_unbalance_local_sequence_vv_vw_pv_ld1668_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.09476463134074627,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.8103321132318517,
+        "failed_engineering_checks": []
+      }
+    },
+    "rotated_unbalance_local_phase_vv_vw_pv_ld868_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.4806959308476725,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.902035695513513,
+        "failed_engineering_checks": []
+      }
+    },
+    "rotated_unbalance_opf_equal_service_mean_vv_vw_pv_ld24_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.09543386894697749,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.8107463504160246,
+        "failed_engineering_checks": []
+      }
+    },
+    "rotated_unbalance_opf_equal_service_worst_vv_vw_pv_ld2050_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.09968137634768263,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.9715554970748332,
+        "failed_engineering_checks": []
+      }
+    },
+    "rotated_unbalance_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.09476463149285932,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.8103321197900697,
+        "failed_engineering_checks": []
+      }
+    },
+    "rotated_unbalance_opf_equal_service_phase_vv_vw_pv_ld868_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.4806959587351827,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.90203571228868,
+        "failed_engineering_checks": []
+      }
+    },
+    "rotated_unbalance_opf_vv_released_mean_vv_vw_pv_ld24_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.09405677145181206,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.7387052436338344,
+        "failed_engineering_checks": []
+      }
+    },
+    "rotated_unbalance_opf_vv_released_worst_vv_vw_pv_ld2050_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.0940536191727176,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.7357671589975245,
+        "failed_engineering_checks": []
+      }
+    },
+    "rotated_unbalance_opf_vv_released_sequence_vv_vw_pv_ld1668_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.09345740036170345,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.741079497752737,
+        "failed_engineering_checks": []
+      }
+    },
+    "rotated_unbalance_opf_vv_released_phase_vv_vw_pv_ld868_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.014522758879089012,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 3.7410001146746334,
+        "failed_engineering_checks": []
+      }
+    },
+    "night_local_mean_vv_vw_pv_ld1291_load_b": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.020289693923020293,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 1.5029099075518142,
+        "failed_engineering_checks": []
+      }
+    },
+    "night_local_worst_vv_vw_pv_ld1446_load_c": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.02254153646506874,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 1.6725230094986696,
+        "failed_engineering_checks": []
+      }
+    },
+    "night_local_sequence_vv_vw_pv_ld1668_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.020180340483819625,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 1.4988150597026362,
+        "failed_engineering_checks": []
+      }
+    },
+    "night_local_phase_vv_vw_pv_ld248_load_b": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.23013025008035157,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 1.5476932877517446,
+        "failed_engineering_checks": []
+      }
+    },
+    "night_opf_equal_service_mean_vv_vw_pv_ld1291_load_b": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.020289694403411492,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 1.5029099415880234,
+        "failed_engineering_checks": []
+      }
+    },
+    "night_opf_equal_service_worst_vv_vw_pv_ld1446_load_c": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.022541536953840854,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 1.672523044384344,
+        "failed_engineering_checks": []
+      }
+    },
+    "night_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.020180340963708,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 1.4988150937873355,
+        "failed_engineering_checks": []
+      }
+    },
+    "night_opf_equal_service_phase_vv_vw_pv_ld248_load_b": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.23013025457067243,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 1.5476933224755929,
+        "failed_engineering_checks": []
+      }
+    },
+    "night_opf_vv_released_mean_vv_vw_pv_ld1970_load_c": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.00013633184978815145,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.27569663076441286,
+        "failed_engineering_checks": []
+      }
+    },
+    "night_opf_vv_released_worst_vv_vw_pv_ld2050_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.00013713179575723146,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.27570226857009184,
+        "failed_engineering_checks": []
+      }
+    },
+    "night_opf_vv_released_sequence_vv_vw_pv_ld626_load_c": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.0001359985037174231,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.2756949189412749,
+        "failed_engineering_checks": []
+      }
+    },
+    "night_opf_vv_released_phase_vv_vw_pv_ld1895_load_b": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 2.904025853477105e-05,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.3163609974247278,
+        "failed_engineering_checks": []
+      }
+    },
+    "oversized_dc_local_mean_vv_vw_pv_ld24_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.055373852605962275,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 4.350159848964187,
+        "failed_engineering_checks": []
+      }
+    },
+    "oversized_dc_local_worst_vv_vw_pv_ld2050_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.055419023619210646,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 4.343261047267042,
+        "failed_engineering_checks": []
+      }
+    },
+    "oversized_dc_local_sequence_vv_vw_pv_ld1668_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.055730538301494395,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 4.352280969163689,
+        "failed_engineering_checks": []
+      }
+    },
+    "oversized_dc_local_phase_vv_vw_pv_ld868_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.22505300332940087,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 4.363888359137746,
+        "failed_engineering_checks": []
+      }
+    },
+    "oversized_dc_opf_equal_service_mean_vv_vw_pv_ld24_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.0553746386414098,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 4.350363831781686,
+        "failed_engineering_checks": []
+      }
+    },
+    "oversized_dc_opf_equal_service_worst_vv_vw_pv_ld2050_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.05282893261922171,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 4.141911998900473,
+        "failed_engineering_checks": []
+      }
+    },
+    "oversized_dc_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.05573139936213315,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 4.352486609463569,
+        "failed_engineering_checks": []
+      }
+    },
+    "oversized_dc_opf_equal_service_phase_vv_vw_pv_ld868_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.2241909316720453,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 4.197116484206123,
+        "failed_engineering_checks": []
+      }
+    },
+    "oversized_dc_opf_vv_released_mean_vv_vw_pv_ld24_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.054689036673739005,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 4.301473394591835,
+        "failed_engineering_checks": []
+      }
+    },
+    "oversized_dc_opf_vv_released_worst_vv_vw_pv_ld2050_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.05464965147043242,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 4.3052354443944605,
+        "failed_engineering_checks": []
+      }
+    },
+    "oversized_dc_opf_vv_released_sequence_vv_vw_pv_ld1668_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.05532918197593101,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 4.303460510894748,
+        "failed_engineering_checks": []
+      }
+    },
+    "oversized_dc_opf_vv_released_phase_vv_vw_pv_ld868_load_a": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.9996611540174091,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 4.647896418060209,
+        "failed_engineering_checks": [
+          "dc_2omega_peak"
+        ]
+      }
+    }
+  },
+  "expectation_failures": [
+    {
+      "case_id": "oversized_dc_opf_vv_released_phase_vv_vw_pv_ld868_load_a",
+      "mode": "switched",
+      "expected": true,
+      "failed_engineering_checks": [
+        "dc_2omega_peak"
+      ]
+    }
+  ],
+  "scope": "independent metric, energy, RMS-limit, coverage and provenance reconstruction; mechanism agreement does not certify failed hardware bounds",
+  "input_sha256": "f60b7a20d1026aa42d92cb5ac099f5e20aa85e45d9d84dce01c93ed5e25531cd",
+  "results_sha256": "2321ba830b86aeaba42f15f69d0b5173887ed6cd7f599b9b69fef3f08095d17d"
+}

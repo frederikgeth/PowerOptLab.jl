@@ -76,7 +76,7 @@
         "src/components/inverter_service_allocation.jl": "95183c86dfb0db01be01ce170dac10436c8e8ad5fff61da230e6e1baaf9e219f",
         "src/components/ivq_battery.jl": "2e3f74858ef64f95ce8b7ed125f1e19db739bb7843edbb35e9f3e3dfaa649c95",
         "src/problems/inverter_control_study.jl": "56fff25c90a46de9a5c36b20eaabd2817ba61a5a5043d121073a6f43a7f0cddf",
-        "scripts/australian_pv/run.jl": "196703a60733230329e17c300175de125c316cbf01e178da023edb9acee124d1",
+        "scripts/australian_pv/run.jl": "64960ce1a1c786c2b2d3f08b65bce6ddef4b98cc1e211f569ffecc4d3d1c0497",
         "src/problems/parameter_estimation.jl": "61c0cd98dd1c1dfe21be96000354d748cde3ad5ccb9c77e1da3a11848a032365",
         "src/problems/inverse_carson.jl": "4fb49831f9ddc6339bec733c4399e3a979ed75ee9dae7ddde88296c820058d51",
         "scripts/enwl_advanced_ibr/common.jl": "22fc5aed51e469e8d314c39980fcc6fd8b4a02c7f664dfb2310f5944e37f3054",
@@ -178,7 +178,7 @@
     "network_sha256": "11fea1394d2fcdc1a563b87b4c2928e1edea49555d43c99ecf1cd7d7470d9fd7",
     "fixture_limits": "declared",
     "git_status": " D studies/australian_pv/results/engineering_benchmark/agreement.json\n D studies/australian_pv/results/engineering_benchmark/cases.csv\n D studies/australian_pv/results/engineering_benchmark/devices.csv\n D studies/australian_pv/results/engineering_benchmark/environment.json\n D studies/australian_pv/results/engineering_benchmark/rated_capability.csv\n D studies/australian_pv/results/engineering_benchmark/summary.json\n D studies/australian_pv/results/engineering_benchmark_legacy_fixture/cases.csv\n D studies/australian_pv/results/engineering_boundary_emt/comparison.csv\n",
-    "git_revision": "6b6997c5c7fd5bb3dc329ae50ca838b86308eb95",
+    "git_revision": "d88f121bb6eb15210cae89374120c9d6f7627db8",
     "scope": "matched physical/network limits and hardware; fixed-point PF and nonconvex local OPF; no global optimality, dynamic stability or regional conformity claim",
     "objectives": {
         "opf_vv_released": "maximum total POC active injection; Q free, local VV/VW commands released",

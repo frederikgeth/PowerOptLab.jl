@@ -21,16 +21,16 @@
   },
   "fixture_limits": "declared",
   "generation_julia": "1.12.6",
-  "generation_revision": "6b6997c5c7fd5bb3dc329ae50ca838b86308eb95",
+  "generation_revision": "d88f121bb6eb15210cae89374120c9d6f7627db8",
   "input_sha256": {
-    "results/engineering_benchmark/audit.json": "697da0bdc9314cb9a4a6d8d8c021f1bb935b6b7094f7eebe3fcb63a9d86d4fe9",
-    "results/engineering_benchmark/environment.json": "2bf04a13321c1f0292ea17c3c418077ca04b9e3afd9b34074209bcf79d88767a",
-    "results/engineering_benchmark_emt/matched_audit.json": "9ba67d1c84aef10719d9041f77e86142586f2125c51454205b911b8bcb57794e",
-    "results/engineering_benchmark_emt_inputs.json": "86b71c11835144756f1188f0b28e76cfb3ecd1b72c37c845a9a1c7fc8a98e544",
-    "results/engineering_boundary_emt/audit.json": "9599e4c46d6c47703688f6a8c9352acd2ece4bdb235df9fefa2b990624ac35e0",
-    "results/engineering_boundary_emt_inputs.json": "158da371efc7d2dd4560a1532835a622d90ab9fc241d9109c32c03f983e65538",
-    "results/engineering_domain_audit.json": "54081750e8a7ffcea9f21253779fabc988e512fd1ea2cc3e3a489954dcf46598",
-    "results/engineering_domain_inputs.json": "2831446c1a3bcf10db26fb4b88d676145d651515444d6f41b82f8aab84eb5fbf"
+    "results/engineering_benchmark/audit.json": "8a71d62de837b9fd4e0e01f0bc45f3c601e4df6fb2002910d96eff0806b5ffce",
+    "results/engineering_benchmark/environment.json": "b68cdadae85e3191024b7464ec198ee2a662c4cf4a4e03ba96f14706321e90e7",
+    "results/engineering_benchmark_emt/matched_audit.json": "33d01fc517660a08db7d4fc9585ff4c94346b58b9d2034832079d39e4d9ac289",
+    "results/engineering_benchmark_emt_inputs.json": "f60b7a20d1026aa42d92cb5ac099f5e20aa85e45d9d84dce01c93ed5e25531cd",
+    "results/engineering_boundary_emt/audit.json": "c89495092de20730011a0ef3edc968973154b988d365c992e7e568137226040d",
+    "results/engineering_boundary_emt_inputs.json": "91ce8876bf7558b3f37602e1b41f907d42333f9bdbf91520643d4560d88203f5",
+    "results/engineering_domain_audit.json": "5f429acbb5dd5c6d4fadbad82c690d0ed71e72431687da6d0c57c0db107ee171",
+    "results/engineering_domain_inputs.json": "49b8da4ebfd236a467ff7f021907122eb8180d301aff51bba5c28350946ba994"
   },
   "operating_limits": {
     "capacitor_rms_A": 7,
