@@ -230,3 +230,20 @@ doe_unbalanced_feeder_numeric_neutral(; vneg_max=20.0) = parse_bmopf("""
      "terminal_map_from":["1","2","3","4"],"terminal_map_to":["1","2","3","4"],
      "linecode":"lc","length":1.0}}}
 """; from_string=true)
+
+# BMOPFTools rejects an ideal conductor whose two ends are both perfectly
+# grounded (E.INT.IDEAL_LOOP): nothing determines its current. The network
+# estimator built on the BMOPFTools OPF model therefore needs the case without
+# that conductor. Both ends are at zero volts, so the removal is exact. The
+# compiled estimators resolve the alias themselves and take the case unchanged.
+function without_earthed_ideal_neutral(net, kind, id; phase_linecode=nothing)
+    out = deepcopy(net)
+    element = out[kind][id]
+    element["terminal_map_from"] = ["1"]
+    element["terminal_map_to"] = ["1"]
+    if phase_linecode !== nothing
+        out["linecode"]["phase_only"] = Dict{String,Any}(phase_linecode)
+        element["linecode"] = "phase_only"
+    end
+    out
+end

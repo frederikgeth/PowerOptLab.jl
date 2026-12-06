@@ -1005,7 +1005,11 @@ using SparseArrays
 
     # Scope exclusions are explicit evidence rather than a silent partial pass.
     ibr_net = doe_ibr_feeder()
-    ibr_pf = solve_pf(ibr_net; per_unit=false)
+    # solve_pf requires a fixed IBR active-power setpoint. The candidate only
+    # has to exist: the checks below stop at the scope audit.
+    ibr_pf_net = deepcopy(ibr_net)
+    ibr_pf_net["ibr"]["pv1"]["p_max"] = [0.0]
+    ibr_pf = solve_pf(ibr_pf_net; per_unit=false)
     ibr_scope_audit = operability_scope_audit(ibr_net)
     @test ibr_scope_audit["status"] == :not_applicable
     @test ibr_scope_audit["ibr_count"] == 1
