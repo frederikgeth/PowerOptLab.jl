@@ -40,11 +40,13 @@ const PEDAGOGICAL = (vv_v=AUS_A.vv_v, vv_q=AUS_A.vv_q,
                      vw_v=[250.0, 260.0], vw_p=[1.0, 0.0], vw_basis=:available)
 const SOLVE_BASES = (1e5, 1e6, 1e4)   # numerical per-unit bases, tried in order
 const CONTROL_SOLVER_OPTIONS = OPTIONS
-# Gradient scaling: without it, adaptive barrier updates make the source-1.03
-# terminal solves depend on the network start values
-# (frederikgeth/BMOPFTools.jl#542).
+# The larger slack push keeps the first iterates away from inequality rows that
+# start active, such as a transformer nameplate limit seeded at rated current.
+# With Ipopt's default push the source-1.03 terminal solves depend on the
+# network start values and on the platform (frederikgeth/BMOPFTools.jl#542).
 const TERMINAL_SOLVER_OPTIONS = ("tol"=>1e-8,"max_iter"=>300,"bound_relax_factor"=>0.,
-    "mu_strategy"=>"adaptive","nlp_scaling_method"=>"gradient-based")
+    "mu_strategy"=>"adaptive","nlp_scaling_method"=>"none",
+    "slack_bound_push"=>0.1,"slack_bound_frac"=>0.1)
 const TERMINAL_SOLVE_BASES = (1e5,)
 const TERMINAL_MODES = ["mean_vv_vw","worst_vv_vw","sequence_vv_vw"]
 const SENSING_REFERENCE = "n"   # assumed: three-wire power stage, neutral sensing lead
