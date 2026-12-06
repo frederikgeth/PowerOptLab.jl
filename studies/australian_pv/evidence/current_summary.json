@@ -13,24 +13,24 @@
     "capacitor_rating_A": 7,
     "circuit_checks": 13578,
     "integrations": 360,
-    "maximum_switched_capacitor_A": 4.647896418060186,
-    "minimum_prediction_margin_A": 0.11943679604888074,
+    "maximum_switched_capacitor_A": 4.647896418060209,
+    "minimum_prediction_margin_A": 0.11943679604888024,
     "reference_checks": 727,
     "references": 60,
     "thermal_prediction_failures": []
   },
   "fixture_limits": "declared",
   "generation_julia": "1.12.6",
-  "generation_revision": "4a4be4ee74d8cd058dc179520dda3521d7bc77ce",
+  "generation_revision": "6d95dc6a27971c230722b68f4a6c546bfa2db74a",
   "input_sha256": {
-    "results/engineering_benchmark/audit.json": "aeb8818ee124996c713425097fd92755df30daf01f13493f2c7bcffb61ef9caf",
-    "results/engineering_benchmark/environment.json": "e5a25a967ebe185342ba5e55b804f80588d09f778c898b40b3a5b842437a2178",
-    "results/engineering_benchmark_emt/matched_audit.json": "939f754f0c566606001540b8b1bf1c1b5f39106f8926d2e97b59e15424144de5",
-    "results/engineering_benchmark_emt_inputs.json": "16079a2a61cb7951c7b1063d9177e5f56edcdf9ec11aa9841df6157cac4a9220",
-    "results/engineering_boundary_emt/audit.json": "4ca3b584c766871a344f71f774bf81bb0fb414f232aff675ce95c1a03fc91766",
-    "results/engineering_boundary_emt_inputs.json": "18eef0d3c11264b364e92f4b397de7bf89d819016e47f5cb737002415db735e3",
-    "results/engineering_domain_audit.json": "02332315c5f59bc4a6b19dab59496722043b52ff8ecc5e32bfa0a60f34057d74",
-    "results/engineering_domain_inputs.json": "25778c1cc22352c054e96ebb1b1ebfdc89974233f82b18bb270a8801e59a1160"
+    "results/engineering_benchmark/audit.json": "3a70f817b0f3ed5dee640f356bbb1d13e3adc4aa463bb512f49456bb99d72e1b",
+    "results/engineering_benchmark/environment.json": "19cda44752ed81d80e6e5319b62eea7798087d3921d5bfdec6ed033db2b01247",
+    "results/engineering_benchmark_emt/matched_audit.json": "c2c6b9149b2774745ccb5019231f7521098d2afbbdc011d7f5f358e70c8d8318",
+    "results/engineering_benchmark_emt_inputs.json": "aeea929d6657bde8df08cf5e61b683ab89e79b1fd2f28fc683c67338e1a50313",
+    "results/engineering_boundary_emt/audit.json": "fd8969f82644ca2bee24f10a364b8426d5bbba7e3e9f4327f4ac0e8500ca5975",
+    "results/engineering_boundary_emt_inputs.json": "72a7f468cfcfc528ca6efa0587a06564c93de16305f0e597f1a20f2c69a99be3",
+    "results/engineering_domain_audit.json": "530b21cab75c905e8da545e17ab1c10ffcb09567933866f0a577c9b4a07a092f",
+    "results/engineering_domain_inputs.json": "fb6a815d07deabdacb019a41bd22e0de214bdf9fc97d8b4031c5b4e03cbf3604"
   },
   "operating_limits": {
     "capacitor_rms_A": 7,
@@ -43,9 +43,9 @@
     "agreement": {
       "high_source": {
         "accepted": true,
-        "max_site_P_difference_W": 1.1397589787520701e-06,
-        "max_site_Q_difference_var": 5.192856588109862e-05,
-        "max_voltage_difference_V": 1.4314192545803844e-08,
+        "max_site_P_difference_W": 1.1431347957113758e-06,
+        "max_site_Q_difference_var": 5.1928573611803586e-05,
+        "max_voltage_difference_V": 1.4314220295008877e-08,
         "tolerance": {
           "power_W": 0.5,
           "reactive_var": 0.5,
@@ -54,9 +54,9 @@
       },
       "night": {
         "accepted": true,
-        "max_site_P_difference_W": 9.95097131806233e-07,
-        "max_site_Q_difference_var": 5.4257430292636855e-05,
-        "max_voltage_difference_V": 1.427134500953779e-08,
+        "max_site_P_difference_W": 9.950968973271301e-07,
+        "max_site_Q_difference_var": 5.4257426199910697e-05,
+        "max_voltage_difference_V": 1.4271322967523244e-08,
         "tolerance": {
           "power_W": 0.5,
           "reactive_var": 0.5,
@@ -65,9 +65,9 @@
       },
       "nominal": {
         "accepted": true,
-        "max_site_P_difference_W": 7.807234396750573e-07,
-        "max_site_Q_difference_var": 5.107284482619434e-05,
-        "max_voltage_difference_V": 1.4819151565444443e-08,
+        "max_site_P_difference_W": 7.796218142175348e-07,
+        "max_site_Q_difference_var": 5.1072850055788876e-05,
+        "max_voltage_difference_V": 1.481919260666872e-08,
         "tolerance": {
           "power_W": 0.5,
           "reactive_var": 0.5,
@@ -76,9 +76,9 @@
       },
       "oversized_dc": {
         "accepted": true,
-        "max_site_P_difference_W": 4.7100038500502706e-05,
-        "max_site_Q_difference_var": 9.89804748314782e-05,
-        "max_voltage_difference_V": 1.8820232760079546e-08,
+        "max_site_P_difference_W": 4.7686878133390564e-05,
+        "max_site_Q_difference_var": 9.898048347167787e-05,
+        "max_voltage_difference_V": 1.883248879914591e-08,
         "tolerance": {
           "power_W": 0.5,
           "reactive_var": 0.5,
@@ -87,9 +87,9 @@
       },
       "rotated_unbalance": {
         "accepted": true,
-        "max_site_P_difference_W": 1.2451978363969829e-06,
-        "max_site_Q_difference_var": 5.1928663424405386e-05,
-        "max_voltage_difference_V": 1.733104204704886e-08,
+        "max_site_P_difference_W": 1.245635985469562e-06,
+        "max_site_Q_difference_var": 5.192866126435547e-05,
+        "max_voltage_difference_V": 1.733101925505121e-08,
         "tolerance": {
           "power_W": 0.5,
           "reactive_var": 0.5,
