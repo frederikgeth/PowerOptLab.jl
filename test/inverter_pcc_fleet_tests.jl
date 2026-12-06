@@ -8,11 +8,7 @@ end
 @testset "PCC fleet: matched reactive-priority voltage controls" begin
     study=AustralianPVTerminalFixture
     base=study.parse_bmopf(joinpath(study.ROOT,"networks","LV3_55bus.bmopf.json"))
-    # The study options pin `nlp_scaling_method` to "none". With adaptive barrier
-    # updates that makes the source-1.03 solves depend on the network start
-    # values (frederikgeth/BMOPFTools.jl#542), so this test scales by gradients.
-    options=(filter(o->first(o)!="nlp_scaling_method",
-        collect(study.TERMINAL_SOLVER_OPTIONS))...,"nlp_scaling_method"=>"gradient-based")
+    options=study.TERMINAL_SOLVER_OPTIONS
     modes=study.TERMINAL_MODES
     cases=[(mode,source,level,1e5,:loss) for mode in modes
         for source in (1.,1.03) for level in (0.,.5,1.)]
