@@ -14,7 +14,7 @@ using SparseArrays
     @test upstream_audit["upstream_package"] == "BMOPFTools"
     @test upstream_audit["upstream_version"] == "0.1.0"
     @test upstream_audit["adapter_fingerprint"] ==
-          "BMOPFTools|0.1.0|bmopftools-0.1.0-public-load-components/v3|_Node,_neutral_terminal,_neutral_labels,_neutral_pos,_phase_positions,_DEFAULT_CONFIG"
+          "BMOPFTools|0.1.0|bmopftools-0.1.0-public-load-components/v4|_Node,_neutral_terminal,_neutral_labels,_neutral_pos,_phase_positions,_DEFAULT_CONFIG"
     @test upstream_audit["public_equilibrium_seam"] == "BMOPFTools.ybus_linearized"
     @test upstream_audit["private_load_decomposition"] === false
     @test upstream_audit["public_load_decomposition"] == "BMOPFTools.load_components"
@@ -202,7 +202,7 @@ using SparseArrays
     @test snapshot_row.scope_status == :supported
     @test snapshot_row.equilibrium_scope == "static_ybus_linearized"
     @test snapshot_row.upstream_adapter_version ==
-          "bmopftools-0.1.0-public-load-components/v3"
+          "bmopftools-0.1.0-public-load-components/v4"
     @test snapshot_row.upstream_adapter_fingerprint == upstream_audit["adapter_fingerprint"]
     @test snapshot_row.upstream_public_equilibrium_seam ==
           "BMOPFTools.ybus_linearized"

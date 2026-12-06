@@ -24,7 +24,7 @@ TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
 PiecewiseLinearOpt = "0f51c51e-adfa-5141-8a04-d40246b8977c"
 
 [sources]
-BMOPFTools = {rev = "8c1ee1f727ea947f4b3abb7caaf5d154a09408a2", url = "https://github.com/frederikgeth/BMOPFTools.jl"}
+BMOPFTools = {rev = "d621aad06337355e0d216eb4fc52cef593d7503c", url = "https://github.com/frederikgeth/BMOPFTools.jl"}
 
 [extensions]
 PowerOptLabPiecewiseLinearOptExt = "PiecewiseLinearOpt"

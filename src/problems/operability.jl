@@ -865,12 +865,8 @@ function _operability_load_records(net, vmap; dvmap=nothing, uniform_scale=false
     for id in sort!(String.(collect(keys(get(net, "load", Dict())))))
         for c in load_components(net, id)
             k = c.index
-            vp = get(vmap, c.positive, 0.0im)
-            vn = c.negative === nothing ? 0.0im : get(vmap, c.negative, 0.0im)
-            dv = dvmap === nothing ? 0.0im :
-                (get(dvmap, c.positive, 0.0im) -
-                 (c.negative === nothing ? 0.0im : get(dvmap, c.negative, 0.0im)))
-            u = vp - vn; mag = abs(u)
+            dv = dvmap === nothing ? 0.0im : load_voltage(c, dvmap)
+            u = load_voltage(c, vmap); mag = abs(u)
             dmag = dvmap === nothing || mag == 0 ? NaN : real(conj(u) * dv) / mag
             angle = mag == 0.0 ? NaN : atan(imag(u), real(u))
             dangle = dvmap === nothing || mag == 0.0 ? NaN : imag(conj(u) * dv) / mag^2

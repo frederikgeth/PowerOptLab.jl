@@ -8,7 +8,7 @@ JuMP = "4076af6c-e467-56ae-b986-b466b2749572"
 PowerOptLab = "eb8cafbb-1592-46c9-95ea-03a10def68a3"
 
 [sources]
-BMOPFTools = {url = "https://github.com/frederikgeth/BMOPFTools.jl", rev = "8c1ee1f727ea947f4b3abb7caaf5d154a09408a2"}
+BMOPFTools = {url = "https://github.com/frederikgeth/BMOPFTools.jl", rev = "d621aad06337355e0d216eb4fc52cef593d7503c"}
 PowerOptLab = {path = ".."}
 
 [compat]

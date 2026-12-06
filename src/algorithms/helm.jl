@@ -201,8 +201,6 @@ function _helm_current_terms(c::LoadComponent)
     acc = Dict{Float64,ComplexF64}()
     for (law, rot) in ((c.p, 1.0 + 0.0im), (c.q, -1.0im)),
         term in load_law_terms(law; constant_impedance=false)
-        # An exponential law is returned even when its coefficient is zero.
-        iszero(term.coefficient) && continue
         acc[term.exponent] = get(acc, term.exponent, 0.0im) + rot * term.coefficient
     end
     Tuple{ComplexF64,Float64}[(κ, γ) for (γ, κ) in sort!(collect(acc); by=first)]

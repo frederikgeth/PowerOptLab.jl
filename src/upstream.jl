@@ -6,7 +6,7 @@
 # are node typing and neutral/phase identification. Keep every
 # private import in this file so an upstream change fails in one obvious place.
 using BMOPFTools: LoadComponent, load_components, load_power, load_admittance,
-    load_law_terms, load_node_indices, stamp_load_admittance!
+    load_law_terms, load_voltage, load_node_indices, stamp_load_admittance!
 using BMOPFTools: _Node, _neutral_terminal, _neutral_labels, _neutral_pos,
     _phase_positions, _DEFAULT_CONFIG
 
@@ -15,13 +15,14 @@ using BMOPFTools: _Node, _neutral_terminal, _neutral_labels, _neutral_pos,
 # it needs no private transformer classification or primitive reconstruction.
 
 const _OPERABILITY_UPSTREAM_ADAPTER_VERSION =
-    "bmopftools-0.1.0-public-load-components/v3"
+    "bmopftools-0.1.0-public-load-components/v4"
 const _OPERABILITY_UPSTREAM_PRIVATE_IMPORTS = (
     "_Node", "_neutral_terminal", "_neutral_labels", "_neutral_pos",
     "_phase_positions", "_DEFAULT_CONFIG")
 const _OPERABILITY_UPSTREAM_PUBLIC_LOAD_API = (
     "LoadComponent", "load_components", "load_power", "load_admittance",
-    "load_law_terms", "load_node_indices", "stamp_load_admittance!")
+    "load_law_terms", "load_voltage", "load_node_indices",
+    "stamp_load_admittance!")
 
 """
     operability_upstream_audit()
