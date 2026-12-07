@@ -197,17 +197,11 @@ end
 # Current-law terms of a sub-load excluding its constant-impedance part:
 # I_drawn = Σ κ·|ΔV|^γ / conj(ΔV). The P family contributes κ = a, the Q family
 # κ = −j·b (conj(P + jQ) = P − jQ).
-function _helm_current_terms(sl::_SubLoad)
+function _helm_current_terms(c::LoadComponent)
     acc = Dict{Float64,ComplexF64}()
-    add!(γ, κ) = iszero(κ) || (acc[γ] = get(acc, γ, 0.0im) + κ)
-    for (t, rot) in ((sl.pt, 1.0 + 0.0im), (sl.qt, -1.0im))
-        if t.nl === nothing
-            add!(0.0, rot * t.cc)
-            add!(1.0, rot * t.cs)
-        else
-            base, γ = t.nl
-            add!(Float64(γ), rot * base / sl.Vnom^γ)
-        end
+    for (law, rot) in ((c.p, 1.0 + 0.0im), (c.q, -1.0im)),
+        term in load_law_terms(law; constant_impedance=false)
+        acc[term.exponent] = get(acc, term.exponent, 0.0im) + rot * term.coefficient
     end
     Tuple{ComplexF64,Float64}[(κ, γ) for (γ, κ) in sort!(collect(acc); by=first)]
 end
@@ -596,18 +590,12 @@ function helm_series(net::Dict{String,Any}; config=_DEFAULT_CONFIG,
     Vsrc = maximum(abs, vcat(VF, [sr.E for sr in srows]); init=0.0)
 
     # ── loads: constant-Z admittances and law-current sub-loads ──────────────
-    loads = get(net, "load", Dict())
-    subs = Tuple{String,_SubLoad}[]
-    for lid in sort!(collect(String.(keys(loads))))
-        append!(subs, (lid, sl) for sl in _load_subloads(loads[lid], net))
-    end
-    endpoints(sl) = (get(aug.index, sl.pos, 0),
-                     sl.neg === nothing ? 0 : get(aug.index, sl.neg, 0))
+    subs = [(c.load_id, c) for c in load_components(net)]
+    endpoints(c) = load_node_indices(c, aug.index)
 
     Iz = Int[]; Jz = Int[]; Vz = ComplexF64[]
     for (_, sl) in subs
-        gp, gn = endpoints(sl)
-        _stamp_pair!(Iz, Jz, Vz, gp, gn, _subload_yz(sl))
+        stamp_load_admittance!(Iz, Jz, Vz, sl, aug.index)
     end
     YZ = sparse(Iz, Jz, Vz, n, n)
     padn(Y) = blockdiag(Y, spzeros(ComplexF64, m + r, m + r))
@@ -620,7 +608,7 @@ function helm_series(net::Dict{String,Any}; config=_DEFAULT_CONFIG,
     Ygerm, Yrhs = if embedding === :load_scaling
         spzeros(ComplexF64, n, n), YZ
     else
-        Yg = _helm_germ_admittance(Kbase, YZ, law, endpoints, keep, Fidx, VF,
+        Yg = _helm_germ_admittance(Kbase, YZ, law, aug.index, keep, Fidx, VF,
                                    Erhs, posU, n, Vsrc, padn,
                                    _neutral_labels(net))
         YZ + Yg, -Yg
@@ -716,7 +704,7 @@ function helm_series(net::Dict{String,Any}; config=_DEFAULT_CONFIG,
         dv = (gp == 0 ? 0.0im : Vfull[gp]) - (gn == 0 ? 0.0im : Vfull[gn])
         a = abs(dv)
         a > 0 || continue
-        Iload = conj(_subload_S(sl, a)) / conj(dv)      # drawn into the load
+        Iload = conj(load_power(sl, a)) / conj(dv)      # drawn into the load
         Iscale = max(Iscale, abs(Iload))
         gp != 0 && (mis[gp] += Iload)                   # injection = −draw
         gn != 0 && (mis[gn] -= Iload)
@@ -777,7 +765,7 @@ end
 # loaded) network where that network is solvable and the pair is energized,
 # else the sub-load's nominal voltage, else the largest source phasor (×√3
 # for a pair of two non-earth, non-neutral terminals).
-function _helm_germ_admittance(Kbase, YZ, law, endpoints, keep, Fidx, VF, Erhs,
+function _helm_germ_admittance(Kbase, YZ, law, index, keep, Fidx, VF, Erhs,
                                posU, n, Vsrc, padn, nlabels)
     x_nl = nothing
     try
@@ -793,15 +781,15 @@ function _helm_germ_admittance(Kbase, YZ, law, endpoints, keep, Fidx, VF, Erhs,
                 Vfix[gi]
     Ig = Int[]; Jg = Int[]; Vg = ComplexF64[]
     for (_, sl, terms) in law
-        gp, gn = endpoints(sl)
+        gp, gn = load_node_indices(sl, index)
         vref = abs(vnode(gp) - vnode(gn))
         if !(isfinite(vref) && vref > 1e-6 * max(Vsrc, 1.0))
-            vref = sl.Vnom != 1.0 ? sl.Vnom :
-                   (gn != 0 && !(sl.neg[2] in nlabels) ? sqrt(3.0) : 1.0) * Vsrc
+            vref = sl.v_nominal !== nothing ? sl.v_nominal :
+                   (gn != 0 && !(sl.negative[2] in nlabels) ? sqrt(3.0) : 1.0) * Vsrc
         end
         yg = _helm_law_current(terms, complex(vref)) / vref
         iszero(yg) && continue
-        _stamp_pair!(Ig, Jg, Vg, gp, gn, yg)
+        stamp_load_admittance!(Ig, Jg, Vg, sl, index; admittance=yg)
     end
     sparse(Ig, Jg, Vg, n, n)
 end

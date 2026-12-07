@@ -1,5 +1,5 @@
 {
-    "Manifest_sha256": "93e0ba9b4f16ca921e613aec62b11d4b8d2c172dc3ab8578f0a0d96c2153aafb",
+    "Manifest_sha256": "206b261b7cddbfdfaa7c0cf9133a48914691503864f8edea19b7a5f789789ee6",
     "operating_limits": {
         "dc_max_V": 765,
         "dc_min_V": 735,
@@ -45,9 +45,9 @@
         "src/components/generator_data.jl": "3caa922fc4941205fef9e17f48b8cb8b5d834d84f155509cbc84ce77deea6af8",
         "src/algorithms/operability_continuation.jl": "a27fc6f1a7d6741858e3f38482a165f5628e72944d5c3ab26018861fc0f245e5",
         "src/contracts.jl": "9d09adcd53e2e27fa4eedcd7976d95c391f2eb5b3bd3861d3ad054a23de7c95b",
-        "src/problems/operability.jl": "946802878ef44899c80c124474349fe13f7988fdd10b672c22fb261a6613e35f",
+        "src/problems/operability.jl": "7b7f12cff1e1feb2948befbbc333d91c0d30d46ac3c39fefd0ee20a25146d04e",
         "src/problems/state_estimation_support.jl": "79778517f9268ef65b7fb1313a2511272ec17fe2ec9ad67ee4badb144d897264",
-        "src/algorithms/helm.jl": "601a68fb0148ba3f43dd8fbca99764b5c330ae23131bcd808db646462fde2dfb",
+        "src/algorithms/helm.jl": "560e095b03e6b10073a0a02fb01a3eee691b3b6ffd526e8bdf8673547f5c727f",
         "scripts/australian_pv/engineering_records.jl": "0feb626aa06cf1e0ee42b9d1f05b8e2e46d2a82685951338c3d529060728f96a",
         "src/formulations/selectors.jl": "5377fbd4669921dc792ec4d29c8c166efb931f8c9bfe658f38b92a29548a08eb",
         "src/problems/closed_loop_evidence.jl": "88e744648e7f1fb0df0d2e926089e604ad48957d6bb89a160a6ac6cac1814d97",
@@ -71,12 +71,12 @@
         "src/formulations/primitives.jl": "d919b895117a6e1ae3e68c7bb1723dd57ba852bad679e96219d3ebb164040506",
         "scripts/australian_pv/four_leg.jl": "27b0cd96f4c87c40cbbcf631d50d422c70f55c065ce10d54cf4b1dffa8f3ec8f",
         "src/formulations/relations.jl": "d0846f193d6705ee59a83729cf0e8eb928294dcab0f9136e70a87070951f4d8c",
-        "src/upstream.jl": "313bf70a703b43b2134aef1f9f96c30bda4bc301e17b9f5f990244105d57b238",
+        "src/upstream.jl": "5a572a22e30cde54cd65e8cdeceddd6b5f0b2e46e0032d07a6819c139b93a61d",
         "src/components/inverter_phase_allocation.jl": "a45e12737ea90f9876876de8465ae6f2f1274943a289979f7ba420b75c08c9ed",
         "src/components/inverter_service_allocation.jl": "95183c86dfb0db01be01ce170dac10436c8e8ad5fff61da230e6e1baaf9e219f",
         "src/components/ivq_battery.jl": "2e3f74858ef64f95ce8b7ed125f1e19db739bb7843edbb35e9f3e3dfaa649c95",
         "src/problems/inverter_control_study.jl": "56fff25c90a46de9a5c36b20eaabd2817ba61a5a5043d121073a6f43a7f0cddf",
-        "scripts/australian_pv/run.jl": "176dd9c5615ecb0a0e75885cd17ecb75eefc1e24608db5ad6448dec7460ec9ab",
+        "scripts/australian_pv/run.jl": "64960ce1a1c786c2b2d3f08b65bce6ddef4b98cc1e211f569ffecc4d3d1c0497",
         "src/problems/parameter_estimation.jl": "61c0cd98dd1c1dfe21be96000354d748cde3ad5ccb9c77e1da3a11848a032365",
         "src/problems/inverse_carson.jl": "4fb49831f9ddc6339bec733c4399e3a979ed75ee9dae7ddde88296c820058d51",
         "scripts/enwl_advanced_ibr/common.jl": "22fc5aed51e469e8d314c39980fcc6fd8b4a02c7f664dfb2310f5944e37f3054",
@@ -177,8 +177,8 @@
     "cpu": "Apple M4 Max",
     "network_sha256": "11fea1394d2fcdc1a563b87b4c2928e1edea49555d43c99ecf1cd7d7470d9fd7",
     "fixture_limits": "declared",
-    "git_status": "",
-    "git_revision": "4a4be4ee74d8cd058dc179520dda3521d7bc77ce",
+    "git_status": " D studies/australian_pv/results/engineering_benchmark/agreement.json\n D studies/australian_pv/results/engineering_benchmark/cases.csv\n D studies/australian_pv/results/engineering_benchmark/devices.csv\n D studies/australian_pv/results/engineering_benchmark/environment.json\n D studies/australian_pv/results/engineering_benchmark/rated_capability.csv\n D studies/australian_pv/results/engineering_benchmark/summary.json\n D studies/australian_pv/results/engineering_benchmark_legacy_fixture/cases.csv\n D studies/australian_pv/results/engineering_boundary_emt/comparison.csv\n",
+    "git_revision": "d88f121bb6eb15210cae89374120c9d6f7627db8",
     "scope": "matched physical/network limits and hardware; fixed-point PF and nonconvex local OPF; no global optimality, dynamic stability or regional conformity claim",
     "objectives": {
         "opf_vv_released": "maximum total POC active injection; Q free, local VV/VW commands released",
@@ -196,7 +196,7 @@
         "max_iter": 1000,
         "mu_strategy": "monotone"
     },
-    "Project_sha256": "5233161efba5ba05139ed4fbb64abc12ed6b7aa336de8e2e025f45b5adbc234a",
+    "Project_sha256": "a212ea5460a9ef16950901d43d05fd9339294cefecc23f4f008f7655ea3f4436",
     "current_capabilities": "balanced converter current at three-leg sites; free four-leg current with equal per-phase P; all temporary initialization rows removed",
     "site_availability_fractions": [
         0.25,

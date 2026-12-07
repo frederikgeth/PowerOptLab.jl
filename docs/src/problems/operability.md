@@ -66,8 +66,8 @@ source is reported here before the full checker is invoked.
 
 `operability_upstream_audit()` exposes the compatibility boundary behind that
 scope. It records the pinned BMOPFTools version, the public
-`ybus_linearized` seam, and the single isolated private load-decomposition
-adapter. It also records that generator/IBR/controller residual equations are
+`ybus_linearized` seam, the public `load_components` load decomposition, and
+the remaining isolated private imports. It also records that generator/IBR/controller residual equations are
 not yet available through this seam; this provenance prevents a future closure
 extension from silently reusing only the native static equations. The audit
 also checks that the declared public seam and private imports are present;

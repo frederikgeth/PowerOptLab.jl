@@ -166,7 +166,7 @@ at the data boundary, not in the solver:
 - Voltage sources are WYE phase-to-reference phasors (the BMOPF schema has no
   source configuration or internal impedance).
 - Connection configurations (`WYE`, `DELTA`, `SINGLE_PHASE`) are expanded to
-  terminal pairs by the shared `_load_subloads` decomposition. The solver
+  terminal pairs by the public `BMOPFTools.load_components` decomposition. The solver
   consumes only those pairs, so an explicit per-pair connection list in the
   data model would make HELM fully n-wire with no solver change.
 

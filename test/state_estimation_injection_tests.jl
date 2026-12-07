@@ -66,7 +66,10 @@ end
     end
     aggregate = [Measurement(kind=:pinj, bus="b", reference=nothing, value=-2500., sigma=sqrt(500.)),
                  Measurement(kind=:qinj, bus="b", reference=nothing, value=-500., sigma=sqrt(500.))]
-    legacy = solve_state_estimation(net, ms; per_unit=false)
+    # The OPF-model estimator takes the case without the earthed ideal neutral.
+    opf_net = without_earthed_ideal_neutral(net, "line", "alias";
+        phase_linecode=Dict("R_series_1_1"=>0.5))
+    legacy = solve_state_estimation(opf_net, ms; per_unit=false)
     ag = solve_state_estimation(merged_injection_net(;merged=false), aggregate; per_unit=false)
     @test legacy.objective < 1e-5
     @test legacy.observability.redundancy == ag.observability.redundancy == 0
@@ -82,7 +85,7 @@ end
     push!(ms, Measurement(kind=:vmag,bus="b",reference=nothing,value=abs(complex(vr,vi))+.2,sigma=.1),
               Measurement(kind=:pinj,bus="b",reference=nothing,value=-980.,sigma=10.))
     s = compile_state_estimator(net,ms; formulation=:voltage); p = SEParameters(s,ms)
-    legacy = solve_state_estimation(net,ms;per_unit=false)
+    legacy = solve_state_estimation(opf_net,ms;per_unit=false)
     for solver in (solve_compiled_state_estimator,solve_sparse_state_estimator,solve_ipopt_state_estimator)
         r=solver(s,p,initial_state_estimator(s,p))
         @test r.status == :converged_unique

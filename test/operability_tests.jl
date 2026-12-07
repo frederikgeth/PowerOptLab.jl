@@ -14,9 +14,11 @@ using SparseArrays
     @test upstream_audit["upstream_package"] == "BMOPFTools"
     @test upstream_audit["upstream_version"] == "0.1.0"
     @test upstream_audit["adapter_fingerprint"] ==
-          "BMOPFTools|0.1.0|bmopftools-0.1.0-private-load-decomposition/v1|_Node,_SubLoad,_load_subloads,_subload_S,_subload_S_nz,_subload_yz,_stamp_pair!,_neutral_terminal,_neutral_labels,_neutral_pos,_phase_positions,_DEFAULT_CONFIG"
+          "BMOPFTools|0.1.0|bmopftools-0.1.0-public-load-components/v4|_Node,_neutral_terminal,_neutral_labels,_neutral_pos,_phase_positions,_DEFAULT_CONFIG"
     @test upstream_audit["public_equilibrium_seam"] == "BMOPFTools.ybus_linearized"
-    @test upstream_audit["private_load_decomposition"] === true
+    @test upstream_audit["private_load_decomposition"] === false
+    @test upstream_audit["public_load_decomposition"] == "BMOPFTools.load_components"
+    @test upstream_audit["public_load_decomposition_available"] === true
     @test upstream_audit["generator_ibr_controller_residual_seam"] === false
     @test upstream_audit["public_equilibrium_seam_available"] === true
     @test upstream_audit["private_imports_available"] === true
@@ -200,7 +202,7 @@ using SparseArrays
     @test snapshot_row.scope_status == :supported
     @test snapshot_row.equilibrium_scope == "static_ybus_linearized"
     @test snapshot_row.upstream_adapter_version ==
-          "bmopftools-0.1.0-private-load-decomposition/v1"
+          "bmopftools-0.1.0-public-load-components/v4"
     @test snapshot_row.upstream_adapter_fingerprint == upstream_audit["adapter_fingerprint"]
     @test snapshot_row.upstream_public_equilibrium_seam ==
           "BMOPFTools.ybus_linearized"
@@ -654,10 +656,10 @@ using SparseArrays
         vfull[floating_meta.free] = vfree
         floating_w + floating_factor \ ComplexF64.(floating_lin.i_comp(vfull)[floating_meta.free])
     end
-    floating_sl = only(PowerOptLab._load_subloads(floating_net["load"]["ld"], floating_net))
+    floating_sl = only(BMOPFTools.load_components(floating_net, "ld"))
     floating_free_index = Dict(gi => li for (li, gi) in enumerate(floating_meta.free))
-    floating_pi = floating_lin.index[floating_sl.pos]
-    floating_ni = floating_sl.neg === nothing ? 0 : floating_lin.index[floating_sl.neg]
+    floating_pi = floating_lin.index[floating_sl.positive]
+    floating_ni = floating_sl.negative === nothing ? 0 : floating_lin.index[floating_sl.negative]
     floating_a = zeros(Float64, floating_nf)
     haskey(floating_free_index, floating_pi) && (floating_a[floating_free_index[floating_pi]] += 1.0)
     haskey(floating_free_index, floating_ni) && (floating_a[floating_free_index[floating_ni]] -= 1.0)
@@ -728,11 +730,11 @@ using SparseArrays
         vfull[meta_light.free] = vfree
         w_light + yll_factor_light \ ComplexF64.(lin_light.i_comp(vfull)[meta_light.free])
     end
-    sl_light = only(PowerOptLab._load_subloads(four_wire_light_net["load"]["la"], four_wire_light_net))
+    sl_light = only(BMOPFTools.load_components(four_wire_light_net, "la"))
     a_light = zeros(Float64, nf_light)
     free_index_light = Dict(gi => li for (li, gi) in enumerate(meta_light.free))
-    pi_light = lin_light.index[sl_light.pos]
-    ni_light = lin_light.index[sl_light.neg]
+    pi_light = lin_light.index[sl_light.positive]
+    ni_light = lin_light.index[sl_light.negative]
     haskey(free_index_light, pi_light) && (a_light[free_index_light[pi_light]] += 1.0)
     haskey(free_index_light, ni_light) && (a_light[free_index_light[ni_light]] -= 1.0)
     dv0_light = (haskey(free_index_light, pi_light) ? w_light[free_index_light[pi_light]] : 0.0im) -
@@ -1005,7 +1007,11 @@ using SparseArrays
 
     # Scope exclusions are explicit evidence rather than a silent partial pass.
     ibr_net = doe_ibr_feeder()
-    ibr_pf = solve_pf(ibr_net; per_unit=false)
+    # solve_pf requires a fixed IBR active-power setpoint. The candidate only
+    # has to exist: the checks below stop at the scope audit.
+    ibr_pf_net = deepcopy(ibr_net)
+    ibr_pf_net["ibr"]["pv1"]["p_max"] = [0.0]
+    ibr_pf = solve_pf(ibr_pf_net; per_unit=false)
     ibr_scope_audit = operability_scope_audit(ibr_net)
     @test ibr_scope_audit["status"] == :not_applicable
     @test ibr_scope_audit["ibr_count"] == 1

@@ -476,11 +476,15 @@ end
         @test_throws SEUnsupportedNetwork compile_state_estimator(net,bad)
         @test_throws SEUnsupportedNetwork solve_state_estimation(net,bad)
     end
-    partial=deepcopy(net)
+    # The OPF-model estimator takes the case without the earthed ideal neutral
+    # pole of the switch (BMOPFTools rejects it as E.INT.IDEAL_LOOP).
+    opf_net=without_earthed_ideal_neutral(net,"switch","closed")
+    @test_throws "E.INT.IDEAL_LOOP" solve_state_estimation(net,load)
+    partial=deepcopy(opf_net)
     push!(partial["bus"]["src"]["terminal_names"],"2")
     @test_throws ArgumentError solve_state_estimation(partial,load)
     # An unmetered source alias must not be mistaken for an uncovered customer.
-    native=solve_state_estimation(net,load;per_unit=false)
+    native=solve_state_estimation(opf_net,load;per_unit=false)
     @test solve_status(native).publishable
     @test native.objective < 1e-6
     net_meters=[NetInjectionMeasurement(kind=kind,bus="alias",value=value,sigma=1.)
