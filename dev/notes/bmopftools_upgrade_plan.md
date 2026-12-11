@@ -59,9 +59,8 @@ it tracks.
   configuration values, so results are unchanged. `YbusCutoffs` is
   re-exported. The tests use `cutoffs=`, and one test covers the deprecated
   path.
-- [x] Full test suite, Julia 1.12.6, local: 23,566 tests. Before the HELM fix,
-  only the HELM tests whose source changed during the run errored. HELM alone
-  after the fix: 521/521.
+- [x] Full test suite, Julia 1.12.6, local, on the final code: 23,757/23,757,
+  plus Aqua 11/11. No deprecation warnings remain.
 - [ ] CI on Julia 1.10 (compatibility floor) and 1 (current stable): tests,
   function formulations, documentation build.
 
@@ -74,16 +73,21 @@ The sealed evidence records SHA-256 hashes of every `src/` file and of
 (`rated_capability`, `test_coordinated_engineering`, `test_emt_circuit`) pass
 on the new pin.
 
-- [ ] Regenerate every evidence root from a clean commit of this branch
-  (`run_engineering_benchmark.jl`, audit, EMT, domain, boundary), as in #90.
-- [ ] Commit the full records, pack them with `scripts/australian_pv/evidence.py pack`,
-  make the new manifest `current.json`, drop the superseded `4042187` bundle,
-  and untrack the raw records.
-- [ ] Confirm that the case quantities agree with the `4042187` campaign to
-  better than 0.3 % (excluding solve times). The study uses PowerOptLab's own
-  inverter model and a delta-wye transformer, so none of the IBR-row or
-  regulator changes above applies. A larger difference needs an explanation
-  before sealing.
+- [x] Regenerate every evidence root from the clean commit `1be28d32`, as in
+  #90: matched benchmark 15/15 with PF/OPF agreement, legacy fixture 11/15
+  (unchanged; `run_engineering_benchmark.jl` exits 1 by design when not every
+  case is accepted), 60 matched EMT references enclosed, carrier domain
+  972 points / 36,033 checks, DC boundary 749 checks.
+- [x] Freeze the full records in `ec8d14a`, pack bundle `badc6761…` (369 files,
+  15.1 MB) as `current-ec8d14a.json` = `current.json`, drop the `4042187`
+  bundle and manifest, and untrack the raw records.
+- [x] Compare with `4042187`. Every case and device quantity, the agreement
+  record, the rated-capability gate and the iteration counts are bit-for-bit
+  identical. Only solve times, source hashes and the Manifest hash differ.
+  This is as expected: the study uses PowerOptLab's own inverter model and a
+  delta-wye transformer, so none of the upstream IBR-row or regulator changes
+  applies.
+- [x] All CI evidence gates pass locally from a fresh `restore`.
 
 ### P3: follow-ups (separate PRs)
 
