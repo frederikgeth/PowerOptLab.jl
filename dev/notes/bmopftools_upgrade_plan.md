@@ -14,8 +14,11 @@ it tracks.
 - **New dependency floor:** PowerIO goes from 0.11.12 to 0.12.5. The resolver
   refuses `Pkg.update("BMOPFTools")` on its own. Update both packages together
   (`Pkg.update(["BMOPFTools", "PowerIO"])`). An optional new weak dependency,
-  MathOptComplements, adds `BMOPFMathOptComplementsExt`. PowerOptLab does not
-  load it.
+  MathOptComplements, adds `BMOPFMathOptComplementsExt` with compat
+  `0.1.2 - 0.1`. The production environment does not load it, but the
+  optional-backend environment of the "PWL and CCOpt" CI jobs
+  (`scripts/formulations/setup.jl`) pinned 0.1.1 and failed to resolve. It now
+  pins 0.1.2.
 - **Public API:** no exported name was removed. 27 were added: `YbusCutoffs`,
   scenario edits (`apply_scenario`, `GroundingEdit`, `LoadLawEdit`, …),
   `opf_marginal_prices`, `opf_physical_dual(s)`, `read_solution`/`write_solution`,
