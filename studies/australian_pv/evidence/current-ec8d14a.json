@@ -1,6 +1,6 @@
 {
-  "bundle_bytes": 15138357,
-  "bundle_sha256": "dee119429ef40071769a66c141e25eaff8f4223fada2b77486ca25b2fe4b9181",
+  "bundle_bytes": 15138565,
+  "bundle_sha256": "badc67610cd75612956b760008ad36d0d8105088df9c8e3787f40bf4b48077b0",
   "files": {
     "studies/australian_pv/results/engineering_benchmark/agreement.json": {
       "bytes": 1771,
@@ -8,35 +8,35 @@
     },
     "studies/australian_pv/results/engineering_benchmark/audit.json": {
       "bytes": 354955,
-      "sha256": "8a71d62de837b9fd4e0e01f0bc45f3c601e4df6fb2002910d96eff0806b5ffce"
+      "sha256": "c129712c767f738cf4ef4aaeb31056fc6ef2abaacf2b2f7c23794b0f607a0e00"
     },
     "studies/australian_pv/results/engineering_benchmark/cases.csv": {
-      "bytes": 4259,
-      "sha256": "820bdb122be2f469f35597aba2b93a2f2a07b2c1bf97c60c3abf1ea697f3573a"
+      "bytes": 4261,
+      "sha256": "049abcaf3c57be7c2e80b671c6667cb872b57ff4781ab6b7ced966a4ea4a8ad2"
     },
     "studies/australian_pv/results/engineering_benchmark/dependency_manifest.toml": {
-      "bytes": 26244,
-      "sha256": "206b261b7cddbfdfaa7c0cf9133a48914691503864f8edea19b7a5f789789ee6"
+      "bytes": 26475,
+      "sha256": "f412e1dbd417b80bd8defe5dad91e643899066f16c713bb41757e0e3fc55ec95"
     },
     "studies/australian_pv/results/engineering_benchmark/devices.csv": {
       "bytes": 98471,
       "sha256": "88e58b74da2e4fb5ab17a63f1c956278da844e7edf487941c3207ef5de24fece"
     },
     "studies/australian_pv/results/engineering_benchmark/environment.json": {
-      "bytes": 13207,
-      "sha256": "b68cdadae85e3191024b7464ec198ee2a662c4cf4a4e03ba96f14706321e90e7"
+      "bytes": 13272,
+      "sha256": "c58e5e9579428b094431f0f9d19135a3d653583b70c8821d6c07018d68bd0e3c"
     },
     "studies/australian_pv/results/engineering_benchmark/high_source_local_status.json": {
       "bytes": 188266,
-      "sha256": "e6a84e53c961fc1d737e256882fea684a764445264488de7283c6793a96f1652"
+      "sha256": "fac858e690324ed3b617067c13dbd7439ba85ec95be9a91d2e07907c72f5cedd"
     },
     "studies/australian_pv/results/engineering_benchmark/high_source_opf_equal_service_status.json": {
-      "bytes": 2394103,
-      "sha256": "3c067e4fbdf2912e220db235a28bd296df0432550976f3f53a71890c61987a97"
+      "bytes": 2394102,
+      "sha256": "d504224a480ea280192cccc53f543a1cbf137789a378cf47f87326f66bf0a0d2"
     },
     "studies/australian_pv/results/engineering_benchmark/high_source_opf_vv_released_status.json": {
-      "bytes": 2453162,
-      "sha256": "60b45d3e1c8a2ffcc5d38dadc01026b062143386654e97627222aeabca855a55"
+      "bytes": 2453164,
+      "sha256": "f945b58beefca9adfc5e0d992af18fac066c229fb9a57e5dd5dc65372b4655b8"
     },
     "studies/australian_pv/results/engineering_benchmark/network_audits/high_source_local.json": {
       "bytes": 165144,
@@ -100,39 +100,39 @@
     },
     "studies/australian_pv/results/engineering_benchmark/night_local_status.json": {
       "bytes": 187908,
-      "sha256": "68b0a221b92fde794134e2f311a56d27fe01493c834267c1d1048602edf05cce"
+      "sha256": "b9a0a55741b6db4b3fb7c460625f0fc732a2fb8558c78d3933adc63a294ead8c"
     },
     "studies/australian_pv/results/engineering_benchmark/night_opf_equal_service_status.json": {
       "bytes": 2396028,
-      "sha256": "6cf24829b6ae924ef6467d99e4252b5103de1438ea7520b3cfa2be9d9318355a"
+      "sha256": "40ec21b9cf125d01b3229f0b3c1d20b7cc870b301817f6be6a2440e429b52de3"
     },
     "studies/australian_pv/results/engineering_benchmark/night_opf_vv_released_status.json": {
       "bytes": 2460485,
-      "sha256": "f32b76b96c32ae7e8f779985d47eed1f78dc04ba36cfbc3fb43f2dbde07aefa4"
+      "sha256": "0a5e61b60be7b0e6c00414363596b192f934703cd46bcaf6e441a232b341cb9c"
     },
     "studies/australian_pv/results/engineering_benchmark/nominal_local_status.json": {
       "bytes": 188270,
-      "sha256": "ce79f7362cb6cfb7e66ff5815f6f9baca78e8d45362e074d13f3dfbfbe95bc97"
+      "sha256": "1f425c4c0d4a72dbfc578e9c02aea9b28183d39d6808f82b734df23357868833"
     },
     "studies/australian_pv/results/engineering_benchmark/nominal_opf_equal_service_status.json": {
       "bytes": 2395103,
-      "sha256": "5cbbf787bb1c9820e75b6a1dbed938d2dc1ec9b5ff7f4b75d0d1d50ce5b66c63"
+      "sha256": "17219fead8def9b29bbba0f4e257b39ba778d61e35316e13446e3c7d1f5bdced"
     },
     "studies/australian_pv/results/engineering_benchmark/nominal_opf_vv_released_status.json": {
       "bytes": 2454661,
-      "sha256": "6eaf018e0effa09cd85a26569b2dac01e52211974db90a7aaafac7a22574285d"
+      "sha256": "f437e9fddccd84aea6dac329d96749c448755c5c26f71725c7a580418ceca4d5"
     },
     "studies/australian_pv/results/engineering_benchmark/oversized_dc_local_status.json": {
-      "bytes": 188079,
-      "sha256": "9e98560cd0abd00abb69ded9deb4e33fcc1786e627fa2f89e640cdee20cf6a79"
+      "bytes": 188078,
+      "sha256": "be9853ec96febc8f1600fe1ca6fbd70e2e89121fd33ff1ae7c66e33f99ef3406"
     },
     "studies/australian_pv/results/engineering_benchmark/oversized_dc_opf_equal_service_status.json": {
       "bytes": 2395196,
-      "sha256": "b45814ce342e99813cbac88a00e46d691d5e595856bed271d40735ed534302a4"
+      "sha256": "ed4aee347bc237f203ada507e999d546e8f1becd333b19ed158cacabc2082872"
     },
     "studies/australian_pv/results/engineering_benchmark/oversized_dc_opf_vv_released_status.json": {
-      "bytes": 2452521,
-      "sha256": "7dc73e9836c8cfc29e4403ce4addabebea78483a32a61278578b0bab1f8d1546"
+      "bytes": 2452520,
+      "sha256": "88d9a46f06f301e8b93e5f55406d3cf02770eb9fd51017126928d9da975d047c"
     },
     "studies/australian_pv/results/engineering_benchmark/points/high_source_local.json": {
       "bytes": 1068978,
@@ -196,7 +196,7 @@
     },
     "studies/australian_pv/results/engineering_benchmark/publication.json": {
       "bytes": 854,
-      "sha256": "44bfa6025d8c52e3367eb85feaf6377753c7d5f5a7c2d01c8d37dd0fb9861edc"
+      "sha256": "75f930e3016a17295ff256f64815a16e254d0bdd4bb5a00fa4e79b8b19d1c7fd"
     },
     "studies/australian_pv/results/engineering_benchmark/rated_capability.csv": {
       "bytes": 1495,
@@ -204,15 +204,15 @@
     },
     "studies/australian_pv/results/engineering_benchmark/rotated_unbalance_local_status.json": {
       "bytes": 188245,
-      "sha256": "92da0c648444c10f2870e692ce87001391277f03a01d5f06abe71af5bc4fcd56"
+      "sha256": "29ff983878c226926b25f307a7b71d8fd3382dcd07422e01de86ccf6c2f17a84"
     },
     "studies/australian_pv/results/engineering_benchmark/rotated_unbalance_opf_equal_service_status.json": {
       "bytes": 2396169,
-      "sha256": "f5f1957a8f7a38d0ac8072adfcc3b2b97ac8e325eb3bd694417af65d963b2e27"
+      "sha256": "a86361224c67de44d3af40b7546067c99ae65d5cac9583e5c81b9715de2ae501"
     },
     "studies/australian_pv/results/engineering_benchmark/rotated_unbalance_opf_vv_released_status.json": {
-      "bytes": 2454598,
-      "sha256": "afe181960705212783d6c915c569e75693720867e022ec2b877c1a2e34328e8b"
+      "bytes": 2454601,
+      "sha256": "f83516ab20c7747450deac4eb063f19566b9d391557799d160d53878e7abdc34"
     },
     "studies/australian_pv/results/engineering_benchmark/summary.json": {
       "bytes": 8200,
@@ -220,7 +220,7 @@
     },
     "studies/australian_pv/results/engineering_benchmark_emt/audit.json": {
       "bytes": 23908,
-      "sha256": "38d5bc0781136ac78cf314a4b91433120eebe364918cdd039ff27626f9a973a1"
+      "sha256": "da87f2e441ea47a2bedcec7e1a6a8e3be05b889291f339b04b25ba413e63490c"
     },
     "studies/australian_pv/results/engineering_benchmark_emt/high_source_local_mean_vv_vw_pv_ld24_load_a_averaged_carrier.csv": {
       "bytes": 67785,
@@ -416,7 +416,7 @@
     },
     "studies/australian_pv/results/engineering_benchmark_emt/matched_audit.json": {
       "bytes": 14791,
-      "sha256": "33d01fc517660a08db7d4fc9585ff4c94346b58b9d2034832079d39e4d9ac289"
+      "sha256": "6f6f16b62776a7c3328a720d8f27ea09a5c2ba6117ddcb789bd31ce92d2a56bc"
     },
     "studies/australian_pv/results/engineering_benchmark_emt/night_local_mean_vv_vw_pv_ld1291_load_b_averaged_carrier.csv": {
       "bytes": 68697,
@@ -996,7 +996,7 @@
     },
     "studies/australian_pv/results/engineering_benchmark_emt/results.json": {
       "bytes": 2813267,
-      "sha256": "2321ba830b86aeaba42f15f69d0b5173887ed6cd7f599b9b69fef3f08095d17d"
+      "sha256": "64130a3e5bf3ec5649dd60f507c553ab00ce3fd5603a3ff70370c83595bf1169"
     },
     "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_local_mean_vv_vw_pv_ld24_load_a_averaged_carrier.csv": {
       "bytes": 67651,
@@ -1191,8 +1191,8 @@
       "sha256": "da6cdf463f71e833b9d2ba390339cb8035b3a1be144f989560d2963eabe4f74e"
     },
     "studies/australian_pv/results/engineering_benchmark_emt_inputs.json": {
-      "bytes": 198998,
-      "sha256": "f60b7a20d1026aa42d92cb5ac099f5e20aa85e45d9d84dce01c93ed5e25531cd"
+      "bytes": 199063,
+      "sha256": "dbb8ca791c5223e2cd41afa381d08a7298676e63c6d0812eaf072021dca18006"
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/agreement.json": {
       "bytes": 754,
@@ -1200,31 +1200,31 @@
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/cases.csv": {
       "bytes": 4270,
-      "sha256": "657e2eb2ad8ca55f211cc87c2227aca22594dd341a537e2d0c3220eb58d75e17"
+      "sha256": "910f7f8d80c23116c11dbf9bf532edf25c02645d16650e28488c82b2e0a06b1a"
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/dependency_manifest.toml": {
-      "bytes": 26244,
-      "sha256": "206b261b7cddbfdfaa7c0cf9133a48914691503864f8edea19b7a5f789789ee6"
+      "bytes": 26475,
+      "sha256": "f412e1dbd417b80bd8defe5dad91e643899066f16c713bb41757e0e3fc55ec95"
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/devices.csv": {
       "bytes": 100596,
       "sha256": "1199965d017b992559b315bbccd381309c79ae9fcff0d5e24c5bd2cbdc47c73d"
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/environment.json": {
-      "bytes": 12921,
-      "sha256": "f049e403316ba46f3af4c9761b98dd8069aa8c1ba64d72a624436954d451b2b7"
+      "bytes": 12986,
+      "sha256": "7ff35ab2b707bef3deeedc5702e75d158ca27d46ef21db9f1ba3ccbd0404ea4f"
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/high_source_local_status.json": {
       "bytes": 188534,
-      "sha256": "21e32293e3fb46bbea0bd8b5401d412ead8ba1554fcd31682ad11badfc8cad98"
+      "sha256": "2fd34d124785aaf0c20913a85ff81cb9080204311afb8cb447212df88630b02d"
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/high_source_opf_equal_service_status.json": {
       "bytes": 2382763,
-      "sha256": "bd4b8f36f8e14a74550f64d8a837a7298f0823967017350a3d9d9f746ff458de"
+      "sha256": "1b6d946f1e74494a40dd64a76339e562b0345bc229293a6c2cbb1fa23b834e60"
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/high_source_opf_vv_released_status.json": {
       "bytes": 2458174,
-      "sha256": "6030112b00999b11495f0aa73ff61706f87308a7c9fc9d4096e62acb1fb4bf22"
+      "sha256": "d5aaef69c4c8bed832dd793b15459adb0955aedff325087f1abc5778cce02dd1"
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/network_audits/high_source_local.json": {
       "bytes": 165227,
@@ -1288,39 +1288,39 @@
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/night_local_status.json": {
       "bytes": 188627,
-      "sha256": "423bccb954427230e5590f6ab17ec95287bf4906e73ac40bd7f589909a69b32c"
+      "sha256": "3ef679c2f10bfc20a9f7cf2ed2dc41006aeade5578d076829047cf8b9b517da3"
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/night_opf_equal_service_status.json": {
       "bytes": 2382015,
-      "sha256": "294d10d17d5926c5066aeb656819d359b1793ecabfaf63de1756b06b4ef36e5e"
+      "sha256": "6f35c92d95058d698f2a1a6c9ddea73b87b1e5f660e3008d1548c4cf476ee3df"
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/night_opf_vv_released_status.json": {
       "bytes": 2465192,
-      "sha256": "8368bb58ab6204dd155b7ac756f287c7036999690dff0909a243f8aa289300ef"
+      "sha256": "4ff9e449df8473ec1d43c25b8b287d472ec4b801721483a74c2cde55bc9e6573"
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/nominal_local_status.json": {
-      "bytes": 189264,
-      "sha256": "bdf54e1fc5a22af85c4f1d33c2c446859eda8cca31b28388325cd933e2179e28"
+      "bytes": 189265,
+      "sha256": "e1af36186a0d3a72725d857b3f59c1c5ba36112f7d2446d3577ac63c5db0316a"
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/nominal_opf_equal_service_status.json": {
       "bytes": 2399966,
-      "sha256": "38ecef42ce98b9594dc6037ccc58f649295313c811842e9158811a639adcf9ce"
+      "sha256": "94a778b4398105f5b770a5da89f1d13f659c6eddf7a025f92c8c3673c89377e7"
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/nominal_opf_vv_released_status.json": {
-      "bytes": 2458239,
-      "sha256": "c74897ab39b56dd3a50815dbf8bdbbc28d466f70218664449ccaf3a5de9345d8"
+      "bytes": 2458238,
+      "sha256": "8857cdaa5572641a26005fa84a564df5501fdd71bc0af78d0c0197ec83014a0a"
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/oversized_dc_local_status.json": {
       "bytes": 188512,
-      "sha256": "b67578547acec46c036265a8d430feccfb4d2750a4ac9ec5af1faa87a35973b6"
+      "sha256": "e9a9fb0163a1ac4db9febbe4955c41d827af1af3d291729576f409eca79408c5"
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/oversized_dc_opf_equal_service_status.json": {
       "bytes": 2382148,
-      "sha256": "6233b6d3621fb543bf6bf6f740a410491b6aa98792c48338642bf31364e3dfb3"
+      "sha256": "feafa6f40d715c702d7ae9471655c88f0602bcd831d2a63e70526ee15361afd7"
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/oversized_dc_opf_vv_released_status.json": {
       "bytes": 2458276,
-      "sha256": "79da2bd5b232a7b881749edff0560a424f923cbe5c0a4d3adb662fac1c685d41"
+      "sha256": "77e1e53d9c5177d747f5a45566477885749ae1f0d133825de1f8995180f7bdc6"
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/points/high_source_local.json": {
       "bytes": 1072989,
@@ -1388,15 +1388,15 @@
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/rotated_unbalance_local_status.json": {
       "bytes": 188879,
-      "sha256": "54270e065ae7940cf7586181aa168cdabe523dffc5886434a025f47175b209fd"
+      "sha256": "9d825b0b04586210531be26914b9e99426a50e8d8d013f14c1ded7450a1dad6d"
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/rotated_unbalance_opf_equal_service_status.json": {
-      "bytes": 2381817,
-      "sha256": "8ff820271b1ad29a305ddddc8242de9dad894e9ca198b041f576422a23a8cc74"
+      "bytes": 2381816,
+      "sha256": "fdc57f40f68b7aa0009899161140d5ae692b5ac49d4c17cbaa2ee9c1f16628a9"
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/rotated_unbalance_opf_vv_released_status.json": {
-      "bytes": 2458877,
-      "sha256": "9fa2c5aa4e8c200431b5ffc42bd0072ffbff64fcdd8d058409246f15fc6d5da1"
+      "bytes": 2458878,
+      "sha256": "dbb175357f49b99b97debc44ff8fa5632bf95c33b371c7a37dec0e67d5ea90ac"
     },
     "studies/australian_pv/results/engineering_benchmark_legacy_fixture/summary.json": {
       "bytes": 8246,
@@ -1404,7 +1404,7 @@
     },
     "studies/australian_pv/results/engineering_boundary_emt/audit.json": {
       "bytes": 1495,
-      "sha256": "c89495092de20730011a0ef3edc968973154b988d365c992e7e568137226040d"
+      "sha256": "fcd089a2ed093094f471b471a39e2f849ccb8c384778461ac5887dcf74924cfd"
     },
     "studies/australian_pv/results/engineering_boundary_emt/combined_averaged_carrier.csv": {
       "bytes": 69711,
@@ -1460,19 +1460,19 @@
     },
     "studies/australian_pv/results/engineering_boundary_emt/results.json": {
       "bytes": 140659,
-      "sha256": "09bdbe5e4376439b895d54f20d9577955e2862acb90b9d33ca83b89d2f931696"
+      "sha256": "2cf5e6b46accd227280d0cb6440cd0fe9573208a95d345a68fbe2a82404f61ed"
     },
     "studies/australian_pv/results/engineering_boundary_emt_inputs.json": {
-      "bytes": 20806,
-      "sha256": "91ce8876bf7558b3f37602e1b41f907d42333f9bdbf91520643d4560d88203f5"
+      "bytes": 20871,
+      "sha256": "d4445623ca46ae1bc6fed65d5ec0378788484f5391f9dbb8234bccb117a364bd"
     },
     "studies/australian_pv/results/engineering_domain_audit.json": {
       "bytes": 776081,
-      "sha256": "5f429acbb5dd5c6d4fadbad82c690d0ed71e72431687da6d0c57c0db107ee171"
+      "sha256": "fbda43771d76e0ba67042ec797af3e8f7deb1cf80836baa865148501d97c1fe4"
     },
     "studies/australian_pv/results/engineering_domain_inputs.json": {
-      "bytes": 2757723,
-      "sha256": "49b8da4ebfd236a467ff7f021907122eb8180d301aff51bba5c28350946ba994"
+      "bytes": 2757788,
+      "sha256": "fb23a4667323db434654aa682aa07719837a39ffaa7addd7a9db13e69c73546f"
     },
     "studies/australian_pv/results/engineering_domain_summary.csv": {
       "bytes": 602,
@@ -1491,5 +1491,5 @@
     "studies/australian_pv/results/engineering_boundary_emt_inputs.json",
     "studies/australian_pv/results/engineering_boundary_emt"
   ],
-  "source_revision": "404218776e2fec27c77523b2476d6a6efb462db7"
+  "source_revision": "ec8d14abb4ba72676a59d158c8c74ed2d7c07348"
 }
