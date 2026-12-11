@@ -945,13 +945,13 @@ end
                 net = build(z)
                 # Force a border for the finite companion. The ordinary finite
                 # primitive supplies a separate representation for comparison.
-                cfg = Dict("domain_rules" => Dict("xfmr_z_min_ohm" => 1.0))
-                hr = helm_series(net; config=cfg, embedding)
+                cfg = YbusCutoffs(xfmr_z_ohm=1.0)
+                hr = helm_series(net; cutoffs=cfg, embedding)
                 @test hr.converged
                 @test !isempty(hr.couplings)
                 if z == 0.01
-                    stamped = helm_series(net; config=Dict("domain_rules" =>
-                        Dict("xfmr_z_min_ohm" => 0.0)), ideal_xfmrs=:stamp, embedding)
+                    stamped = helm_series(net; cutoffs=YbusCutoffs(xfmr_z_ohm=0.0),
+                        ideal_xfmrs=:stamp, embedding)
                     @test stamped.converged
                     for nd in keys(hr.V)
                         @test hr.V[nd] ≈ stamped.V[nd] atol=1e-6
@@ -964,7 +964,7 @@ end
                         @test hr.V[nd] ≈ ideal.V[nd] atol=1e-5
                     end
                 end
-                @test_throws ArgumentError helm_series(net; config=cfg, ideal_xfmrs=:stamp)
+                @test_throws ArgumentError helm_series(net; cutoffs=cfg, ideal_xfmrs=:stamp)
             end
         end
     end
@@ -982,7 +982,7 @@ end
             # physical solve; separately check the exact default cutoff.
             aug = ybus_augmented(net)
             @test length(aug.couplings) == (z <= 1e-6 ? 1 : 0)
-            h = helm_series(net;config=Dict("domain_rules"=>Dict("xfmr_z_min_ohm"=>2e-6)))
+            h = helm_series(net; cutoffs=YbusCutoffs(xfmr_z_ohm=2e-6))
             @test h.converged
             u = h.V[("lv","a")]
             @test 230-u ≈ z*conj(2000/u) atol=1e-10
@@ -992,7 +992,7 @@ end
             net["transformer"]["single_phase"]["t1"]["r_neutral_to"] = 2.
             net["shunt"] = Dict("g"=>Dict{String,Any}("bus"=>"lv", "terminal_map"=>["a"],
                 "G_1_1"=>0.01, "B_1_1"=>0.))
-            h = helm_series(net;config=Dict("domain_rules"=>Dict("xfmr_z_min_ohm"=>2e-6)))
+            h = helm_series(net; cutoffs=YbusCutoffs(xfmr_z_ohm=2e-6))
             @test h.converged
             @test abs(h.V[("lv","n")]) > 1.
             @test h.V[("lv","n")]/2 + 0.01h.V[("lv","a")] ≈ 0 atol=1e-9
@@ -1015,8 +1015,7 @@ end
         net["load"] = Dict{String,Any}("legs" => Dict{String,Any}(
             "bus"=>"lv", "terminal_map"=>["1", "2", "n"], "configuration"=>"WYE",
             "p_nom"=>[1000., 2000.], "q_nom"=>[200., -100.]))
-        cfg = Dict("domain_rules"=>Dict("xfmr_z_min_ohm"=>1.))
-        h = helm_series(net; config=cfg)
+        h = helm_series(net; cutoffs=YbusCutoffs(xfmr_z_ohm=1.))
         @test h.converged
         u1 = h.V[("lv","1")]; u2 = -h.V[("lv","2")]
         i1 = conj((1000+200im)/u1); i2 = conj((2000-100im)/u2)
@@ -1024,6 +1023,15 @@ end
         @test 120-u1 ≈ zh*(i1+i2)+zl*i1 atol=1e-9
         @test 120-u2 ≈ zh*(i1+i2)+zl*i2 atol=1e-9
         @test [c.scale*h.w[j] for (j,c) in enumerate(h.couplings)] ≈ [i1,i2] atol=1e-8
+
+        # The deprecated `config=` keyword maps its two domain-rule keys to the
+        # same cutoffs, warns, and gives the same solution.
+        cfg = Dict("domain_rules"=>Dict("xfmr_z_min_ohm"=>1.))
+        hd = @test_deprecated helm_series(net; config=cfg)
+        @test hd.V == h.V
+        rd = @test_deprecated solve_pf_helm(net; config=cfg)
+        @test rd["bus"] == solve_pf_helm(net; cutoffs=YbusCutoffs(xfmr_z_ohm=1.))["bus"]
+        @test_throws ArgumentError helm_series(net; config=:bogus)
     end
 
     @testset "partially singular three-winding leakage" begin

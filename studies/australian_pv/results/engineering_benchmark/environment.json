@@ -1,5 +1,5 @@
 {
-    "Manifest_sha256": "206b261b7cddbfdfaa7c0cf9133a48914691503864f8edea19b7a5f789789ee6",
+    "Manifest_sha256": "f412e1dbd417b80bd8defe5dad91e643899066f16c713bb41757e0e3fc55ec95",
     "operating_limits": {
         "dc_max_V": 765,
         "dc_min_V": 735,
@@ -47,7 +47,7 @@
         "src/contracts.jl": "9d09adcd53e2e27fa4eedcd7976d95c391f2eb5b3bd3861d3ad054a23de7c95b",
         "src/problems/operability.jl": "7b7f12cff1e1feb2948befbbc333d91c0d30d46ac3c39fefd0ee20a25146d04e",
         "src/problems/state_estimation_support.jl": "79778517f9268ef65b7fb1313a2511272ec17fe2ec9ad67ee4badb144d897264",
-        "src/algorithms/helm.jl": "560e095b03e6b10073a0a02fb01a3eee691b3b6ffd526e8bdf8673547f5c727f",
+        "src/algorithms/helm.jl": "6b3c421ba4651041922f31798cb8dda665e100c318d73e32c3547cfab3cad48b",
         "scripts/australian_pv/engineering_records.jl": "0feb626aa06cf1e0ee42b9d1f05b8e2e46d2a82685951338c3d529060728f96a",
         "src/formulations/selectors.jl": "5377fbd4669921dc792ec4d29c8c166efb931f8c9bfe658f38b92a29548a08eb",
         "src/problems/closed_loop_evidence.jl": "88e744648e7f1fb0df0d2e926089e604ad48957d6bb89a160a6ac6cac1814d97",
@@ -56,7 +56,7 @@
         "src/components/battery_chemistry.jl": "71ecea656c1d432c0460c2edcbe69fa9a4a538131d3249e129e00ba1263f1188",
         "src/components/inverter_carrier_thermal.jl": "3ccd458b2f0a87d27891b051de89ea50e7483383fc09efed90c0129da51d1ebd",
         "scripts/australian_pv/coordinated_engineering.jl": "97a926930b7b8ca473b2263bb0b7a1c6ebeca95008155e30597319c6f1f306a4",
-        "src/PowerOptLab.jl": "d82f72635c857a99e0eb667528ac02dab343ecee108f9a969aff8e09d868e520",
+        "src/PowerOptLab.jl": "3e4fc9431067381dc2b7af1a732fcb75bcdac16053518f087f5559a43f16a926",
         "src/components/inverter_feasibility.jl": "80628a3d42e73b33532a8ac3544c444e1091122691cac702daf93a2d4b566dd3",
         "src/formulations/jump.jl": "8d1480ed914a90b20302cd7b495fc470e18697dc15083897bf1d1f1808991e26",
         "src/problems/voltage_aware_inverter_fleet.jl": "285ef3067ce278ba7ee76b81e16d00348849cf46f72ab05ac43f3b972aef938d",
@@ -177,8 +177,8 @@
     "cpu": "Apple M4 Max",
     "network_sha256": "11fea1394d2fcdc1a563b87b4c2928e1edea49555d43c99ecf1cd7d7470d9fd7",
     "fixture_limits": "declared",
-    "git_status": " D studies/australian_pv/results/engineering_benchmark/agreement.json\n D studies/australian_pv/results/engineering_benchmark/cases.csv\n D studies/australian_pv/results/engineering_benchmark/devices.csv\n D studies/australian_pv/results/engineering_benchmark/environment.json\n D studies/australian_pv/results/engineering_benchmark/rated_capability.csv\n D studies/australian_pv/results/engineering_benchmark/summary.json\n D studies/australian_pv/results/engineering_benchmark_legacy_fixture/cases.csv\n D studies/australian_pv/results/engineering_boundary_emt/comparison.csv\n",
-    "git_revision": "d88f121bb6eb15210cae89374120c9d6f7627db8",
+    "git_status": " D studies/australian_pv/results/engineering_benchmark/agreement.json\n D studies/australian_pv/results/engineering_benchmark/cases.csv\n D studies/australian_pv/results/engineering_benchmark/devices.csv\n D studies/australian_pv/results/engineering_benchmark/environment.json\n D studies/australian_pv/results/engineering_benchmark/rated_capability.csv\n D studies/australian_pv/results/engineering_benchmark/summary.json\n D studies/australian_pv/results/engineering_benchmark_legacy_fixture/cases.csv\n D studies/australian_pv/results/engineering_boundary_emt/comparison.csv\n D studies/australian_pv/results/engineering_domain_summary.csv\n",
+    "git_revision": "1be28d328034921e7062c3af76a1ed91489b4235",
     "scope": "matched physical/network limits and hardware; fixed-point PF and nonconvex local OPF; no global optimality, dynamic stability or regional conformity claim",
     "objectives": {
         "opf_vv_released": "maximum total POC active injection; Q free, local VV/VW commands released",
@@ -196,7 +196,7 @@
         "max_iter": 1000,
         "mu_strategy": "monotone"
     },
-    "Project_sha256": "a212ea5460a9ef16950901d43d05fd9339294cefecc23f4f008f7655ea3f4436",
+    "Project_sha256": "e982f3d3fb97cb90936b99e6ba1d37090ac221a5b9a2517b4bb5e53e7932f691",
     "current_capabilities": "balanced converter current at three-leg sites; free four-leg current with equal per-phase P; all temporary initialization rows removed",
     "site_availability_fractions": [
         0.25,
