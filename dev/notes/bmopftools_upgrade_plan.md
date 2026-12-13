@@ -189,12 +189,15 @@ BMOPFTools `main` at `4a0424a56bd186e0f7ed64e95ea677cdda6bb668`
 `Project.toml` is hashed into the sealed evidence, so Q1 makes it stale even
 though the physics is unchanged.
 
-- [ ] Regenerate every root from a clean commit with the Q1 pin, freeze,
-  pack, make the manifest `current.json`, drop the `ec8d14a` bundle, and
-  untrack the raw records, as in section 1 P2. The legacy run exits 1 by
-  design (11/15).
-- [ ] Check bit-for-bit identity with `ec8d14a`, as the scratch run already
-  shows, before sealing.
+- [x] Regenerated every root from the clean commit `3ab378fe`: matched
+  benchmark 15/15 with PF/OPF agreement, legacy 11/15 (exit 1 by design),
+  60 matched EMT references enclosed, carrier domain 972 points / 36,033
+  checks, DC boundary 749 checks. Frozen in `80ca638`, packed as bundle
+  `79c72664…` (369 files) with `current.json` = `current-80ca638.json`. The
+  `ec8d14a` bundle and manifest were dropped and the raw records untracked.
+- [x] Bit-for-bit identical to `ec8d14a` (case and device quantities,
+  agreement record, rated-capability gate, iteration counts). Every CI
+  evidence gate passes locally from a fresh `restore`.
 
 #### Q3: Linux Julia 1.10 PCC fleet failure (blocks a green #91)
 
