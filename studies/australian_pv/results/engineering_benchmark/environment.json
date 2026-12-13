@@ -1,5 +1,5 @@
 {
-    "Manifest_sha256": "f412e1dbd417b80bd8defe5dad91e643899066f16c713bb41757e0e3fc55ec95",
+    "Manifest_sha256": "16d715278750b58fa1faa32f7d8c5037536176545aad04429dbf387f15beb7c9",
     "operating_limits": {
         "dc_max_V": 765,
         "dc_min_V": 735,
@@ -178,7 +178,7 @@
     "network_sha256": "11fea1394d2fcdc1a563b87b4c2928e1edea49555d43c99ecf1cd7d7470d9fd7",
     "fixture_limits": "declared",
     "git_status": " D studies/australian_pv/results/engineering_benchmark/agreement.json\n D studies/australian_pv/results/engineering_benchmark/cases.csv\n D studies/australian_pv/results/engineering_benchmark/devices.csv\n D studies/australian_pv/results/engineering_benchmark/environment.json\n D studies/australian_pv/results/engineering_benchmark/rated_capability.csv\n D studies/australian_pv/results/engineering_benchmark/summary.json\n D studies/australian_pv/results/engineering_benchmark_legacy_fixture/cases.csv\n D studies/australian_pv/results/engineering_boundary_emt/comparison.csv\n D studies/australian_pv/results/engineering_domain_summary.csv\n",
-    "git_revision": "1be28d328034921e7062c3af76a1ed91489b4235",
+    "git_revision": "3ab378fe30f7612cded816bc4eaf6d051df2202e",
     "scope": "matched physical/network limits and hardware; fixed-point PF and nonconvex local OPF; no global optimality, dynamic stability or regional conformity claim",
     "objectives": {
         "opf_vv_released": "maximum total POC active injection; Q free, local VV/VW commands released",
@@ -196,7 +196,7 @@
         "max_iter": 1000,
         "mu_strategy": "monotone"
     },
-    "Project_sha256": "e982f3d3fb97cb90936b99e6ba1d37090ac221a5b9a2517b4bb5e53e7932f691",
+    "Project_sha256": "a7e1cd2ee4fbce33e9e4508aba745dced91128b4c423cc617eb5eafd7cbdf8de",
     "current_capabilities": "balanced converter current at three-leg sites; free four-leg current with equal per-phase P; all temporary initialization rows removed",
     "site_availability_fractions": [
         0.25,
