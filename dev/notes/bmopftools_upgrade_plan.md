@@ -178,7 +178,7 @@ BMOPFTools `main` at `4a0424a56bd186e0f7ed64e95ea677cdda6bb668`
 
 #### Q1: pin bump
 
-- [ ] Move the root and `docs/` `[sources]` pins and the pin in
+- [x] Move the root and `docs/` `[sources]` pins and the pin in
   `docs/src/contributing.md` to `4a0424a56bd186e0f7ed64e95ea677cdda6bb668`,
   then `Pkg.update("BMOPFTools")`. No source change is needed.
 - [ ] CI on Julia 1.10 and 1. Expect every job to take about 45 s longer
