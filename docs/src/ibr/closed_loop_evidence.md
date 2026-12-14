@@ -19,7 +19,7 @@ to square maps.
 These are evidence-generation tools, not formal dynamic stability proofs. A
 fixed point can be locally attractive while a different initial condition
 fails, and a local gain screen says nothing about response time, delays,
-sampling, ramps, protection state, or saturation outside the linearisation
+sampling, ramps, protection state, or saturation outside the linearization
 point. Those effects must be represented in the supplied map when they are
 material to the question.
 
@@ -62,7 +62,7 @@ not enough evidence. Starts are named and sorted deterministically, and the
 smooth fleet solve is reused. `controlled_inverter_fleet_multistart_rows`
 reports convergence, cycles, residuals, and final voltage spread relative to
 the first converged start, plus the maximum pairwise spread across all
-converged starts. Non-converged iterates are not labelled as equilibria and
+converged starts. Non-converged iterates are not labeled as equilibria and
 receive `NaN` spread fields. A nonzero spread is evidence of initial-condition
 dependence; it is not by itself a proof of multiple physical equilibria.
 
@@ -117,7 +117,7 @@ Convergence is declared when the update residual is below an absolute-plus-
 relative tolerance. The optional trajectory includes the initial state and
 all iterates, making it suitable for small reproducibility plots or tabular
 evidence. A repeated state within `cycle_window` is reported as a cycle rather
-than being silently labelled a failed solve.
+than being silently labeled a failed solve.
 
 ```julia
 map(x) = feeder_resolve_or_measurement_map(x)
@@ -144,7 +144,7 @@ J_F(x_0) = \frac{\partial F}{\partial x}(x_0).
 ```
 
 The reported `spectral_radius` is the largest eigenvalue magnitude. A value
-below `threshold` is labelled `local_contractive`; this is explicitly the
+below `threshold` is labeled `local_contractive`; this is explicitly the
 unrelaxed Picard screen and the `margin` is `threshold - spectral_radius`.
 `maximum_real_eigenvalue` and `continuous_time_margin` apply the ideal
 first-order response model, while `alpha_max` gives the largest relaxation
@@ -206,7 +206,7 @@ The adapter uses the exact piecewise controller law, so a finite-difference
 point on a hard curve corner can be one-sided or numerically ambiguous. For
 evidence, record the finite-difference step and perturbation point, and use
 `evaluate_smooth` or a smooth feeder map when a differentiable surrogate is
-the intended object of study. The smooth surrogate is a numerical modelling
+the intended object of study. The smooth surrogate is a numerical modeling
 choice; it does not change the firmware interpretation of the exact law.
 
 ## Recommended evidence record

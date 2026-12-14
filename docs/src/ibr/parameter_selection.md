@@ -1,7 +1,7 @@
 # [Choosing inverter and controller parameters](@id ibr-parameter-selection)
 
 Every number passed to [`AdvancedInverter`](@ref) or a
-[`SequenceController`](@ref) is a modelling claim about hardware or firmware.
+[`SequenceController`](@ref) is a modeling claim about hardware or firmware.
 This page explains how to choose each one so that a reader can audit it. Each
 parameter has one of three kinds of justification:
 
@@ -90,7 +90,7 @@ I_{2\omega,rms}=\frac{|\widetilde S|}{\sqrt2V_{dc}},
 ```
 
 for an open line-frequency DC source (**derived**; the source-branch
-generalisation is in the foundations page). The controller choice dominates
+generalization is in the foundations page). The controller choice dominates
 this requirement. Take the 6 kVA example at 1% voltage unbalance with
 ``V_{dc}=750`` V and a 1% (7.5 V peak) ripple allowance:
 
@@ -109,7 +109,7 @@ model is built to expose; if that is deliberate, say so. Switching ripple,
 hold-up energy and control requirements add further lower bounds that the 2ω
 formula does not cover.
 
-**Size `i_cap_max` for switching ripple, not only 2ω.** With centred PWM
+**Size `i_cap_max` for switching ripple, not only 2ω.** With centered PWM
 enabled, the carrier-frequency capacitor current dominates. For a two-level
 three-phase bridge at unity power factor and modulation index ``M``, Kolar and
 Round (2006) give
@@ -160,7 +160,7 @@ licensed standard. Other regional profiles differ.
 A rated basis caps the curve ordinate at availability. A Volt-watt curve
 applied to *available* power, or with an earlier or lower knee, curtails more
 than the standard at partial irradiance. Such curves are legitimate
-sensitivity cases but should not be labelled as the standard.
+sensitivity cases but should not be labeled as the standard.
 
 For quantitative softplus corner deviations and width refinement, see the
 [Australia A corner example](@ref australia-a-curve-corners).

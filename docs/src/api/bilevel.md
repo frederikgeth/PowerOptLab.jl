@@ -1,8 +1,8 @@
 # Bilevel PV and tap control API
 
-The [bilevel example](../problems/bilevel.md) optimises a utility tap setting
+The [bilevel example](../problems/bilevel.md) optimizes a utility tap setting
 while PV systems respond through their local controls. The search uses local
-voltage sensitivities and is compared with a centralised optimisation. This is
+voltage sensitivities and is compared with a centralized optimization. This is
 a proof of concept for the specified network and control model.
 
 ```@docs

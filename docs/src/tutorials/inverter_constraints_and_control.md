@@ -12,10 +12,10 @@ watts and vars? Work through one balanced inverter, first at 230 V and then at
 |:--|:--|:--|
 | Physical constraints | Which operating points can the hardware sustain? | Current and apparent-power limits |
 | Operating relationship | Which points does this operating mode allow? | Fixed Q, fixed PF, or a proportional current command |
-| Selection objective | Which allowed point should the optimiser choose? | Maximum active export |
+| Selection objective | Which allowed point should the optimizer choose? | Maximum active export |
 
-The [reference comparison table](../components/inverter_operating_constraints.md#Simulation-and-optimisation-formulations)
-catalogues the complete model. Start here for the geometry, then use the
+The [reference comparison table](../components/inverter_operating_constraints.md#Simulation-and-optimization-formulations)
+catalogs the complete model. Start here for the geometry, then use the
 [network reproductions](../ibr/formulation_reproductions.md) to see what changes
 when voltage and current must be solved together.
 
@@ -59,11 +59,11 @@ curve. The request is outside the feasible disk at both voltages.
 
 ![P-Q regions and four operating choices at 230 and 207 V](../assets/ibr/pq-operating-choices.svg)
 
-The shaded region answers what is feasible. The coloured relationships and
+The shaded region answers what is feasible. The colored relationships and
 points answer how operation is selected:
 
 **Proportional current backoff.** Restrict every phase current to a common scale
-of its raw command, ``I=tI_{raw}``, and maximise ``t`` with ``0\le t\le1``.
+of its raw command, ``I=tI_{raw}``, and maximize ``t`` with ``0\le t\le1``.
 At this fixed voltage, ``(P,Q)=t(6000,2640)`` and
 
 ```math
@@ -81,7 +81,7 @@ priority at the apparent-power allocation stage before common current scaling,
 giving approximately 5334 W / 2614 var. The proportional choices in this
 tutorial give different numbers because that earlier allocation step differs.
 
-**Strict Q with maximum export.** Impose ``Q=2640`` var, then maximise P. The
+**Strict Q with maximum export.** Impose ``Q=2640`` var, then maximize P. The
 solution follows the horizontal green line to
 ``P=\sqrt{S_{effective}^2-2640^2}``. This is the interpretation of
 `VoltVarWattConstraints` at a fixed Q target with an inactive watt ceiling.
@@ -164,7 +164,7 @@ physical margins and curve residuals rather than inferring a policy from an
 active current constraint.
 
 A **forward-controller** solve promises its prescribed current equations,
-including its chosen limiting sequence. Optimisation reproduces that controller
+including its chosen limiting sequence. Optimization reproduces that controller
 only when it includes the same operating restrictions. The proportional-ray
 and sequence-priority examples make those additional restrictions explicit.
 
@@ -172,5 +172,5 @@ Finally, fixed voltage removes network feedback. In a feeder, changing P and Q
 changes voltage, losses and the curve input. With an LCL filter, converter and
 grid currents differ, so the location used to define a Q command matters too.
 Continue with [matched and deliberately different network cases](../ibr/formulation_reproductions.md#Unbalanced-feeders-and-LCL-current-targets).
-The [complete formulation table](../components/inverter_operating_constraints.md#Simulation-and-optimisation-formulations)
+The [complete formulation table](../components/inverter_operating_constraints.md#Simulation-and-optimization-formulations)
 then provides a reference for the remaining plant features and planned variants.

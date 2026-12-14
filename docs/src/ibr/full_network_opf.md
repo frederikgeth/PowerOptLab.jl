@@ -102,8 +102,8 @@ replacements. Preserve unrelated native devices; count each physical port once.
 
 First give the inverters DC availability of 3500, 4500 and 3000 W. The
 forward model uses `SequenceController` with converter-current targets. The
-optimisation model uses the same smooth voltage laws, sensing reference,
-balanced-current allocation and DC availability, then maximises total POC P.
+optimization model uses the same smooth voltage laws, sensing reference,
+balanced-current allocation and DC availability, then maximizes total POC P.
 The plant has no LCL midpoint or POC shunt here, so both Q definitions use the
 same grid current at the POC. Inverter S/current saturation is inactive.
 
@@ -141,7 +141,7 @@ volt-var law **without the package's controller code**, at the independently
 replayed voltages (local-neutral reference). It reports two comparisons:
 
 - against a re-derivation of the smooth encoding: agreement to about
-  ``10^{-11}`` var for the optimisation model, and exactly the limiter scale
+  ``10^{-11}`` var for the optimization model, and exactly the limiter scale
   ``s`` for the forward model;
 - against the **exact** piecewise-linear law with hard extrema and hard
   positive/negative parts.
@@ -175,7 +175,7 @@ The coordinated OPF instead uses free Q within ±40% of each rating and imposes:
 - a **12 A** total fundamental conductor-current rating on all four feeder-head conductors;
 - the same inverter filter, loss, source and hardware constraints.
 
-It maximises an illustrative weighted-export objective with weights
+It maximizes an illustrative weighted-export objective with weights
 ``[1,1.25,0.9]`` and a quadratic reactive-use penalty. These are declared
 planning preferences, not firmware or market rules. The objective is
 
@@ -219,7 +219,7 @@ The coordinated solution is deliberately a different operating problem, so
 agreement with that autonomous dispatch would be the wrong validation target.
 
 The example also solves a feasible benchmark fixing each inverter at 2000 W
-and zero Q under the same coordinated constraints. The optimised objective is
+and zero Q under the same coordinated constraints. The optimized objective is
 better than that benchmark. This is a useful feasibility/improvement check;
 it does not establish a globally optimal solution of the nonconvex AC OPF.
 
@@ -277,6 +277,6 @@ constant-PQ network. Its independent replay does not cover transformers, shunts,
 meshes, LCL current allocation or unbalanced inverter sequence dispatch. Those
 need their corresponding oracle assumptions. The existing
 [LCL/sequence reproduction cases](formulation_reproductions.md) and
-[feature comparison table](../components/inverter_operating_constraints.md#Simulation-and-optimisation-formulations)
+[feature comparison table](../components/inverter_operating_constraints.md#Simulation-and-optimization-formulations)
 document the separate coverage. Successful local solves and agreement checks
 provide no dynamic-stability, uniqueness or global-optimality guarantee.

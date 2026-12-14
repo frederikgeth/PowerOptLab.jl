@@ -86,12 +86,12 @@ not assumed to equal the replacement's three phases. This also closes every
 unused variable when a non-conventional neutral spelling makes BMOPFTools
 declare an additional semantic IBR-current pair.
 
-One upstream qualification remains: if BMOPFTools does not recognise that
+One upstream qualification remains: if BMOPFTools does not recognize that
 neutral spelling, its native `:network_cost` construction also treats the
 terminal as a fourth phase. A costed record must consequently provide four cost
 entries or BMOPFTools rejects it while indexing the objective. This affects
 native and replaced IBRs alike; PowerOptLab closes the extra unused current
-pair, but does not reinterpret native cost data. Prefer BMOPFTools-recognised
+pair, but does not reinterpret native cost data. Prefer BMOPFTools-recognized
 neutral metadata/spelling for production datasets.
 
 ## Input contract
@@ -174,7 +174,7 @@ NEMA/IEEE maximum-deviation approximations that share the name "voltage
 unbalance"; state which definition is reported (see Pillay and Manyage, and
 Girigoudar and Roald on unbalance metrics inside optimization models, in
 [IBR references](@ref ibr-references)), and note that neither this quantity nor
-its regularized companion is measured over a standardised power-quality window.
+its regularized companion is measured over a standardized power-quality window.
 
 `solve_diagnostics(result)` supplies lightweight fleet aggregates, including
 total controlled POC P/Q, total selected-inverter losses, the largest
@@ -488,7 +488,7 @@ Study summaries automatically add `"hardware_point_id"` to their grouping when
 all cases carry that metadata; summing energy across hardware points would
 multiply the represented exposure. The 2ω formula assumes the
 modeled monolithic three-leg link supplies the ripple. It does not size split
-half-banks, hold-up energy, transients, tolerance/ageing, thermal lifetime, or a
+half-banks, hold-up energy, transients, tolerance/aging, thermal lifetime, or a
 frequency-dependent DC source, and it does not replace averaged-model and EMT
 validation.
 

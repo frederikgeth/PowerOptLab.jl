@@ -3,7 +3,7 @@
 This note develops and classifies steady-state local Volt-var and Volt-watt extensions for
 unbalanced three-phase voltages. The controller may use the local RMS voltage
 phasors and their relative angles, but no remote measurements or feeder-wide
-optimisation. The immediate target is a three-leg, three-wire converter. A
+optimization. The immediate target is a three-leg, three-wire converter. A
 four-leg converter can use the same framework with the zero-sequence channel
 enabled.
 
@@ -13,7 +13,7 @@ The proposal deliberately separates two questions:
    primitives answer this question.
 2. **What current can this converter actually produce?** Topology-aware
    algebraic limiters answer this question without pretending that three
-   phase-power commands are independent. A numerical optimiser is useful as an
+   phase-power commands are independent. A numerical optimizer is useful as an
 offline oracle, but is not required in the deployed controller.
 
 The contribution is not a new symmetrical-component controller by itself.
@@ -33,7 +33,7 @@ NLP while retaining a separate exact reference evaluator.
     anti-windup, ride-through state machine, or dynamic-stability model. The
     implemented controller is three-leg and therefore has ``I_0=0``. A solved
     equilibrium establishes neither closed-loop stability nor conformance with
-    a standardised time response.
+    a standardized time response.
 
 ## Normative conventions
 
@@ -73,14 +73,14 @@ be represented by this model.
 | Classical strategy | Defining property | Implemented counterpart |
 | --- | --- | --- |
 | BPSC — balanced positive-sequence current | ``I_2=0`` | `NoUnbalanceControl`; leaves ``\widetilde S=3U_2I_1`` |
-| PNSC — positive/negative-sequence compensation | constant active power, sinusoidal current | ripple-cancelling target, `ripple_blend=1` |
+| PNSC — positive/negative-sequence compensation | constant active power, sinusoidal current | ripple-canceling target, `ripple_blend=1` |
 | AARC — average active/reactive control | conductance-like current ``I\propto U`` in every sequence | negative-sequence admittance with ``\phi_2=0``; the classical gain tracks the power command, the implemented ``\kappa(\eta)`` is a voltage-unbalance droop |
 | IARC — instantaneous active/reactive control | constant instantaneous power, non-sinusoidal current | not representable at the fundamental; excluded |
 | flexible/pliant weighting | scalar blend between strategies | `ripple_blend` between the voltage-oriented and PNSC targets |
 | positive/negative-sequence voltage support | ``I_2`` opposing ``U_2`` under a peak-current limit (Camacho et al.) | admittance droop with `SequencePriorityLimiter` |
 | grid-forming voltage source | balanced EMF behind ``Z_v`` | `negative_sequence_virtual_impedance` |
 
-The LV distribution analogue of the AARC row is the "resistive" behaviour of
+The LV distribution analogue of the AARC row is the "resistive" behavior of
 Meersman et al., in which a three-phase converter presents a conductance to the
 negative sequence. Their conclusion — that this reduces voltage unbalance on
 resistive LV feeders without communication — is the direct predecessor of the
@@ -97,7 +97,7 @@ must use the licensed, current edition and its prescribed test procedure.
 | Source | Public scope relevant here | Mapping and non-coverage |
 | --- | --- | --- |
 | [IEEE 1547-2018](https://standards.ieee.org/ieee/1547/5915/) and [IEEE 1547.1-2020](https://standards.ieee.org/ieee/1547.1/6039/) | DER reactive capability, voltage/power control, abnormal conditions, and conformance testing | motivates explicit curve bases and P/Q priority; this steady-state model does not reproduce response-time or conformance tests |
-| [IEEE 2800-2022](https://standards.ieee.org/ieee/2800/10453/) | interconnection and capability of IBRs on transmission systems, including required behaviour under unbalanced conditions and negative-sequence current injection | addresses negative-sequence current behaviour normatively; it is a bulk-system document and is not an LV controller specification |
+| [IEEE 2800-2022](https://standards.ieee.org/ieee/2800/10453/) | interconnection and capability of IBRs on transmission systems, including required behavior under unbalanced conditions and negative-sequence current injection | addresses negative-sequence current behavior normatively; it is a bulk-system document and is not an LV controller specification |
 | VDE-AR-N 4110 / 4120 and ENTSO-E NC RfG (EU 2016/631) | MV/HV connection rules; fault-time reactive and negative-sequence current injection proportional to the voltage deviation ("k-factor") | the negative-sequence admittance droop is the steady-state analogue of k-factor injection with a fixed angle; these are fault-ride-through requirements, not continuous LV unbalance control, and their clause numbers and editions are unverified here |
 | [AEMO overview of AS/NZS 4777.2](https://www.aemo.com.au/initiatives/major-programs/nem-distributed-energy-resources-der-program/standards-and-connections/as-nzs-4777-2-inverter-requirements-standard) | LV inverter performance, testing, and smart-inverter functions | motivates an Australian comparator; no claim is made against a clause without the current amended licensed text |
 | EN 50549-1/-2 and VDE-AR-N 4105 | European LV/MV connection requirements for generating plants | jurisdictional comparator for fixed low-voltage/high-voltage priority; cited for scope only, and their designations/editions are unverified here |
@@ -152,7 +152,7 @@ cosmetic:
 
 This is the same objection raised against averaged references in §"Virtual-delta
 line-to-line droop", applied to the recommended law itself. It is a sensor
-specification, not a modelling artefact: a product that senses phase-to-neutral
+specification, not a modeling artifact: a product that senses phase-to-neutral
 and a product that senses phase-to-ground implement different laws on the same
 feeder. Studies using a phase-magnitude comparator should therefore report
 ``U_0`` alongside ``|U_2|`` — `InverterControlResult.voltage_sequence[1]` — so
@@ -167,7 +167,7 @@ phase-to-ground, and a terminal name such as `"n"` models a three-wire power
 stage with a neutral sensing lead. The smooth stamp, exact-law fixed points and
 network sensitivities all read the same declared reference.
 
-## Current behaviour in BMOPFTools
+## Current behavior in BMOPFTools
 
 The present implementation is not an averaged three-leg controller:
 
@@ -203,7 +203,7 @@ asymmetric sequence-impedance matrix, ``Z_{01}I_1`` and ``Z_{02}I_2`` can change
 it even with ``I_0=0``; voltage-dependent changes in other loads add another
 indirect path. The missing degree of freedom is independent I₀ actuation.
 
-That four-real-degree budget is the organising constraint. Two complex current
+That four-real-degree budget is the organizing constraint. Two complex current
 references consume it completely; constant active power, constant reactive
 power, balanced current, and a prescribed negative-sequence attenuation cannot
 all be imposed independently. Every practical law therefore embeds a priority
@@ -235,7 +235,7 @@ only an aggregate apparent-power circle:
 - net DC active-power availability: the plant may not draw more than the
   available DC power, and net import is permitted only to cover losses the DC
   source cannot supply (implemented through the AC-available power cap
-  described in the [control modelling guide](@ref inverter-control-api));
+  described in the [control modeling guide](@ref inverter-control-api));
 - selected-location apparent-power limits and converter losses;
 - internal-voltage/filter KVL and the instantaneous switching hull;
 - negative-sequence policy limits; and
@@ -264,7 +264,7 @@ replace the mean-voltage input by direction-aware envelopes:
   rule resolves the conflict rather than allowing their average to select the
   wrong direction.
 
-The recommended first rule is **continuous dominant severity**. Normalise the
+The recommended first rule is **continuous dominant severity**. Normalize the
 positive and negative branch ordinates by their respective branch maxima, form
 their signed severity difference ``d``, and blend with
 ``w=(1+d/\sqrt{d^2+\epsilon_c^2\rho^2})/2``, where the conflict measure
@@ -332,14 +332,14 @@ together with current, net-power, switching, and DC-ripple constraints. With
 only the KCL equality and equal weights, the projection has the simple closed
 form ``i=i^0-\operatorname{mean}(i^0)``. The constrained version is a small local allocator.
 
-This is the most literal generalisation of per-phase Volt-var/Volt-watt. It can
+This is the most literal generalization of per-phase Volt-var/Volt-watt. It can
 use phase-asymmetric active power, reactive power, and power circulation to
-counter unbalance. The realised phase powers will not in general lie exactly on
+counter unbalance. The realized phase powers will not in general lie exactly on
 all three curves; the projection residual is therefore a required diagnostic,
 not an error to hide. Because the fully constrained projection is an online
-optimisation, this law is better retained initially as a research benchmark and
+optimization, this law is better retained initially as a research benchmark and
 offline oracle than as the manufacturer-facing implementation. Local controllers
-that track the solution of an optimisation problem online are an established
+that track the solution of an optimization problem online are an established
 family — see Dall'Anese and Simonetto in [IBR references](@ref ibr-references) —
 and this candidate should be positioned inside it rather than as a bespoke
 construction.
@@ -391,11 +391,11 @@ establish dynamic stability.
 
 The sensitivity angle matters. Pure negative-sequence reactive current is not
 generally the best voltage actuator on a resistive LV connection, and an
-incorrect high gain can worsen voltage or destabilise a weak-grid controller.
+incorrect high gain can worsen voltage or destabilize a weak-grid controller.
 This law therefore needs current priority, gain scheduling, anti-windup, and a
 dynamic impedance/stability study beyond the steady-state OPF model.
 
-### 5. Ripple-cancelling negative-sequence current
+### 5. Ripple-canceling negative-sequence current
 
 For a three-wire converter, the unconstrained choice
 
@@ -421,7 +421,7 @@ endpoint of a tradeoff sweep. It is not automatically a voltage-unbalance contro
 current angle is selected to cancel DC power pulsation and may oppose the angle
 needed to attenuate ``U_2``.
 
-A useful research oracle chooses ``I_2`` by minimising
+A useful research oracle chooses ``I_2`` by minimizing
 
 ```math
 w_v|I_2-I_2^{unbalance}|^2
@@ -430,8 +430,8 @@ w_v|I_2-I_2^{unbalance}|^2
 ```
 
 subject to the exact converter limits. Varying ``w_v/w_{dc}`` produces a transparent
-Pareto frontier between voltage unbalance, semiconductor utilisation, and
-capacitor stress. This optimisation-based form is not the implemented
+Pareto frontier between voltage unbalance, semiconductor utilization, and
+capacitor stress. This optimization-based form is not the implemented
 manufacturer-facing law. The implemented `ripple_blend` is a fixed algebraic
 interpolation between the two endpoints. Related voltage-unbalance/oscillating-
 power tradeoffs are discussed by
@@ -464,7 +464,7 @@ phasor update:
    ``U_2=0``, needs no unit-phasor division, and is especially convenient for a
    smooth network model. A bounded current-magnitude droop can still be obtained
    with the downstream current limiter.
-5. Optionally blend toward the ripple-cancelling target using one fixed setting,
+5. Optionally blend toward the ripple-canceling target using one fixed setting,
 
    ```math
    I_2^{req}=(1-\lambda)I_2^v+\lambda I_2^{ripple},
@@ -492,7 +492,7 @@ For fixed ``I_1``, the 2ω power limit is especially cheap to enforce. Since
 ```
 
 Clipping ``I_2^{req}`` to this disk is one magnitude comparison and one scalar
-rescaling. No optimisation solver is involved. The current implementation uses
+rescaling. No optimization solver is involved. The current implementation uses
 an even simpler conservative common-current scale when `dv2_max` is declared;
 the disk clip remains a candidate for a less conservative balance-priority
 allocator.
@@ -515,7 +515,7 @@ cut with it. The less conservative `SequencePriorityLimiter` reserves either
 ``I_1`` or ``I_2`` and gives the other request the largest admissible scale. With
 reserved phase contribution ``a_\phi`` and requested contribution ``b_\phi``,
 each phase needs ``|a_\phi+t\,b_\phi|\le I_{max}``. The largest such ``t`` is the
-positive root of a quadratic, written in rationalised form so that it remains
+positive root of a quadratic, written in rationalized form so that it remains
 defined at ``b_\phi=0``:
 
 ```math
@@ -526,7 +526,7 @@ t=\min\Big(1,\min_\phi t_\phi\Big).
 
 The reserved sequence is first limited to ``(1-h)I_{max}`` with the declared
 `priority_headroom_fraction` ``h``, so ``n_\phi>0``. This is a closed-form,
-one-dimensional limiter, not optimisation-based control. It is the
+one-dimensional limiter, not optimization-based control. It is the
 fixed-structure analogue of the peak-current-constrained sequence references of
 Camacho et al. and Afshari et al. (see [IBR references](@ref ibr-references)).
 
@@ -568,7 +568,7 @@ plus current limiting.
 
 Large-network simulation strengthens, rather than weakens, the case for the
 sequence law. The deployed controller remains algebraic, so the OPF should stamp
-those equations directly. It must not embed one optimisation problem, KKT
+those equations directly. It must not embed one optimization problem, KKT
 system, complementarity system, or integer mode selector per inverter.
 
 ### Sequence measurement
@@ -592,7 +592,7 @@ The PWL curve ``\kappa(\eta)`` uses the shared PWL interface, with BMOPFTools
 softplus as the default and a selectable smoothing family.
 In rectangular form, multiplication by
 ``-\kappa e^{-j\phi_2}`` is only two smooth algebraic equalities for ``I_2``. It avoids
-angle variables, `atan`, and a normalised ``U_2/|U_2|`` direction.
+angle variables, `atan`, and a normalized ``U_2/|U_2|`` direction.
 
 ### Smooth worst-phase guards
 
@@ -603,7 +603,7 @@ those selectors are direct expressions with strictly positive radicands. Because
 device. The firmware may retain exact comparisons; the smoothed OPF law should
 be tested against it around every transition.
 
-### Smooth protection behaviour
+### Smooth protection behavior
 
 Hard current, apparent-power, switching, and ripple capability inequalities are
 already smooth when written as squared norms. However, stamping an unconstrained
@@ -673,10 +673,10 @@ For scalable Ipopt studies:
 - cache and register sequence magnitudes instead of rebuilding repeated
   expression trees;
 - use one documented smoothing scale for curve corners and separate,
-  voltage-relative regularisation for complex norms;
+  voltage-relative regularization for complex norms;
 - bound droop slopes and gains so that steep controls do not create a badly
   conditioned equilibrium problem;
-- keep the model structure fixed when coefficients are parameterised;
+- keep the model structure fixed when coefficients are parameterized;
 - verify independent starts at the same declared smoothing parameters; and
 - report the exact-versus-smooth controller residual as well as ordinary KCL
   and device-limit residuals.
@@ -780,7 +780,7 @@ ripple backoff can derate the complete request; a future disk limiter can
 redirect negative-sequence support before hardware limits are crossed. A
 separate scalar thermal limiter can turn
 `i_cap_max` into the corresponding allowable ``\widetilde S_{max}`` after reserving the
-measured or modelled switching-current component.
+measured or modeled switching-current component.
 
 ## Supported studies and evidence limits
 

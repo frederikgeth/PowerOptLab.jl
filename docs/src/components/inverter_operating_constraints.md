@@ -12,7 +12,7 @@ Choose according to the question being studied:
 | `ControlledDevice(plant, SequenceController(...))` | Prescribed current-command equations | The selected limiter backs off the command |
 | `ConstrainedInverter(plant, VoltVarWattConstraints(...))` | An explicit dispatch objective, or a specified dispatch | The current inequality restricts feasible P while the Q equality remains |
 
-The second formulation is an OPF feasible set. Maximising export over a network
+The second formulation is an OPF feasible set. Maximizing export over a network
 does not establish that an autonomous local controller will select that point,
 or that it will be dynamically stable. Neither option is a certification model.
 
@@ -40,7 +40,7 @@ equality; the general policy rejects a second, ambiguous Q law.
 
 `DCSourceBounds(p_min=0)` permits loss imports at the AC port, while preventing
 net DC charging. Signed bounds can model a bidirectional source. Omitted bounds
-retain the previous availability-only behaviour. Source bounds are physical DC
+retain the previous availability-only behavior. Source bounds are physical DC
 power bounds, not bounds on POC active power or a battery energy model.
 
 ## Physical and operating relationships
@@ -93,16 +93,16 @@ allocation, common current scale, or automatic Q slack. An impossible reactive
 request gives an unsuccessful solve. Physical limits are not relaxed to make a
 voltage curve feasible.
 
-This path normalises capability rows and operating power rows by the
+This path normalizes capability rows and operating power rows by the
 device rating. This keeps the solver's constraint-bound relaxation small in
 physical units when a small inverter is embedded in a large network power base.
-Forward-controller stamping also normalises engineering capability rows.
+Forward-controller stamping also normalizes engineering capability rows.
 
 The wrapper supports three-phase THREE_LEG, FOUR_LEG and SPLIT_DC plants with
 `grid_forming=false`. The default `:balanced_converter` imposes zero and negative
 sequence converter current (without duplicating the three-leg zero-sum row).
 `:balanced_grid` imposes balance on the grid arm; `:free` leaves current allocation
-to the optimiser within topology and capability bounds. Balanced grid current
+to the optimizer within topology and capability bounds. Balanced grid current
 and three-leg converter zero sum can be incompatible with a grounded LCL shunt
 under zero-sequence voltage: infeasibility is a valid physical result.
 Q tracking includes the filter and optional POC
@@ -132,7 +132,7 @@ capability from an impossible operating boundary. An unsuccessful NLP establishe
 neither plant infeasibility nor controller-policy infeasibility. If the direct
 request audit passes, that point itself establishes conditional plant feasibility
 even if the allocation solver fails. A singular converter-to-grid filter transfer
-leaves the direct request audit unresolved; it is not labelled infeasible.
+leaves the direct request audit unresolved; it is not labeled infeasible.
 The allocated point's report also independently verifies that the fixed voltage
 and balancing charge match the requested boundary in SI units.
 For continuous rails, a negative conservative lower enclosure alone also does not
@@ -341,7 +341,7 @@ preservation budget. See the energy equations in the foundations chapter and
 ## [Compare saturation at a fixed 207 V POC](@id inverter-saturation-comparison)
 
 This ideal, lossless example fixes POC voltage to isolate capability allocation
-from network feedback. Zero filter impedance is a deliberate idealisation.
+from network feedback. Zero filter impedance is a deliberate idealization.
 
 ```@example constrained_inverter
 using PowerOptLab
@@ -384,7 +384,7 @@ forward = solve_controlled_inverter(net,
 
 Ignoring the small curve-smoothing effect at the endpoint, the forward model
 delivers approximately 5334 W and 2614 var. The constrained model delivers
-approximately 5321 W and 2640 var. In this balanced idealisation,
+approximately 5321 W and 2640 var. In this balanced idealization,
 ``S_{effective}=\min(S_{rated},3VI_{max})=5940`` VA, so the independent
 capability oracle is ``P=\sqrt{5940^2-2640^2}``. The constrained model curtails
 about 13 W more active power and retains the requested reactive power.
@@ -404,7 +404,7 @@ hook. The returned handles expose physical plant quantities through
 can select cost, export, a fixed dispatch, or another criterion. Use
 `extract_device(device, handles, solve_status)` after solving. For a fleet,
 stamp each device in the shared model; a sum-of-export objective represents
-coordinated fleet optimisation. The existing `ControlledInverterFleetSpec`
+coordinated fleet optimization. The existing `ControlledInverterFleetSpec`
 continues to describe the forward-controller formulation.
 
 For a complete multi-device example, see [full network OPF and independent
@@ -441,21 +441,21 @@ feasible-set formulation. As with the other nonlinear solvers, a successful
 solve provides a local solution and does not prove global optimality or global
 infeasibility.
 
-## Reproduce forward operation through optimisation
+## Reproduce forward operation through optimization
 
 The executable [reproduction cases](../ibr/formulation_reproductions.md) compare
 independently solved feeder equilibria, saturated proportional limiting and
 sequence-priority allocation. They distinguish agreement under matched
 assumptions from the intentional saturation difference above.
 
-## Simulation and optimisation formulations
+## Simulation and optimization formulations
 
 Here, **simulation** means the algebraic forward controller at a fundamental-frequency
 network equilibrium. It does not mean time-domain or switched EMT simulation.
 The physical plant is shared; operating relationships and the selection objective
 determine which feasible point is selected.
 
-| Concept | Forward simulation (`SequenceController`) | Optimisation (`ConstrainedInverter`) | Support / equivalence condition |
+| Concept | Forward simulation (`SequenceController`) | Optimization (`ConstrainedInverter`) | Support / equivalence condition |
 |:--|:--|:--|:--|
 | Network, reduced filter, primitive matrices, LCL, POC shunt | Plant KCL/KVL and prescribed current | Same plant KCL/KVL and dispatchable current | Implemented; compare powers at the same location |
 | Three-leg zero sum | Plant requires converter `I0=0` | Same topology equality, including `:free` allocation | Implemented; topology does not require `I2=0` |
@@ -468,14 +468,14 @@ determine which feasible point is selected.
 | DC source availability and charging | Request availability with loss-aware command | Request upper bound plus signed `DCSourceBounds` | Implemented; `p_min=0` declares non-charging PV; default has no lower bound |
 | Converter/grid conductor current and neutral RMS | Command backoff plus hard plant inequalities | Hard plant inequalities | Implemented, including fixed switching RMS reserves |
 | Apparent power | P/Q command allocation and plant-aware backoff at the selected boundary | Hard S circle at `power_limit_location` | Converter default; `:poc` includes the whole filter and PCC shunt |
-| Proportional current limiter | Scales both current sequences / P and Q together | No implicit limiter; optional explicit current-ray restriction plus maximise scale | Reproduction example provided; the ray is an extra operating assumption |
-| Sequence priority | Reserve one sequence, fill headroom with the other | Fix admissible reserved sequence and maximise other-sequence scale | Fixed-measurement reproduction provided; arbitrary network-equilibrium equivalence is not established |
+| Proportional current limiter | Scales both current sequences / P and Q together | No implicit limiter; optional explicit current-ray restriction plus maximize scale | Reproduction example provided; the ray is an extra operating assumption |
+| Sequence priority | Reserve one sequence, fill headroom with the other | Fix admissible reserved sequence and maximize other-sequence scale | Fixed-measurement reproduction provided; arbitrary network-equilibrium equivalence is not established |
 | Negative-sequence admittance / ripple cancellation | Prescribed negative-sequence current law | `:free` exposes sequence choices; physical sequence/ripple caps still apply | Law-specific optimal objectives or exact command graphs remain future work |
-| Internal voltage and switching utilisation | Same sampled switching hull and voltage boxes | Same hard bounds | Implemented; sampled hull is an outer approximation, audit `switching_margin` |
+| Internal voltage and switching utilization | Same sampled switching hull and voltage boxes | Same hard bounds | Implemented; sampled hull is an outer approximation, audit `switching_margin` |
 | DC 2ω ripple and finite line-frequency source | Plant ripple circuit and backoff | Same hard circuit/capability constraints | Implemented; source impedance here differs from signed DC power bounds |
-| Four-leg / split-link neutral, midpoint, capacitor heating, ESR | Physical plant; controller wrapper remains three-leg | THREE_LEG, FOUR_LEG, SPLIT_DC plants; common/individual bank bounds compose | Implemented for three-phase optimisation; split midpoint balancing remains bounded by configured charge authority |
+| Four-leg / split-link neutral, midpoint, capacitor heating, ESR | Physical plant; controller wrapper remains three-leg | THREE_LEG, FOUR_LEG, SPLIT_DC plants; common/individual bank bounds compose | Implemented for three-phase optimization; split midpoint balancing remains bounded by configured charge authority |
 | Semiconductor and capacitor losses | Same physical loss equations | Same physical loss equations under either power direction | Implemented; no objective-dependent inflatable loss epigraph |
-| Carrier PWM reserve closure | Plant solver has post-solve carrier iteration/audits | Fixed reserves supported; wrapper requires `pwm_strategy=:NONE` | Automatic optimisation closure remains future work |
+| Carrier PWM reserve closure | Plant solver has post-solve carrier iteration/audits | Fixed reserves supported; wrapper requires `pwm_strategy=:NONE` | Automatic optimization closure remains future work |
 | Single phase / grid forming | Plant supports legacy single phase and fixed balanced internal EMF; not `SequenceController` | Wrapper rejects both | Dedicated operating laws remain future work; no GFM droop or dynamic-stability claim |
 | Curve encoding | Smooth local/global encodings and separate exact numeric evaluator | Same smooth voltage encodings, exact residual audit | Exact PWL graphs in complete inverter models remain future work |
 | Objective / fleet / time coupling | Objective should not change prescribed operation; forward fleet/study APIs exist | Caller chooses objective and can stamp devices in a shared model | Composition implemented; dedicated constrained-fleet/DOE/time APIs remain future work |

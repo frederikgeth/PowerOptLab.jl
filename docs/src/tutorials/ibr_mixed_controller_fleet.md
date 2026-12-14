@@ -59,7 +59,7 @@ released = solve_engineering_coordinated(network, mixed;
 @test released.temporary_neutral_constraints_remaining == 0
 ```
 
-The agreement check is the main test that simulation and optimisation describe
+The agreement check is the main test that simulation and optimization describe
 the same physics: two separately built formulations, one equilibrium. The
 released OPF answers a different question (what Q freedom buys) and needs
 network-operator agreement under AS/NZS 4777.2. With the declared fixture, all

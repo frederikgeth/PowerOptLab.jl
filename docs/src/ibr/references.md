@@ -1,6 +1,6 @@
 # [IBR references](@id ibr-references)
 
-This bibliography is organised by the layer of physics it supports. A reference
+This bibliography is organized by the layer of physics it supports. A reference
 appearing here does not imply that every mechanism in it is implemented.
 
 !!! warning "Verification status of individual entries"
@@ -12,7 +12,7 @@ appearing here does not imply that every mechanism in it is implemented.
     already were. Where an entry is a standard whose designation itself is
     uncertain, that is stated in the entry.
 
-## Algebraic and optimisation models
+## Algebraic and optimization models
 
 1. **R. Heidari and F. Geth**, “Improved algebraic inverter modeling for
    four-wire power flow optimization,” *Electric Power Systems Research*, vol.
@@ -99,11 +99,11 @@ were actually transcribed; update fixture provenance when changing versions.
     which any future four-leg modulation claim should be positioned.
 
 Items 7-13 support the implemented DC-link and AC-side carrier audits; `i_sw`
-remains a separate allowance for residual unmodelled content. The package's
+remains a separate allowance for residual unmodeled content. The package's
 harmonic-network solve generalizes the papers' independent-inductor circuits to
 the supplied primitive L/LCL model, but not their full experimental validation
 matrix. Items 5-6 remain validation anchors for unequal half-bank dynamics,
-active balancing, and improved voltage utilisation beyond the present
+active balancing, and improved voltage utilization beyond the present
 steady-state charge abstraction.
 
 ## Filters, impedance, and frequency coupling
@@ -114,7 +114,7 @@ steady-state charge abstraction.
     [doi:10.1109/TIA.2005.853373](https://doi.org/10.1109/TIA.2005.853373).
     Basis for separating converter- and grid-side inductive arms, the midpoint
     capacitor/damping branch, and the scalar undamped resonance screening
-    formula. PowerOptLab optimises the passive circuit at the fundamental and
+    formula. PowerOptLab optimizes the passive circuit at the fundamental and
     optionally audits its constant R/L/C primitives at carrier harmonics; it does
     not implement the paper's control-design or stability layer.
 15. **J. Sun**, “Impedance-based stability criterion for grid-connected
@@ -252,7 +252,7 @@ reference itself, and the bibliography should make that ordering obvious.
 
 Items 31-33 are guardrails on terminology and validation: a steady-state balanced
 internal EMF is only one property of a GFM resource. Dynamic voltage-source
-behaviour, current limiting, fault recovery, interaction stability, and hardware
+behavior, current limiting, fault recovery, interaction stability, and hardware
 testing need their own models and performance tests.
 
 ## Local voltage control and unbalance in distribution networks
@@ -323,7 +323,7 @@ converter-side control.
     Associated Transmission Electric Power Systems*.
     [IEEE record](https://standards.ieee.org/ieee/2800/10453/).
     The only standard cited here that addresses negative-sequence current
-    behaviour normatively. It is a bulk-system document and is not an LV
+    behavior normatively. It is a bulk-system document and is not an LV
     controller specification, but a discussion of unbalance control that omits
     it is incomplete.
 47. **AS/NZS 4777.2:2020, including Amendment 2:2024**, *Grid connection of energy systems via inverters,
@@ -358,7 +358,7 @@ converter-side control.
     [capability priority](https://opendss.epri.com/ViolationofInverterCapabilityCur.html).
 
 Items 44-53 define terminology, test scope, and independent reference-tool
-behaviour. PowerOptLab does not reproduce their complete profiles or claim
+behavior. PowerOptLab does not reproduce their complete profiles or claim
 conformance; any such study must use the current licensed standard and its
 prescribed measurement and response-time procedures.
 
@@ -394,7 +394,7 @@ numbering of the topical sections above stays stable.
 58. **† B. Meersman, B. Renders, L. Degroote, T. Vandoorn, and L.
     Vandevelde**, “Three-phase inverter-connected DG-units and voltage
     unbalance,” *Electric Power Systems Research*, 2011. Compares balanced-current
-    and negative-sequence-conductance ("resistive") behaviour of three-phase
+    and negative-sequence-conductance ("resistive") behavior of three-phase
     inverters on LV feeders; the predecessor of the `impedance_angle=0`
     admittance droop.
 
@@ -431,14 +431,14 @@ The highest-value additions are:
 - dynamic midpoint balancing with leakage, actuator power/loss, and per-half
   overvoltage protection;
 - frequency- and temperature-dependent capacitor ESR/ESL electrical and thermal
-  models, including lifetime/ageing feedback;
+  models, including lifetime/aging feedback;
 - zero-sequence/common-mode grounding and parasitic-capacitance paths, which
   also determine what a three-wire inverter's voltage sensor actually measures;
 - frequency-dependent phase/neutral magnetic models, plus dead time,
   discontinuous PWM, interleaved carriers, and overmodulation;
 - measured broadband battery/DC-stage impedance, source-control interaction,
   and validation beyond the implemented constant series R–L approximation;
-- control-aware harmonic linearisation with positive/negative-sequence coupling;
+- control-aware harmonic linearization with positive/negative-sequence coupling;
 - current-limited GFM equilibria linked to dynamic fault-ride-through models;
 - multilevel and two-stage DC/DC-plus-DC/AC converters; and
 - an explicit reconfigurable four-leg-plus-split-link topology before any soft

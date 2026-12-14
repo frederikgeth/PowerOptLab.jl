@@ -78,8 +78,8 @@ devices = [
 ```
 
 The split-link unit uses a higher DC voltage because each phase is constrained
-against a half bus. This is a physical utilisation penalty, not a numerical
-adjustment intended to equalise the answers.
+against a half bus. This is a physical utilization penalty, not a numerical
+adjustment intended to equalize the answers.
 
 ## 3. Solve and construct an auditable comparison
 
@@ -155,7 +155,7 @@ For every reported point, record:
 1. `solve_status(result).publishable`, which requires both solver success and
    the independent physical check, alongside the raw `termination_status`;
 2. the rail headroom (`physical_feasibility(result).rail` or
-   `switching_margin`), especially when DC utilisation affects the conclusion;
+   `switching_margin`), especially when DC utilization affects the conclusion;
 3. all three sequence currents rather than only `i_neutral`;
 4. the physical reason each topology has its selected `v_dc`, `In_max`, and
    capacitor ratings; and

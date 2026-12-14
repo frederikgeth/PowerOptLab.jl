@@ -1,4 +1,4 @@
-# [Advanced inverter modelling: when the POC IBR is not enough](@id advanced-inverter-modelling)
+# [Advanced inverter modeling: when the POC IBR is not enough](@id advanced-inverter-modelling)
 
 This tutorial helps choose between PowerOptLab's ordinary inverter-based-resource
 (IBR) model and `AdvancedInverter`. The distinction is important: an ordinary IBR
@@ -22,7 +22,7 @@ script. The three focused studies above provide complete inputs and CI checks.
 
 | Study question | Recommended model | Why |
 | --- | --- | --- |
-| Feasible POC injections, fixed power factor, or mandatory Volt-VAr / Volt-Watt behaviour | Ordinary IBR | The control law and limits are imposed at the POC; an internal converter circuit is not needed. |
+| Feasible POC injections, fixed power factor, or mandatory Volt-VAr / Volt-Watt behavior | Ordinary IBR | The control law and limits are imposed at the POC; an internal converter circuit is not needed. |
 | The same control laws, but filter, topology or DC-link limits may decide what is delivered | `AdvancedInverter` wrapped by a [controller](../components/inverter_controls.md) or [operating constraints](../components/inverter_operating_constraints.md) | The wrapper supplies the law; the plant supplies the hardware limits. |
 | Hosting capacity or a DOE where DERs are represented by POC setpoints | Ordinary IBR | It is compact, transparent, and matches the available control interface. |
 | Do a series filter or explicit fundamental-frequency LCL network change converter voltage, arm currents, reactive exchange, or loss? | `AdvancedInverter` | The filter separates converter, midpoint, and POC quantities. Dynamic resonance and control interaction remain outside this model. |
@@ -83,7 +83,7 @@ inv = AdvancedInverter(
 
 The matrix conductor order must exactly match the terminal order followed by the
 neutral. Resistance must be symmetric positive semidefinite; reactance must be
-symmetric. Scalar and matrix parameterisations cannot be mixed, which prevents
+symmetric. Scalar and matrix parameterizations cannot be mixed, which prevents
 an easy-to-miss double count of the diagonal terms.
 
 ### When to use the explicit LCL midpoint
@@ -157,7 +157,7 @@ result = solve_advanced_inverter(network, inv;
 Inspect `result.p_poc`, `result.q_poc`, `result.p_conv`, `result.p_loss`, and
 `result.v_int_mag` together. A result can be feasible at the converter while falling
 short of a requested POC export, because the filter consumes real power. Losses are
-modelled without a complementarity branch: `p_dc = p_conv + p_loss + p_cap_loss`,
+modeled without a complementarity branch: `p_dc = p_conv + p_loss + p_cap_loss`,
 so the same convention is retained in charging and exporting regimes.
 
 ### Pitfall: applying nameplate limits at the wrong terminal
@@ -267,11 +267,11 @@ the same quantity that is convenient for tables.
 `:THREE_LEG` is a three-leg, three-wire bridge with no zero-sequence neutral-current
 path. `:FOUR_LEG` is a four-leg bridge with a monolithic DC link and bounded
 fourth-leg current. `:SPLIT_DC` is specifically a **three-leg, four-wire
-split-capacitor** bridge: it can serve four-wire loads, but midpoint utilisation
+split-capacitor** bridge: it can serve four-wire loads, but midpoint utilization
 reduces modulation headroom and couples unbalance to capacitor stress. A hybrid
 fourth-leg-plus-split-link converter is a different topology and is not represented.
 
-The modelling choice is consequential. A balanced test network may make all three
+The modeling choice is consequential. A balanced test network may make all three
 topologies appear equally capable. Under phase-voltage or load unbalance, a three-leg
 bridge rejects neutral current, a four-leg bridge may bind `In_max`, and a
 split-DC bridge may require a larger DC voltage to deliver the same AC operating
@@ -355,7 +355,7 @@ to watts using the supplied reference ESRs.
 
 With PWM enabled, `i_cap_switching` is reconstructed from ideal leg switch
 states using one shared triangular carrier, while `i_cap_switching_reserved` is
-the conservative current-norm allowance closed around the optimisation. The
+the conservative current-norm allowance closed around the optimization. The
 manual `i_sw` above remains an independent residual term and combines in
 quadrature. Treat the result as publishable only when `pwm_reserve_margin ≥ 0`,
 `pwm_modulation_margin ≥ 0`, and a tighter carrier/fundamental sampling study
@@ -399,13 +399,13 @@ without evidence can create a falsely conservative model. Use the advanced model
 when the hardware information is available and the omitted constraint is material to
 the study decision.
 
-## A practical modelling workflow
+## A practical modeling workflow
 
 1. Begin with an ordinary IBR whose POC setpoint and control law match the asset's
    operational specification. This is usually the correct baseline for DOE and
    volt-var studies.
 2. Introduce `AdvancedInverter` for a small set of representative locations or
-   operating points where filters, grid-forming behaviour, or unbalance are expected
+   operating points where filters, grid-forming behavior, or unbalance are expected
    to bind. Keep POC-level contractual limits explicit.
 3. Compare POC and internal quantities: `p_poc`/`q_poc`, `p_conv`, `p_loss`,
    `v_int_mag`, `v_filter_mag`, converter/grid/shunt currents, symmetrical-

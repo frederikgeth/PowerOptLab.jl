@@ -46,7 +46,7 @@ Primary response variables are:
 - `|S_tilde|`, `dv2`, capacitor 2ω RMS current, carrier RMS current, weighted
   thermal current, and capacitor ESR loss;
 - internal-voltage and switching margin; and
-- solver status, residuals, iterations, factorisation time, and memory.
+- solver status, residuals, iterations, factorization time, and memory.
 
 ## Software layers
 
@@ -62,7 +62,7 @@ voltages and currents, filters, topology, switching feasibility, losses, and
 DC-link stress. Control laws must constrain its existing handles; they must not
 reimplement a simplified current-injection plant beside it.
 
-The present programme treats non-negative PV availability as the DC-side input.
+The present program treats non-negative PV availability as the DC-side input.
 Battery schedules, state of charge, and bidirectional active-power semantics are
 out of scope; they must not complicate the first control-law comparison.
 
@@ -217,7 +217,7 @@ BMOPF networks and typed device/request collections rather than know the schema
 of one research dataset.
 
 Independent PV snapshots should be solved independently, warm-started along a
-time or penetration trajectory, and parallelised outside Ipopt. Do not put a
+time or penetration trajectory, and parallelized outside Ipopt. Do not put a
 year of unrelated operating points into one NLP unless a genuine inter-temporal
 state is later introduced.
 
@@ -244,7 +244,7 @@ in the BMOPFTools construction manifest.
 
 Advanced-inverter parameters not present in the BMOPF schema belong to the
 PowerOptLab study configuration during this research phase. Do not expand the
-BMOPF schema until the control and hardware interfaces have stabilised.
+BMOPF schema until the control and hardware interfaces have stabilized.
 
 ## BMOPFTools dependencies
 
@@ -307,10 +307,10 @@ Test pure numeric helpers before constructing a network:
 - Fortescue forward/inverse round trips and phase-order failures;
 - exact PWL values at, between, and outside knots;
 - smooth PWL error and derivatives around every knot;
-- zero-`U2` regularisation and rotational invariance;
+- zero-`U2` regularization and rotational invariance;
 - reconstruction of phase currents from `I1`/`I2` with `I0=0`;
 - ripple identity `S_tilde=3(U1 I2 + U2 I1)`;
-- ripple-cancelling target and common-scale limiter; and
+- ripple-canceling target and common-scale limiter; and
 - exact versus smooth outputs across dense synthetic phasor grids.
 
 ### Stage B — one-inverter circuit tests
@@ -335,7 +335,7 @@ Start with deterministic feeders and increase controlled-device count while
 holding the electrical case comparable. Record:
 
 - variables, equalities, inequalities, Jacobian/Hessian nonzeros;
-- model-build, derivative, factorisation, and total solve time;
+- model-build, derivative, factorization, and total solve time;
 - Ipopt iterations and restoration events;
 - peak memory;
 - convergence under flat, previous-snapshot, and continuation starts; and
@@ -406,7 +406,7 @@ I_{2\omega,rms}=\frac{|\widetilde S|}{\sqrt2V_{dc}}
 and combine it with switching current using frequency-dependent ESR/thermal
 weights. Report the capacitance requirement, ripple-current requirement, loss,
 and temperature/lifetime assumption separately. Also retain switching-ripple,
-hold-up-energy, transient, tolerance, and ageing constraints; the selected bank
+hold-up-energy, transient, tolerance, and aging constraints; the selected bank
 must satisfy the maximum of all capacitance requirements and every thermal
 requirement.
 
@@ -474,7 +474,7 @@ residuals, convergence, cycling and plant-solve status alongside the differences
 from the smooth solution. It is a quasi-static comparison, not a test of dynamic
 stability.
 
-Coupled controller modelling requires per-unit coordinates. The
+Coupled controller modeling requires per-unit coordinates. The
 [numerical-policy discussion](phase_aware_control_laws.md) describes scaling
 choices and remaining plant-conditioning limitations. Use
 [`inverter_control_scaling_audit`](@ref) to record the initial values, scales and

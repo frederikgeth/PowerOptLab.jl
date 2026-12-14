@@ -25,7 +25,7 @@ exactly to the original internal node behind one series primitive.
 
 On top of that structure it carries sampled three-phase **feasible-region models**
 — 3-leg (3-wire), 4-leg, and 3-leg split-DC-link converters — whose
-DC-utilisation limit is an outer approximation of the continuous-time switching
+DC-utilization limit is an outer approximation of the continuous-time switching
 polytope, coupled to a first-order 2ω bus-ripple derating and neutral-current
 limits (see
 [Three-phase topology models](@ref three-phase-topology-models) below).
@@ -47,7 +47,7 @@ the forward controller and lists supported versus planned features.
 | Phase | Feature | Model |
 |---|---|---|
 | 0 | Output filter | reduced one-arm primitive, or explicit LCL with independent converter/grid primitive matrices, damped midpoint capacitor, distinct arm currents, and an optional POC shunt |
-| 1 | Internal EMF / DC utilisation | `abs(V_int)` box; an ideal full- or half-bridge `:SINGLE_PHASE` voltage cap; or a three-phase topology's sampled switching polytope (below) |
+| 1 | Internal EMF / DC utilization | `abs(V_int)` box; an ideal full- or half-bridge `:SINGLE_PHASE` voltage cap; or a three-phase topology's sampled switching polytope (below) |
 | 2 | Grid-forming | balanced 120° internal EMF with a bounded magnitude decision variable; no droop, virtual impedance, or limiter dynamics |
 | 3 | Converter losses | non-branching `P_dc = P_conv + P_loss + P_cap_loss`; fitted per-leg fixed/linear/quadratic terms include the fourth-leg neutral current for `:FOUR_LEG` |
 | 4 | Double-frequency ripple | single-phase ripple-amplitude cap; three-phase topologies form a small-ripple 2ω bus-voltage phasor that derates the sampled DC rails (below) |
@@ -72,7 +72,7 @@ filter is zero.
     duplicates an apparent-power cap. It does not calculate capacitor voltage or
     RMS current without `v_dc`, `c_dc`, and a DC-source model.
 
-## Key modelling choices (from the design doc)
+## Key modeling choices (from the design doc)
 
 - **Apparent-power boundary.** `power_limit_location=:converter` (default)
   applies `s_max` to total converter-terminal power. `:poc` applies it to total
@@ -118,7 +118,7 @@ With a `SequenceController`, PCC mode also selects a net-terminal P/Q
 saturation policy. Filter compensation is unscaled, P/Q priority is retained
 through supplied arm-current limits, and the commanded arm is selected only
 after terminal allocation. See [terminal controller allocation](inverter_controls.md).
-This is an idealised staged controller, not a claim about certified firmware.
+This is an idealized staged controller, not a claim about certified firmware.
 
 Results report `power_limit_location`, `apparent_power_rating_VA` and
 `apparent_power_margin_VA`. Named plant/operation results and `solve_diagnostics`
@@ -222,7 +222,7 @@ phase-to-neutral branch and `r_filter_damping` is in series with it. Inspect
 
 `filter_resonance_hz` is the undamped scalar estimate derived from the two
 positive arm reactances and `c_filter_mid`. It returns `NaN` for matrix-valued
-filters because those require modal analysis. The optimisation still evaluates
+filters because those require modal analysis. The optimization still evaluates
 only the specified fundamental `f`; it does not solve a frequency sweep or
 establish closed-loop stability.
 
@@ -260,7 +260,7 @@ r.v_int_mag # internal EMF magnitude per phase (V)
 r.p_filter_loss # passive filter/damping loss between converter and POC (W)
 ```
 
-Switch `objective=:max_export` to maximise POC active power and watch the
+Switch `objective=:max_export` to maximize POC active power and watch the
 converter rating, filter, EMF/modulation, or ripple limits bind. For a
 four-wire `grid_forming=true` inverter the solved internal EMF magnitudes are
 equal across phases (balanced 120°). A `:THREE_LEG` grid-forming inverter has no
@@ -310,7 +310,7 @@ same fundamental operating point (no neutral current and no 2ω ripple). Under
 unbalance the 4-leg and split-DC draw neutral current (bounded by `In_max` and/or
 the split-link capacitor budget),
 and the split-DC needs a **higher `v_dc`** for the same per-phase voltage — the
-half-bus utilisation penalty of the split-capacitor structure.
+half-bus utilization penalty of the split-capacitor structure.
 
 See the API reference for [`AdvancedInverter`](@ref),
 [`solve_advanced_inverter`](@ref), and [`InverterResult`](@ref).
@@ -337,11 +337,11 @@ flow, averaged dynamic model, impedance scan, or EMT model.
 
 | Source result | Mapping in `AdvancedInverter` | Important boundary |
 |---|---|---|
-| Heidari and Geth, [improved algebraic inverter modelling](https://doi.org/10.1016/j.epsr.2024.110825), Eqs. (2)–(20), (36)–(37) | internal voltage, primitive four-conductor filter KVL, POC/internal power, 3-leg zero-sequence restriction, sequence-current limits, and balanced GFM voltage | the extension adds a passive LCL midpoint, but not controller dynamics or a modal impedance scan |
+| Heidari and Geth, [improved algebraic inverter modeling](https://doi.org/10.1016/j.epsr.2024.110825), Eqs. (2)–(20), (36)–(37) | internal voltage, primitive four-conductor filter KVL, POC/internal power, 3-leg zero-sequence restriction, sequence-current limits, and balanced GFM voltage | the extension adds a passive LCL midpoint, but not controller dynamics or a modal impedance scan |
 | Same paper, Tables 1–3 | topology and GFM/GFL concepts | Volt-var/Watt, constant-PF and sequence-current laws are not part of the plant; `SequenceController` and `ConstrainedInverter` add them around it. Droop and power sharing are not implemented |
 | Deakin, Heidari, and Deng, [DC-link ripple in OPF](https://arxiv.org/abs/2512.18293), Eqs. (5), (11), and (18) | unconjugated `S̃ = Σ U_x I_x`, bus-ripple phasor, and capacitor-current conversion | assumes fundamental sinusoidal phasors, a stiff mean `V_dc`, small ripple, and a DC source that contributes negligibly at 2ω |
 | Deakin et al., [capacitor ripple constraints](https://arxiv.org/abs/2606.21934), Eqs. (4)–(9) | simultaneous allocation of midpoint neutral current, 2ω current, and `i_sw`, generalized here to unequal half-banks and ESR-ratio weights | the paper's hybrid **4-leg plus split-link** return path and reconfigurable leg allocation are not represented |
-| Liang et al., [split-link voltage utilisation](https://doi.org/10.1109/TPEL.2009.2013351) | half-bus limit and the familiar split-link utilisation penalty | bounded mean charge correction is algebraic; dynamic active balancing, third-harmonic offset injection, common-mode/EMC effects, dead time, and overmodulation are omitted |
+| Liang et al., [split-link voltage utilization](https://doi.org/10.1109/TPEL.2009.2013351) | half-bus limit and the familiar split-link utilization penalty | bounded mean charge correction is algebraic; dynamic active balancing, third-harmonic offset injection, common-mode/EMC effects, dead time, and overmodulation are omitted |
 | Mandrioli et al., [four-leg DC-link switching ripple](https://doi.org/10.3390/en14051434), especially Eqs. (40) and (42) | shared-carrier switching reconstruction, DC-link switching-current RMS, voltage ripple, and balanced SPWM/centered-PWM regression formulas | currents and references are frozen over each ideal carrier period; dead time, device drops, sampling delay, overmodulation, and thermal dynamics are omitted |
 | Vujacic et al., [three-leg DC-link switching ripple](https://doi.org/10.3390/en11020471) | optional series R–L DC-source branch in parallel with the link capacitor, harmonic KCL, source-current/loss diagnostics, and the high-source-impedance limit | the implementation generalizes the paper's balanced centered-PWM setting but uses a constant R–L spectrum rather than a measured battery/DC-stage impedance |
 | Hammami et al., [split-capacitor input-voltage ripple](https://doi.org/10.3390/en13195076) | split-link series-equivalent capacitance, finite-source current sharing, and individual upper/lower switching-voltage ripple | the implemented split-link audit admits sinusoidal PWM only and is a numerical reconstruction, not the paper's closed-form result |
@@ -353,7 +353,7 @@ These boundaries matter when interpreting parameters:
 - `:SPLIT_DC` means a **three-leg, four-wire split-capacitor** bridge. It does not
   mean the four-leg-plus-split-link hybrid in the 2026 paper.
 - Both LCL series arms retain conductor mutual coupling and the midpoint branch
-  includes physical series damping. The optimisation is fundamental-frequency;
+  includes physical series damping. The optimization is fundamental-frequency;
   the optional PWM audit re-evaluates the same constant R/L/C primitives at
   carrier harmonics. Frequency-dependent winding/core loss, capacitor ESR/ESL,
   controller impedance, and broadband modal conditions remain outside it.
@@ -439,7 +439,7 @@ it should not be treated as exact at large `|D|/V_dc`.
 
 **Sampled voltage feasibility.** Over a uniform grid `θ_k = 2π(k-1)/N`
 (`N = n_samples`, default 36), both signs, with `m = m_max ∈ (0,1]` as a
-utilisation factor on the ideal switching hull:
+utilization factor on the ideal switching hull:
 
 - **3-leg (3-wire)** — pairwise line-to-line references must fit the bus, and no
   zero-sequence current flows:
@@ -460,7 +460,7 @@ utilisation factor on the ideal switching hull:
 
 - **split-DC (4-wire)** — each phase is an independent half-bridge against the
   capacitor midpoint. Let `I_ret = Σ_x I_x = -I_n` be the current returning into
-  the midpoint. It displaces the midpoint from the centre of the bus by a
+  the midpoint. It displaces the midpoint from the center of the bus by a
   fundamental phasor `N`, and unequal half-banks add a mean offset `N̄`, a
   fundamental total-bus ripple `B` and a 2ω midpoint term. For **equal
   half-banks** (`C_u = C_l`, `CΣ = C_u + C_l`) only the first is non-zero,
@@ -584,7 +584,7 @@ neutral path; the 4-leg's neutral current flows through its fourth leg, so its
 bank has no low-frequency neutral-current term. Writing `I_{2ω,rms}` through the ripple
 phasor `D` (rather than the bilinear `\tilde S`) keeps the constraint quadratic
 in variables the model already has. `i_sw` optionally reserves an independent
-constant allowance, for unmodelled spectral content or a conservative design
+constant allowance, for unmodeled spectral content or a conservative design
 margin.
 
 Set `dc_energy_model=:nonlinear` for a monolithic three/four-leg link with

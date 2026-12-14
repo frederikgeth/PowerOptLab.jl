@@ -1,6 +1,6 @@
 # [Verification and benchmark cases](@id ibr-verification)
 
-A circuit-aware optimisation model should be tested at four levels: algebraic
+A circuit-aware optimization model should be tested at four levels: algebraic
 identities, closed-form topology limits, published cases, and a higher-fidelity
 oracle. A solver returning `LOCALLY_SOLVED` is necessary, but not sufficient.
 
@@ -191,7 +191,7 @@ Warm starts and damping are numerical choices, not a transient inverter model.
 | Offline current allocation | analytic VA-circle projection across bases; primitive LCL reconstruction; rail-conflict witness | accepted alternatives meet all declared bounds; a failed solve never establishes plant infeasibility; inconclusive rail enclosures remain unresolved |
 | Local Q→P→I₂ allocation | analytic Q-priority circle; fixed-boundary Australian mean/worst/sequence laws; primitive LCL/grid commands | every stage passes physical and policy checks; lower-priority stages preserve achieved powers; explicit override is distinct from a failed strict request |
 | 2ω power | Deakin et al. Table V | six prescribed current patterns produce `[0,1,1.5,3,0,1] Vph Iref` |
-| 2ω PLECS comparison | Deakin et al. Table VII | all six rows are retained; non-cancelling analytical powers agree with PLECS within 0.3% and reported currents within 1% |
+| 2ω PLECS comparison | Deakin et al. Table VII | all six rows are retained; non-canceling analytical powers agree with PLECS within 0.3% and reported currents within 1% |
 | Bus capacitance | capacitor energy balance | open line-frequency source: `dv2 = ripple/(2ω Ceq Vdc)`, with `Ceq=Cu Cl/(Cu+Cl)` for a split link; ideal stiff source: `dv2 = 0` |
 | Split midpoint | charge balance | equal banks: `dv_mid = i_neutral/[ω(Cu+Cl)]` for every source model, recovering `i_neutral/(2ω Cdc)` |
 | Split-bank mismatch | series charge, midpoint KCL, and an independent three-node nodal solve over open, stiff, resistive and R–L sources | the default balanced mean offset is zero and the `:equal_charge` offset is `Vdc(Cu-Cl)/[2(Cu+Cl)]`; open source: equal neutral shares, `dv_mid = In(1/Cu+1/Cl)/(4ω)` and `dv_bus_fundamental = In abs(1/Cl-1/Cu)/(2ω)`; stiff source: shares `Cu/(Cu+Cl)`, `Cl/(Cu+Cl)` and no bus ripple |
@@ -222,7 +222,7 @@ Warm starts and damping are numerical choices, not a transient inverter model.
 | Unit system | representative paired solves | per-unit and raw-SI formulations agree on well-scaled cases, including LCL midpoint quantities |
 | Controller Fortescue algebra | prescribed `U1/U2` phasors | the transform recovers both sequences and reconstructed three-leg current sums to zero |
 | Controller closed forms | direct formulas | common power/current scales, sequence powers, voltage-oriented `I2`, and regularized ripple residual agree near machine precision |
-| Controller metamorphic tests | rotated and cyclically relabelled phasors | scalar decisions are invariant and current phasors transform with the reference frame |
+| Controller metamorphic tests | rotated and cyclically relabeled phasors | scalar decisions are invariant and current phasors transform with the reference frame |
 | Controller zero-sequence reference | common-mode offset added to all three phasors | `U1`/`U2`, both curve outputs of the sequence comparator, and the whole command are invariant; the physical extrema and every phase-magnitude comparator move |
 | Capability-backoff sign safety | offsets at, below, and above the per-leg limit | the smooth allocation factor stays in `[0,1]` and matches the exact allocator within the declared selector width, so an exhausted limit cannot reverse the command |
 | Controller exact/smooth agreement | independent numeric evaluators plus solved local voltage | maximum phase-current residual remains below the declared tolerance; this bounds controller-algebra smoothing at the solved point, **not** the distance between the two network equilibria |
@@ -240,9 +240,9 @@ Warm starts and damping are numerical choices, not a transient inverter model.
 | Operating modes and source direction | signed PF equation, fixed Q, external free-Q objective and charging/loss budget | PF signs work for import/export/zero; explicit PV DC bound forbids charging but permits AC loss import |
 | Operating-row scaling | contradictory dispatch at 6 kVA, 1 MVA and 100 MVA bases | incompatible fixed P / DC bounds cannot publish a false feasible result |
 | Current allocation | independent Fortescue transform and LCL arm phasors | `:free` permits I2; converter/grid balance differ with midpoint current; three-leg zero sum remains physical |
-| Four-leg / split capability optimisation | neutral-current, split-bank RMS and midpoint charge closed forms | tight neutral, individual bank and midpoint limits bind at predicted currents |
+| Four-leg / split capability optimization | neutral-current, split-bank RMS and midpoint charge closed forms | tight neutral, individual bank and midpoint limits bind at predicted currents |
 | Independent feeder reproduction | separately solved forward/maximum-export equilibria at 215, 230, 259 V | matched unsaturated laws agree within 0.2 W/var, 1 mA and 1 mV |
-| Proportional limiter reproduction | current-ray maximum scale plus closed-form S/current oracle | optimiser scale agrees within `1e-7`; forward conservative backoff within 0.4 W and 0.2 var |
+| Proportional limiter reproduction | current-ray maximum scale plus closed-form S/current oracle | optimizer scale agrees within `1e-7`; forward conservative backoff within 0.4 W and 0.2 var |
 | Sequence-priority reproduction | fixed reserved sequence, ray fill and independent disk intersection | both priorities preserve the reserved sequence and agree with exact local allocation within 1 µA; fixed measurement only |
 | P–Q teaching geometry | independently computed circle/ray intersections at 230/207 V | proportional, strict Q, signed fixed PF and free-Q solves match closed forms |
 | Unbalanced feeder/LCL reproduction | separate equilibria, feeder KVL and capacitor admittance | matching Q/current locations agrees within 0.2 W/var, 1 mA and 1 mV; unmatched locations deliberately differ |
@@ -326,7 +326,7 @@ Table V is especially useful because the voltage and six current phasor patterns
 are fully prescribed. It tests the unconjugated-product convention without
 depending on an OPF optimum. Tables VI-VII then separate formula error from
 PLECS controller/filter effects. All six Table VII rows are now literal
-regression data. For the four non-cancelling cases, analytical and PLECS 2ω
+regression data. For the four non-canceling cases, analytical and PLECS 2ω
 powers agree within 0.3%, and the associated reported currents within 1%; the
 balanced active/reactive rows retain their small numerical residuals. The
 package separately tests its **time-domain RMS** capacitor current, which
@@ -420,7 +420,7 @@ in `studies/australian_pv/HISTORY.md`.
 - **Saved-point and network audits.** Every saved point is rebuilt in SI, and a
   separately coded Python script reconstructs feeder currents and limits.
 - **Fixed-POC EMT.** A separately coded averaged/switched circuit checks that
-  the modelled capacitor-current bound encloses the switched value at the
+  the modeled capacitor-current bound encloses the switched value at the
   highest-stress site per condition, mode and controller group. The bound was
   revised after earlier misses and is checked with the same selection rule, so
   this is not out-of-sample validation. It omits PLL, controller and feeder
@@ -429,7 +429,7 @@ in `studies/australian_pv/HISTORY.md`.
 The carrier-domain and DC-boundary experiments
 (`studies/australian_pv/engineering_domain.md`, `engineering_boundary.md`) check
 the carrier approximations across P/Q, sequence and modulation under the legacy
-fixture limits; those limits only decide which points are labelled infeasible.
+fixture limits; those limits only decide which points are labeled infeasible.
 
 ## Further higher-fidelity validation
 
@@ -471,14 +471,14 @@ For every claimed boundary point:
    are normalized by their own engineering ratings and the standalone solvers
    set Ipopt's `bound_relax_factor` to zero, so the admissible violation no
    longer grows with `s_base`: a 20 kVA rating is honoured to a few mVA at both
-   `s_base=1e6` and `s_base=1e8`. The earlier behaviour (about 12 % overshoot
+   `s_base=1e6` and `s_base=1e8`. The earlier behavior (about 12 % overshoot
    at `s_base=1e8`) returns if a caller passes a positive `bound_relax_factor`
    together with `normalize_capability_constraints=false`. The independent
    physical check rejects such a point, so rely on
    `solve_status(result).publishable` and not on the termination status;
 2. require a publishable result, whose full-cycle rail enclosure is
    non-negative, and report `physical_feasibility(result).rail` or
-   `switching_margin` when DC utilisation decides the conclusion;
+   `switching_margin` when DC utilization decides the conclusion;
 3. for PWM-enabled points, require non-negative `pwm_reserve_margin` and
    `pwm_modulation_margin`, require every AC `*_reserved` value to cover its
    predicted ripple, then refine both sampling grids and `pwm_ac_harmonics`;
@@ -533,7 +533,7 @@ from physical 2ω and declared carrier currents, cover both power boundaries,
 both current targets and common/power-priority sequence allocation, and compare
 the exact and smooth controller commands. These tests protect allocation
 semantics; they do not imply that the sensing policies agree under unbalance.
-They also do not establish equivalence to an optimisation that retains a hard
+They also do not establish equivalence to an optimization that retains a hard
 Q-curve equality when that Q request itself exceeds the available capability:
 the forward reactive-priority allocator clips infeasible Q before allocating P.
 The PCC stamp lifts the curve outputs and phase-current service directions
@@ -547,7 +547,7 @@ targets must deliver the same net P/Q with filter compensation; positive and
 negative PCC shunts are included once. Exact replay includes the physical plant
 measurements and compares the quadratic segment law with its smooth interior
 approximation. A plant-backed network replay refreshes those measurements at
-each iteration. These checks validate the idealised policy, not manufacturer
+each iteration. These checks validate the idealized policy, not manufacturer
 firmware or AS/NZS 4777.2 certification.
 
 The review-derived fixture in `test/inverter_pcc_review_tests.jl` specifies a
@@ -557,5 +557,5 @@ crossover, with DC availability at 1.2, 0.5 and zero times the rating. Independe
 softplus formulas separate curve bias from terminal saturation and component
 losses. Width-halving tests check the signed corner error, and separate arm
 ratings check feasible-Q priority and the absence of an implied grid-arm cap.
-These reproducible cases do not establish general unbalanced-grid behaviour,
+These reproducible cases do not establish general unbalanced-grid behavior,
 charging control, dynamic performance or certification.

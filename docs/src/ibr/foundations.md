@@ -25,7 +25,7 @@ on. The table fixes what each means here.
 | ``B`` | split-link total-bus ripple at ω | RMS phasor |
 | ``\rho`` | split-link source-current ratio (Section 6) | dimensionless |
 | ``\rho_{dc}`` | carrier-frequency DC network margin (Section 9.3) | dimensionless |
-| ``m`` | utilisation factor `m_max` on the ideal switching hull | |
+| ``m`` | utilization factor `m_max` on the ideal switching hull | |
 | ``N_s``, ``\theta_k`` | number of rail samples `n_samples` and sample angles | |
 | ``\beta(d,K)``, ``\Delta_\alpha`` | carrier-coupling variance bound and damping residual (Section 9.2) | |
 
@@ -142,7 +142,7 @@ P_{conv}-P_{poc,series}=\Re\{\mathbf J^H\mathbf Z_f\mathbf J\}
 =\mathbf J^H\mathbf R_f\mathbf J.
 ```
 
-For the scalar diagonal parameterisation this becomes
+For the scalar diagonal parameterization this becomes
 
 ```math
 P_{conv}-P_{poc,series}
@@ -271,7 +271,7 @@ conventions rather than relying on an ambiguous “ripple magnitude.”
 ## 5. DC-bus energy balance and 2ω voltage ripple
 
 Let the mean DC voltage be ``V_{dc}``, the small ripple be ``d(t)``, and the
-equivalent bus capacitance be ``C_{eq}``. Linearising the capacitor power around
+equivalent bus capacitance be ``C_{eq}``. Linearizing the capacitor power around
 ``V_{dc}`` gives
 
 ```math
@@ -380,7 +380,7 @@ the source current ``\tfrac12\rho J`` and the half-bank currents
 I_{C,u}=\frac{\rho-1}{2}J,\qquad I_{C,l}=\frac{\rho+1}{2}J.
 ```
 
-The midpoint displacement from the centre of the bus and the total-bus
+The midpoint displacement from the center of the bus and the total-bus
 fundamental ripple are then
 
 ```math
@@ -437,7 +437,7 @@ feasibility as well as capacitor stress; neither is merely a reporting variable.
 The balancing variable is a steady-state charge-authority abstraction, not a
 controller state. The model does not represent leakage, ESR-induced mean drift,
 balancer loss or bandwidth, saturation trajectories, capacitor voltage-dependent
-capacitance, tolerance distributions, or ageing. Setting ``C_u=C_l`` and omitting
+capacitance, tolerance distributions, or aging. Setting ``C_u=C_l`` and omitting
 the actuator reproduces the original stiff symmetric split exactly.
 
 ## 7. Ideal switching hull and sampled enforcement
@@ -469,7 +469,7 @@ For a balanced sinusoid with no ripple, these recover the familiar RMS limits
 The split link therefore requires ``2/\sqrt3\approx1.155`` times the total DC
 voltage for the same balanced phase RMS voltage.
 
-![Equation-generated comparison of balanced DC-voltage utilisation](../assets/ibr/generated-topology-utilisation.svg)
+![Equation-generated comparison of balanced DC-voltage utilization](../assets/ibr/generated-topology-utilisation.svg)
 
 Sampling is an **outer approximation**: a peak between samples can be missed,
 and no uniform a priori error bound is claimed once endogenous DC ripple is
@@ -488,7 +488,7 @@ included. Two post-solve checks therefore close the gap.
 
 Use `solve_status(result).publishable` to accept a point. Both checks cover
 the declared averaged fundamental-plus-2ω waveform, not switching transients
-or unmodelled harmonics; see [verification](@ref ibr-verification).
+or unmodeled harmonics; see [verification](@ref ibr-verification).
 
 ## 8. Capacitor RMS thermal allocation
 
@@ -512,7 +512,7 @@ I_{u,rms}^2=\alpha_u^2|I_n|^2+I_{2\omega,rms}^2+i_{sw}^2,
 I_{l,rms}^2=\alpha_l^2|I_n|^2+I_{2\omega,rms}^2+i_{sw}^2.
 ```
 
-`i_sw` is a fixed reservation for unmodelled switching-frequency current. To
+`i_sw` is a fixed reservation for unmodeled switching-frequency current. To
 separate measurement from heating, the model applies user-supplied squared-
 current weights ``(w_n,w_{2\omega},w_{sw})``:
 
@@ -897,6 +897,6 @@ The model is a smooth nonlinear program. Fundamental power and
 and exact current-linear losses can add nonconvex equalities; the sampled rail
 inequalities themselves are affine once the ripple auxiliaries are introduced.
 Ipopt returns a local solution, not a global certificate. Critical capability
-claims should use multiple initialisations, residual checks, sampling refinement,
+claims should use multiple initializations, residual checks, sampling refinement,
 and a time-domain oracle as described in [Verification and benchmark cases](@ref
 ibr-verification).

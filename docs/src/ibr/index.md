@@ -3,17 +3,17 @@
 If you are accustomed to sequential simulation programs, begin with the
 [controller-to-equilibrium workbook](../tutorials/controller_program_to_equilibrium.md).
 Its prediction/run/explanation exercises distinguish operating equations,
-numerical iterations, optimisation choices and physical memory.
+numerical iterations, optimization choices and physical memory.
 
 Start with [From current limits to operating rules](../tutorials/inverter_constraints_and_control.md)
 for a graphical explanation of hardware constraints, operating relationships and
-objectives. See the [simulation/optimisation comparison table](../components/inverter_operating_constraints.md)
+objectives. See the [simulation/optimization comparison table](../components/inverter_operating_constraints.md)
 for formulations of each conceptual constraint, supported operating modes and
 remaining extensions. The [executable reproduction cases](formulation_reproductions.md)
 test when the two pathways select the same operation.
 
 [Full network OPF and independent validation](full_network_opf.md) demonstrates
-three jointly optimised inverters on a seven-bus four-wire feeder, with matched
+three jointly optimized inverters on a seven-bus four-wire feeder, with matched
 forward-control comparisons and an independent radial replay.
 
 PowerOptLab provides two inverter models:
@@ -31,11 +31,11 @@ DC link affects the feasible operating region.
 
 ## Models and worked studies
 
-Use the [advanced inverter modelling guide](../components/advanced_inverter.md)
+Use the [advanced inverter modeling guide](../components/advanced_inverter.md)
 and [tutorial](../tutorials/advanced_inverter_modelling.md) to choose a plant.
 The [advanced inverter API](../api/advanced_inverter.md) lists its constructor,
 solve entry point and results. For local laws, use the
-[control modelling guide](../components/inverter_controls.md) and
+[control modeling guide](../components/inverter_controls.md) and
 [phase-aware control API](../api/inverter_controls.md).
 
 [Fleet and hardware studies](network_control_studies.md) and
@@ -79,7 +79,7 @@ The available topologies are:
 | `topology` | AC conductors | Neutral return | DC structure | Distinct limiting mechanism |
 | --- | ---: | --- | --- | --- |
 | `:THREE_LEG` | 3 | none; `ΣIₓ = 0` | monolithic link | line-to-line switching hull |
-| `:SPLIT_DC` | 4 | capacitor midpoint | two possibly unequal half-banks in series | half-bus utilisation, mean/fundamental midpoint motion, individual-bank heating |
+| `:SPLIT_DC` | 4 | capacitor midpoint | two possibly unequal half-banks in series | half-bus utilization, mean/fundamental midpoint motion, individual-bank heating |
 | `:FOUR_LEG` | 4 | fourth semiconductor leg | monolithic link | fourth-leg current and loss |
 
 The split-DC model is a **three-leg bridge with a split capacitor link**. It is
@@ -95,7 +95,7 @@ silently folded into either existing category.
 2. [Phase-aware local control laws](@ref ibr-phase-aware-control-laws) derives
    and classifies topology-compatible Volt-var/Volt-watt extensions for
    unbalanced voltages.
-3. [Phase-aware control modelling guide](@ref inverter-control-api) constructs and
+3. [Phase-aware control modeling guide](@ref inverter-control-api) constructs and
    solves the implemented three-leg laws with executable examples.
 4. [Inverter-control study methodology](@ref ibr-control-study-methodology)
    describes the model implementation, validation tests and hardware-sizing
@@ -107,8 +107,8 @@ silently folded into either existing category.
 6. [IBR references](@ref ibr-references) is the maintained bibliography and
    literature roadmap.
 7. The [advanced inverter component reference](@ref AdvancedInverter) documents
-   the current API and equations; the [modelling tutorial](@ref
-   advanced-inverter-modelling) shows how to choose and parameterise it.
+   the current API and equations; the [modeling tutorial](@ref
+   advanced-inverter-modeling) shows how to choose and parameterize it.
 
 ## Reproducible study tutorials
 
@@ -129,7 +129,7 @@ Each starts from a complete BMOPF network and includes numerical assertions and
 publication checks. Run `julia --project=. scripts/run_study_tutorials.jl`
 from the repository root; CI executes these studies on Julia 1.10 and current
 stable. The
-general modelling tutorial remains the best entry point for choosing the correct
+general modeling tutorial remains the best entry point for choosing the correct
 abstraction; these three are designed to be run as research-study templates.
 
 ## What this model must not be used to claim
@@ -152,7 +152,7 @@ they are already implemented.
 
 The diagrams in this chapter cover abstraction level, physical topology, conductor KVL,
 the explicit LCL midpoint, sequence-to-hardware pathways, a published 2ω
-waveform case, the balanced voltage-utilisation boundary, and asymmetric
+waveform case, the balanced voltage-utilization boundary, and asymmetric
 split-link charge/current pathways, the carrier-PWM audit and reserve feedback,
 DC-source/capacitor harmonic current sharing, carrier harmonics through the LCL
 network, and the phase-aware control signal chain, curve envelopes, and ripple
