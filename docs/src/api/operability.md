@@ -1,32 +1,47 @@
 # Post-OPF operability API
 
-The [operability guide](../problems/operability.md) gives the supported network
-models, scaling conventions, sensitivity equations and sufficient conditions.
-The [worked study](../tutorials/post_opf_operability_study.md) shows how to check
-an operating point, vary loading and report the resulting voltage margins.
+Docstrings of the operability functions and types. The
+[operability guide](../problems/operability.md) explains the model and what
+each check establishes, the
+[operability reference](../problems/operability_reference.md) tabulates
+options, check names and result fields, and the
+[worked study](../tutorials/post_opf_operability_study.md) runs the functions
+on a feeder with a closed-form answer.
+
+## Auditing one solved point
 
 ```@docs
+operability_scope_audit
 OperabilitySpec
+check_opf_operability
+OperabilityResult
 OperabilityCheck
 OperabilityModelError
-OperabilityResult
-check_opf_operability
-operability_scope_audit
+operability_snapshot_row
+operability_snapshot_rows
 operability_upstream_audit
+```
+
+## Continuation and fold location
+
+```@docs
 OperabilityContinuationSpec
-OperabilityContinuationResult
 continue_opf_operability
 OperabilityPseudoArclengthSpec
 continue_opf_operability_pseudo_arclength
-OperabilityFoldResult
-locate_opf_operability_fold
+OperabilityContinuationResult
 operability_continuation_margin
 operability_continuation_rows
+locate_opf_operability_fold
+OperabilityFoldResult
+```
+
+## Stress campaigns
+
+```@docs
 OperabilityStressDirection
 operability_stress_network
 operability_stress_rows
 operability_stress_summary
 operability_stress_ensemble_rows
-operability_snapshot_row
-operability_snapshot_rows
 ```

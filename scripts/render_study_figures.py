@@ -21,7 +21,10 @@ import numpy as np
 
 ASSETS = ROOT / "docs/src/assets/studies"
 SNAPSHOT = ASSETS / "study-figure-data.json"
-NAMES = ("battery-schedule", "battery-export-limit", "state-estimation")
+NAMES = ("battery-schedule", "battery-export-limit", "state-estimation",
+         "operability-nose-curve", "operability-evidence-coverage")
+PAGES = ("battery_storage_models", "constrained_nlls_state_estimation",
+         "post_opf_operability_study")
 BLUE, ORANGE, GREEN, GRAY = "#0072B2", "#D55E00", "#009E73", "#555555"
 matplotlib.rcParams.update({
     "font.family": "DejaVu Sans", "font.size": 10,
@@ -178,6 +181,89 @@ def state_estimation(data):
     return fig
 
 
+def operability_nose_curve(data):
+    fig, axes = plt.subplots(2, 1, figsize=(7.4, 6.2), sharex=True,
+                             layout="constrained", height_ratios=[1.9, 1])
+    source, resistance = data["source_voltage_v"], data["loop_resistance_ohm"]
+    p_max = data["maximum_power_w"] / 1000
+    # Closed form U^2 - E U + R P = 0, parameterized by the load voltage.
+    voltage = np.linspace(0.0, source, 461)
+    power = voltage * (source - voltage) / resistance / 1000
+    trace_p = np.asarray(data["trace_power_w"]) / 1000
+    trace_u = np.asarray(data["trace_voltage_v"])
+    ax = axes[0]
+    ax.axhspan(data["voltage_min_v"], data["voltage_max_v"], color=GREEN, alpha=0.10)
+    ax.text(128, data["voltage_min_v"] + 3, "declared voltage range", ha="right",
+            fontsize=8.5, color=GREEN)
+    ax.plot(power, voltage, color=GRAY, linewidth=1.2, label="Closed form")
+    ax.plot(trace_p, trace_u, linestyle="none", marker=".", markersize=3.5,
+            color=BLUE, label="Pseudo-arclength trace")
+    ax.plot(data["localized_fold_power_w"] / 1000, source / 2, marker="D",
+            color=ORANGE, linestyle="none", label="Localized fold")
+    bracket = np.asarray(data["limit_bracket_power_w"]) / 1000
+    ax.plot(bracket, [data["voltage_min_v"]] * 2, color=ORANGE, linewidth=4,
+            solid_capstyle="butt", label="Voltage-limit bracket")
+    markers = [("o", GREEN), ("X", ORANGE), ("v", ORANGE)]
+    labels = ["2 kW: pass", "40 kW: fail (voltage limit)",
+              "40 kW low-voltage solution: fail (not on the no-load branch)"]
+    assert data["audited_status"] == ["pass", "fail", "fail"], "audited statuses changed"
+    for p, u, (marker, color), label in zip(data["audited_power_w"],
+                                            data["audited_voltage_v"], markers, labels):
+        ax.plot(p / 1000, u, marker=marker, color=color, markersize=9,
+                markeredgecolor="black", markeredgewidth=0.8, linestyle="none",
+                label=label, zorder=5)
+    ax.annotate("high-voltage branch", (88, 187), fontsize=9, color=GRAY)
+    ax.annotate("low-voltage branch", (88, 34), fontsize=9, color=GRAY)
+    ax.annotate(f"fold: {p_max:.2f} kW, {source/2:.0f} V", (p_max, source / 2),
+                xytext=(-14, -4), textcoords="offset points", ha="right", fontsize=9)
+    ax.set(ylabel="Load voltage $U$ (V)", ylim=(0, 250),
+           title="a   One network, two solutions below the fold")
+    ax.legend(loc="center left", fontsize=8, bbox_to_anchor=(0.0, 0.42))
+    ax = axes[1]
+    ax.plot(trace_p, data["trace_sigma_min"], linestyle="none", marker=".",
+            markersize=3.5, color=BLUE)
+    ax.axvline(p_max, color=ORANGE, linestyle=":", linewidth=1)
+    ax.annotate("low-voltage branch", (60, 21.0), fontsize=9, color=GRAY)
+    ax.annotate("high-voltage branch", (22, 12.5), fontsize=9, color=GRAY)
+    ax.set(xlabel="Load power $P$ (kW)", ylabel=r"$\sigma_{\min}(J)$ (S)",
+           xlim=(0, 140), ylim=(0, 23),
+           title="b   The smallest singular value vanishes only at the fold")
+    for axis in axes:
+        axis.grid(alpha=0.15)
+    return fig
+
+
+def operability_evidence_coverage(data):
+    fig, ax = plt.subplots(figsize=(7.4, 3.3), layout="constrained")
+    fractions = 100 * np.asarray(data["loading_fractions"])
+    labels = {"endpoint": "Equation residual",
+              "jacobian_regular": "Jacobian regularity",
+              "helm_reachability": "HELM agreement (order 40)",
+              "fixed_point_certificate": "Certificate, componentwise region",
+              "fixed_point_euclidean_region": "Certificate, Euclidean ball"}
+    names = data["evidence_names"]
+    for row, name in enumerate(names):
+        statuses = np.asarray(data["evidence_status"][name])
+        y = np.full(len(fractions), len(names) - 1 - row)
+        passed = statuses == "pass"
+        ax.plot(fractions[passed], y[passed], linestyle="none", marker="o",
+                color=GREEN, markersize=7, label="pass" if row == 0 else None)
+        ax.plot(fractions[~passed], y[~passed], linestyle="none", marker="s",
+                markerfacecolor="white", color=ORANGE, markersize=7,
+                label="inconclusive" if name == "helm_reachability" else None)
+        assert set(statuses) <= {"pass", "inconclusive"}, f"unexpected status in {name}"
+    ax.axvline(100, color=ORANGE, linestyle=":", linewidth=1)
+    ax.text(100, len(names) - 0.45, "fold", ha="center", fontsize=9, color=ORANGE)
+    ax.set(yticks=range(len(names)),
+           yticklabels=[labels[name] for name in reversed(names)],
+           xlabel="Load power (% of maximum power)", xlim=(0, 104),
+           ylim=(-0.6, len(names) - 0.2))
+    ax.legend(loc="lower left", fontsize=8.5, ncols=2, bbox_to_anchor=(0.0, 1.0),
+              frameon=False)
+    ax.grid(axis="x", alpha=0.15)
+    return fig
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=ROOT/"docs/build/study-figure-data")
@@ -185,7 +271,7 @@ def main():
     parser.add_argument("--preview-dir", type=Path)
     args = parser.parse_args()
     data = {name: rounded(json.loads((args.data_dir/f"{name}.json").read_text()))
-            for name in ("battery_storage_models", "constrained_nlls_state_estimation")}
+            for name in PAGES}
     ASSETS.mkdir(parents=True, exist_ok=True)
     if args.check:
         compare(data, json.loads(SNAPSHOT.read_text()))
@@ -202,10 +288,12 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     figures = (battery_schedule(data["battery_storage_models"]),
                battery_limit(data["battery_storage_models"]),
-               state_estimation(data["constrained_nlls_state_estimation"]))
+               state_estimation(data["constrained_nlls_state_estimation"]),
+               operability_nose_curve(data["post_opf_operability_study"]),
+               operability_evidence_coverage(data["post_opf_operability_study"]))
     for fig, name in zip(figures, NAMES):
         finish(fig, name, output, digest, args.preview_dir)
-    print("Checked" if args.check else "Generated", "3 reproducible study figures")
+    print("Checked" if args.check else "Generated", f"{len(NAMES)} reproducible study figures")
 
 
 if __name__ == "__main__":

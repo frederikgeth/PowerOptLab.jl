@@ -141,8 +141,9 @@ makedocs(
                 "HELM API" => "api/helm.md",
             ],
             "Post-OPF operability" => [
-                "Operability model and evidence" => "problems/operability.md",
-                "Operability study tutorial" => "tutorials/post_opf_operability_study.md",
+                "Operability guide" => "problems/operability.md",
+                "Worked operability study" => "tutorials/post_opf_operability_study.md",
+                "Operability reference" => "problems/operability_reference.md",
                 "Operability API" => "api/operability.md",
             ],
             "Neutral reduction reference and API" => "api/network_reduction.md",

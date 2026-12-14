@@ -1,539 +1,606 @@
 # Post-OPF voltage operability
 
-`check_opf_operability` evaluates an already extracted, SI-valued power-flow
-solution as a diagnostic point. The first implementation is intentionally
-scoped to the native `BMOPFTools.ybus_linearized` static network residual:
-constant-P, constant-I, constant-Z, ZIP, and exponential loads, with wye,
-single-phase, and delta connection records.
+> **Kind:** Problem specification · **Maturity:** research prototype ·
+> **Direction:** forward · **Temporal:** single-snapshot
 
-The checker reports:
+This page is for a researcher who has a solved voltage profile, from a power
+flow or an optimal power flow (OPF), and needs to say what that solution is
+worth. It explains which questions [`check_opf_operability`](@ref) and the
+continuation functions answer, the equations behind each answer, and where
+the answers stop. To run the checks, start with the
+[worked study](../tutorials/post_opf_operability_study.md). To look up an
+option or a result field, use the
+[operability reference](operability_reference.md).
 
-* the independent non-source current-balance residual;
-* an explicit terminal model-domain check for finite, nonzero phasors before
-  angle and load-law derivative evidence is interpreted;
-* a coordinate-scaled voltage Jacobian, singular values, condition number, and
-  a rank/regularity check with critical left/right singular-mode participation;
-* connection-level terminal voltages, requested-versus-realized powers, and
-  derivatives under uniform load scaling plus named P/Q perturbations;
-* optional independent finite-difference re-solves that validate the implicit
-  uniform-load and named P/Q sensitivities; and
-* path-qualified `dP/dV` branch indicators, with explicit sign convention and
-  high-side/near-nose/low-side classifications; and
-* positive-/negative-sequence magnitude and VUF path derivatives, retained as
-  complementary evidence rather than a replacement for per-phase checks; and
-* positive-, negative-, and zero-sequence voltages and VUF on complete
-  three-phase buses; and
-* an opt-in HELM cross-check of the no-load-connected branch for networks
-  without generators or IBRs (every static load law is supported); and
-* an explicit natural-parameter load-scale continuation trace with corrector,
-  residual, singular-value, and event history; and
-* an opt-in pseudo-arclength predictor/corrector trace for the same static
-  load-scale path, including voltage-normalized arclength provenance, target
-  crossings, fixed-λ target refinement, and fold-candidate events with critical
-  left/right mode participation and optional bordered fold localization; and
-* a path-specific continuation-margin summary that identifies the first
-  declared voltage-limit or localized fold boundary relative to λ=1; and
-* an opt-in Bernstein-style Z-bus fixed-point certificate on the native
-  constant-P/I/Z, ZIP, and finite exponential-law scope, with connection-aware
-  wye/delta incidence, conservative voltage-domain Lipschitz bounds, an
-  invariant contraction region around the energized no-load solution, and an
-  independent fixed-point oracle trace; plus a separate candidate-centered
-  contraction check that can provide local uniqueness evidence without
-  claiming no-load reachability; and a conservative Euclidean-ball contraction
-  certificate derived from the same connection incidence and load-law bounds; and
-* deterministic one-row-per-point continuation records for table-ready
-  residual, conditioning, curvature, and event summaries; and
-* bounded named stress-direction snapshots with explicit P/Q and
-  connection-weight transformations, caller-supplied solve callbacks, and
-  table-ready residual/certificate rows; and
-* deterministic direction-level and model-ensemble summaries with first
-  observed non-pass boundaries and finite path-specific margins; and
-  callback programming errors are rethrown, while expected bad snapshot
-  data is represented by `OperabilityModelError` and retained as an
-  inconclusive row; and
-* `operability_snapshot_row`, a compact single-snapshot projection for study
-  tables that does not imply contingency or envelope coverage; and
-* explicit `:not_applicable` scope evidence when generator or IBR equations are
-  outside the residual seam.
+"Operability" is this package's working term, not a standard one. A solved
+point is called operable, for a declared model, when five separate claims
+hold:
 
-Call `operability_scope_audit(net)` before solving when a workflow needs a
-machine-readable readiness check. It reports the native equilibrium scope,
-frozen-dispatch closure, generator/IBR counts, load inventory, and retained
-topology evidence (including voltage-source presence and source-bus references),
-and retained reasons for any extension requirement. An out-of-scope result is a
-readiness diagnostic, not an infeasibility claim. A missing or dangling voltage
-source is reported here before the full checker is invoked.
+1. the voltages satisfy the network equations;
+2. they respect the declared voltage and unbalance limits;
+3. the equilibrium is regular, so the equations determine it locally;
+4. it is the solution connected to the energized no-load network, not one of
+   the other solutions of the same equations; and
+5. it keeps a known margin along a declared loading direction.
 
-`operability_upstream_audit()` exposes the compatibility boundary behind that
-scope. It records the pinned BMOPFTools version, the public
-`ybus_linearized` seam, the public `load_components` load decomposition, and
-the remaining isolated private imports. It also records that generator/IBR/controller residual equations are
-not yet available through this seam; this provenance prevents a future closure
-extension from silently reusing only the native static equations. The audit
-also checks that the declared public seam and private imports are present;
-`operability_scope_audit` retains a `:not_applicable` reason if that
-compatibility check fails.
+The package reports these claims one by one and never merges them into a
+single stability verdict. All of them are static. In the classification of
+power system stability they concern the steady-state side of voltage
+stability; they do not address the dynamic response to a disturbance
+([Kundur et al., 2004](@ref operability-references);
+[Hatziargyriou et al., 2021](@ref operability-references)).
 
-Scaling is part of the evidence contract. Supply the staged OPF `context` so
-the audited policy, AC coordinate bases, and research provenance are inherited,
-or pass an explicit `OperabilitySpec(scaling_policy=...)`. Non-SI policies also
-require `scaling_bases` keyed by every bus; the checker rejects an incomplete
-base map and never invents a per-unit base. Equivalent SI and per-unit audits
-should preserve the physical conclusion (endpoint claim, voltage/VUF limits,
-branch-indicator classification, and certificate status), while normalized
-residuals and singular values remain coordinate-dependent evidence.
-The current equilibrium closure is explicitly `:frozen_dispatch` and is
-recorded in provenance; other closures are rejected until their equations are
-available through a public upstream seam.
+## Why a converged solution is not enough
 
-Local load-law power derivatives are evaluated analytically from the isolated
-BMOPFTools sub-load coefficients and compared with the retained finite-
-difference derivative. Each terminal record keeps both values, the absolute
-discrepancy, and a validation status. The default network Jacobian and load-scale
-forcing use finite differences. The analytic native static validation paths
-below are implemented; they do not extend the residual scope to controllers,
-generators or IBRs.
+Two communities meet on this page, and each brings a part of the answer.
 
-Set `compute_analytic_jacobian_validation=true` to compare the full scaled
-finite-difference Jacobian against the analytic native static load-law
-assembly. The check retains its relative error and tolerance; zero-magnitude
-operating points are `:not_applicable` because the current-law derivative is
-singular or undefined there.
-Set `compute_analytic_sensitivity_validation=true` to validate the corresponding
-uniform-load `F_lambda` contribution from the zero-load/native-Ybus
-decomposition against a central finite difference.
+**From power engineering.** The power-flow equations are nonlinear and
+usually have more than one solution. For a load supplied through an
+impedance, the load voltage plotted against load power is the P–V or nose
+curve of Figure 1. Below the maximum power there are two solutions. They
+merge at the nose, a **fold** (saddle-node bifurcation), which is the static
+model of voltage collapse
+([Dobson and Chiang, 1989](@ref operability-references)). The Jacobian of the
+equations is singular there
+([Sauer and Pai, 1990](@ref operability-references)). Feeders are operated on
+the high-voltage side. On the low-voltage side, the same power is drawn at a
+large current.
 
-The aggregate result is `:pass` only when a requested primary operational claim
-(terminal-voltage bounds, sequence-unbalance bounds, HELM reachability, or the
-fixed-point certificate) has passed. If no such claim was requested, the result
-remains `:not_applicable` even when endpoint and Jacobian evidence are good.
+![Load voltage against load power for a two-terminal feeder: the high- and low-voltage branches meet at the fold, a traced continuation path lies on the closed-form curve, and three audited points are marked](../assets/studies/operability-nose-curve.svg)
 
-If the network contains a generator, IBR, unsupported load law, or unsupported
-connection, the checker returns `:not_applicable` before evaluating a partial
-residual. The reasons are retained in `result.unsupported`, the `scope` check,
-and `result.provenance["operability"]`; this is explicit scope evidence, not a
-pass and not a claim that the omitted equations are feasible.
+*Figure 1. The nose curve of the feeder in the
+[worked study](../tutorials/post_opf_operability_study.md): a 230 V source, a
+0.1 Ω loop and a constant-power load. The data come from the executed study
+and the gray line is the closed form
+``U^2 - EU + RP = 0``.*
 
-The fixed-point certificate is a sufficient, local-in-model-region result. It
-uses the source-eliminated implicit Z-bus map and conservative connection-aware
-componentwise complex-voltage polydisc bounds around the no-load solution,
-retaining a uniform-radius fallback. A `:pass` means the
-candidate lies inside a contraction region that contains a unique equilibrium
-and has a nonsingular equilibrium Jacobian on that region. A failed sufficient
-condition, unsupported load model, or candidate outside the region is
-`:inconclusive`; it is not evidence of non-existence, multiplicity, or a
-low-voltage branch.
+**From optimization.** An OPF solver returns a point that satisfies its own
+optimality conditions for its own model. Three gaps separate that from an
+operating point.
 
-When requested with the certificate, `checks["fixed_point_local_region"]` is a
-separate candidate-centered contraction result. It can certify local uniqueness
-around a feasible candidate even when the no-load-connected certificate is
-inconclusive, but it never establishes reachability from the energized germ.
-`checks["fixed_point_euclidean_region"]` is an alternative no-load-connected
-sufficient condition using a Euclidean ball in the complex free-voltage state;
-its `:pass` likewise requires the candidate to lie inside that ball.
-The uniform and componentwise polydisc searches retain the largest feasible
-radius found on their deterministic scan, because containment is the useful
-claim. Their invariance bound is componentwise (`b_i ≤ radius_i`), whereas the
-Euclidean and candidate-local regions use an offset-plus-Lipschitz bound
-(`offset + q·radius ≤ radius`). The reported margins are therefore comparable
-within a geometry family, not interchangeable across geometries. The selected
-region's `condition_margin` is intentionally paired with
-`max_condition_margin`: the former describes the largest-radius containment
-member, while the latter is the best `1-q` observed over the finite scan and
-retains a meaningful conditioning margin instead of a bisection-boundary
-artifact.
+- The model may be a relaxation or an approximation of the AC equations, and
+  then its solution need not satisfy them
+  ([Molzahn and Hiskens, 2019](@ref operability-references);
+  [Venzke et al., 2020](@ref operability-references)).
+- An exact nonconvex model can be satisfied by either branch of Figure 1. A
+  local solver converges to whichever solution its starting point and its
+  bounds lead to. Voltage bounds usually exclude the low branch, and the
+  check here does not rely on that.
+- Convergence is a statement about the Karush–Kuhn–Tucker (KKT) system of
+  the optimization. The KKT matrix is not the power-flow Jacobian, and a
+  regular KKT point says nothing about how close the network is to the fold.
 
-## Equations and interpretation
+The audit therefore starts from the voltages alone and evaluates them against
+network equations assembled independently of the solve. The setting is the
+unbalanced four-wire model of
+[Claeys et al. (2022)](@ref operability-references), in which the neutral is
+a conductor with its own voltage. Neutral displacement and unbalance are part
+of the equilibrium, and a balanced single-phase equivalent would hide them.
 
-### Static equilibrium and terminal coordinates
+## What is audited
 
-For the implemented frozen-dispatch closure, write the rectangular static
-network residual as
+The audited model is an AC network with prescribed voltage sources and static
+loads. It is assembled from the admittance matrix and the load currents that
+`BMOPFTools.ybus_linearized` provides.
+
+| In scope | Out of scope: the result is `:not_applicable` |
+|:--|:--|
+| Voltage sources, with every terminal of a source bus held fixed | Networks with a `generator` or `ibr` entry |
+| Lines, and transformers with a finite admittance model | Ideal or zero-leakage transformers that need extra current unknowns |
+| Loads following a constant-power, constant-current, constant-impedance, ZIP (a weighted sum of the first three) or exponential law | Other load laws |
+| Wye, single-phase and delta load connections | Other load configurations |
+
+The name says "post-OPF", and the scope has a consequence that is easy to
+miss: a network that contains a generator or an inverter-based resource (IBR)
+is not audited at all. The checker returns `:not_applicable` with the reason.
+It does not evaluate the rest of the network and ignore the device, because a
+pass on a partial model would be read as a pass on the whole one.
+
+The equilibrium is closed by **frozen dispatch**: every setpoint is held at
+its solved value and no controller responds. A device with a fixed active and
+reactive power setpoint has exactly this behavior, and it can be audited by
+entering it as a constant-power load with negative power. The worked study
+does this and checks the result against a closed form. A current limit, a
+volt-var or volt-watt characteristic, a droop or a tap changer changes the
+equations and is not represented. `closure=:frozen_dispatch` is the only
+accepted value, and the result records it.
+
+[`operability_scope_audit`](@ref) applies the scope rules to the network data
+alone, before any solve.
+
+## The claims and their evidence
+
+![Flow from the inputs through the scope audit and the network equations to three groups of checks, which combine into one status; continuation to the first limit or fold is a separate step](../assets/operability/claim-flow.svg)
+
+*Figure 2. The order of the audit. Steps 1 to 5 are one call to
+`check_opf_operability`. Step 6 is a separate continuation call.*
+
+Each check has one of four statuses. `:pass` and `:fail` are conclusions.
+`:inconclusive` means the method could not decide, and `:not_applicable`
+means the check was not requested or the model is out of scope. Neither of
+the last two is evidence against the point.
+
+| Claim | Check | What a `:pass` establishes | What it does not establish |
+|:--|:--|:--|:--|
+| Equations hold | `endpoint` | Current balance at every terminal of every bus without a voltage source, within the stated tolerance | Which solution this is, or that the source voltages equal their setpoints |
+| Limits hold | `terminal_voltage_bounds`, `sequence_unbalance` | Every load-terminal voltage and every three-phase unbalance factor is inside the declared limits | Limits at buses without a load, or any limit you did not declare |
+| Equilibrium is regular | `jacobian_regular` | The Jacobian is not numerically singular, so sensitivities exist | A distance to the fold, or which branch the point is on |
+| Solution is identified | `helm_reachability` | The voltages agree with the solution that the holomorphic embedding method (HELM, below) continues from no load | Reachability under any other path or control sequence |
+| Solution is unique in a region | `fixed_point_certificate`, `fixed_point_euclidean_region` | A region around the no-load voltages contains exactly one solution, and the audited point is in it | Anything outside the region |
+| Margin along a path | continuation margin | The first voltage limit or fold met when all loads are scaled together | Margin in any other direction |
+
+The overall status of a report is `:fail` if any check fails, otherwise
+`:inconclusive` if any is inconclusive, otherwise `:pass` if a requested
+claim about limits, solution identity or uniqueness passed. When no such
+claim was requested the status is `:not_applicable`, even with a clean
+residual: a point that only satisfies the equations has not been shown to be
+operable. Two rules keep alternative evidence from lowering the status. The
+candidate-centered region `fixed_point_local_region` is reported and never
+counts. The two no-load-centered regions certify the same claim, so when one
+passes, the other being inconclusive is ignored.
+
+## Equilibrium equations
+
+Collect the complex potentials of all terminals in a vector ``V`` (volts).
+All terminals of a bus that hosts a voltage source are fixed, ``V_s``; the
+others, ``V_f``, are unknown. The checker takes ``V_s`` from the solution you
+supply. It does not compare them with the source's declared magnitude and
+angle, so a solution computed for a different source setpoint passes the
+endpoint check. Kirchhoff's current law at the free terminals reads
 
 ```math
-F(z,\lambda;m)=0,
+F(V_f, \lambda) \;=\; \bigl[\,Y(\lambda)\,V - i(V, \lambda)\,\bigr]_f \;=\; 0 ,
 ```
 
-where ``z`` contains the free conductor-voltage components, ``\lambda`` is the
-declared load-scale parameter and ``m`` records load laws and connections.
-Optimized independent setpoints are held fixed. An operational closure with
-endogenous droop, PV or controller states needs additional residual equations
-and is not implemented by this checker. The OPF KKT matrix is not this
-power-flow Jacobian.
+where ``Y`` (siemens) is the nodal admittance matrix of lines, transformers
+and the constant-impedance part of every load, and ``i(V)`` (amperes) is the
+current injected by the remaining, nonlinear part of every load. The scalar
+``\lambda`` multiplies the nominal active and reactive power of every load,
+so ``\lambda = 1`` is the audited point and ``\lambda = 0`` is the energized
+network without load. Constant-impedance loads scale through ``Y(\lambda)``.
 
-Let a real incidence matrix ``C`` map conductor potentials to oriented device
-voltages. Its rows form phase-to-neutral voltages for wye branches and
-line-to-line voltages for delta branches:
+A load is connected between two terminals. Its voltage is their potential
+difference ``u = V_p - V_n``: phase to neutral for a wye or single-phase
+connection and phase to phase for a delta connection. A load that draws
+complex power ``s(\lvert u\rvert)`` carries the current
+``\overline{s}/\overline{u}`` from ``p`` to ``n``. The load law fixes how
+``s`` depends on ``\lvert u\rvert``: constant for a constant-power load,
+proportional to ``\lvert u\rvert`` for constant current, and a power
+``\lvert u\rvert^{\gamma}`` for an exponential load. Because the current is
+written on the pair of terminals, a floating neutral and the coupling between
+delta phases enter the equations without special cases.
+
+The unknowns used in the calculations are real: ``z`` stacks the real parts
+and then the imaginary parts of ``V_f``, and ``F`` is split the same way. For
+``n_f`` free terminals the Jacobian ``J = \partial F/\partial z`` is a real
+``2n_f \times 2n_f`` matrix.
+
+### Coordinates and scaling
+
+A residual of one microampere and a singular value of ten siemens have no
+meaning without a unit. The checker therefore requires the scaling policy of
+the audited solve. Residuals are divided by a current base and voltages by a
+voltage base, both taken per bus from that policy. Under
+`SIUnitsScaling` the bases are 1 A and 1 V.
+
+Three properties follow.
+
+- The physical conclusions of an audit in SI and in per unit agree: the
+  voltages, the limits and the solution identity are the same.
+- Singular values, the condition number and normalized residuals depend on
+  the coordinates. Compare them only between audits with the same policy.
+- The `endpoint` tolerance is `residual_atol + residual_rtol` in normalized
+  current, ``1.01\times10^{-6}`` by default. The relative part is added; it
+  is not multiplied by a current magnitude. Under `SIUnitsScaling` the
+  tolerance is therefore about one microampere whatever the feeder size. For
+  a feeder that carries kiloamperes, use a per-unit policy or set the
+  tolerances for the network.
+
+## Limits on voltage and unbalance
+
+`voltage_min` and `voltage_max` are compared with the magnitude of every load
+voltage ``\lvert u\rvert``. Two consequences deserve attention. A delta load
+is compared on its phase-to-phase voltage, about ``\sqrt{3}`` times the
+phase-to-neutral value, so one pair of limits cannot serve a network with
+both wye and delta loads; audit them with separate specifications. A bus
+without a load is not compared with any limit.
+
+`vuf_max` bounds the voltage unbalance factor
+``\lvert V_2\rvert/\lvert V_1\rvert`` at every bus with exactly three phase
+terminals, where ``V_1`` and ``V_2`` are the positive- and negative-sequence
+components of the three phase voltages. The bus neutral potential is
+subtracted first when the bus has a neutral terminal, and the order of the
+terminal names defines the phase sequence. Other unbalance definitions are in
+use and give different numbers on the same voltages
+([Girigoudar et al., 2019](@ref operability-references)). Sequence quantities
+summarize three phases in one number and can hide a weak phase, so the report
+keeps the per-terminal voltages beside them.
+
+## Regularity and sensitivities
+
+Regularity asks whether the equations pin down the voltages near the audited
+point. They do when ``J`` is nonsingular. The check computes the singular
+values of the scaled Jacobian and passes when the smallest exceeds
+`jacobian_rank_rtol` (``10^{-8}``) times the largest.
+
+This test detects a fold; it does not measure the distance to one. The
+smallest singular value has long been used as a voltage stability index
+([Löf et al., 1992](@ref operability-references)), but it falls steeply and
+late: in panel b of Figure 1 it is still 62 % of its no-load value at 80 % of
+maximum power on the high-voltage branch, and at the same power on the
+low-voltage branch it is back at its no-load value. A point can pass this check on either branch.
+
+When ``J`` is regular, the response to a small change in a parameter ``\mu``
+follows from differentiating ``F = 0``:
 
 ```math
-u=Cv,\qquad i_{\mathrm{node}}=C^{\mathsf T}i_{\mathrm{branch}}(u).
+J\,\frac{dz}{d\mu} = -\frac{\partial F}{\partial \mu} .
 ```
 
-With ``C_R=\operatorname{diag}(C,C)``, the rectangular device tangent is
+The report gives this tangent for uniform load scaling (``\mu = \lambda``)
+and for the nominal active and reactive power of every load connection
+separately, in volts per watt and volts per var. Voltage magnitudes, angles
+and sequence components are differentiated along the same tangents. At a
+singular point the right singular vector of the smallest singular value shows
+which terminals move, in the way modal analysis identifies weak buses
+([Gao et al., 1992](@ref operability-references)); the report lists each
+terminal's share of that vector and of the left one.
+
+### The slope of power against voltage
+
+Along uniform load scaling each load has a slope
+``dP/d\lvert u\rvert``, the ratio of the change in its realized active power
+to the change in its voltage magnitude. For the feeder of Figure 1 the closed
+form is ``(E - 2U)/R``: negative on the high-voltage branch, zero at the
+nose, positive on the low-voltage branch. The report classifies the sign for
+each load connection.
+
+Read the sign as an indicator for that load on that path. It is not a
+stability criterion. Both the power and the voltage belong to one connection
+and the path is uniform scaling of all loads. For a load whose power depends
+on voltage, the maximum of realized power is not the fold, and whether the
+low branch can be operated depends on the load characteristic
+([Pal, 1992](@ref operability-references);
+[Overbye, 1994](@ref operability-references)). When the voltage does not move
+along the path, the slope is withheld and reported as
+`near_zero_voltage_tangent`.
+
+## Which solution: agreement with HELM
+
+A residual check cannot tell the branches of Figure 1 apart. The
+Holomorphic Embedding Load-flow Method (HELM) can
+([Trias, 2012](@ref operability-references)). It expands the voltages as a
+power series in the load scale, starting from the no-load network, and sums
+the series by Padé approximants, ratios of polynomials that extend the
+range in which the series can be evaluated. The result is the solution reached from no
+load. The [HELM page](../algorithms/helm.md) describes the implementation.
+
+`helm_reachability` compares that solution with the audited voltages.
+
+- `:pass`: HELM converged and the two agree within `helm_endpoint_atol` and
+  `helm_endpoint_rtol`.
+- `:fail`: HELM converged to different voltages. The audited point solves the
+  equations and is not the solution connected to no load.
+- `:inconclusive`: HELM did not converge at order `helm_max_order`. This is
+  not evidence that no solution exists. In the worked study, at the default
+  order of 40, HELM stops converging between 90 % and 95 % of maximum power
+  although a solution exists up to 100 %.
+
+"Connected to no load" means connected along uniform load scaling with
+controls frozen. Under unbalance and reverse power flow the voltages on this
+branch need not be the highest at every terminal, which is why the checks are
+named for the path and not for a "high-voltage solution".
+
+## Uniqueness in a region: the fixed-point certificate
+
+The certificate answers a stronger question than agreement with one method:
+is there a region of voltages that contains exactly one solution, with the
+audited point inside it?
+
+Eliminate the sources and solve the linear part for the free voltages. The
+equilibrium is then a fixed point of the map
 
 ```math
-J_{\mathrm{device}}=C_R^{\mathsf T}J_{\mathrm{branch}}C_R.
+T(V_f) \;=\; w + Y_{ff}^{-1}\, i_f(V_f), \qquad
+w = -\,Y_{ff}^{-1}\, Y_{fs}\, V_s ,
 ```
 
-This preserves delta cross-phase coupling and free-neutral displacement. The
-derivative must follow the declared load law: constant-P/I/Z, ZIP and supported
-exponential loads can have different incremental responses at the same power
-and voltage. The analytic validation options check this native static assembly
-against the finite-difference calculation.
+where ``w`` holds the no-load voltages. Let ``D`` be a closed region around
+``w`` in which no load voltage reaches zero. If ``T`` maps ``D`` into itself
+and shortens distances there by a factor ``q < 1``, the Banach fixed-point
+theorem gives exactly one fixed point in ``D``, and the iteration
+``V \leftarrow T(V)`` converges to it from ``w``. The Jacobian is also
+nonsingular in the interior of ``D``, because ``I - \partial T`` is
+invertible when the norm of ``\partial T`` is below one.
 
-### Directional sensitivities and conditioning
+The implementation bounds the two quantities the theorem needs. For a load
+connection ``j`` with terminal incidence vector ``a_j``, the product
+``\lvert Y_{ff}^{-1} a_j\rvert`` bounds how its current moves each free
+voltage. Over ``D``, each load law gives an upper bound on the current
+magnitude and on the Lipschitz constant of the current (the largest change
+in current per unit change in voltage): for a constant-power
+load ``\lvert s\rvert/\lvert u\rvert_{\min}`` and
+``\lvert s\rvert/\lvert u\rvert_{\min}^2``. Summing over connections gives an
+invariance bound ``b`` and a contraction factor ``q``, and a one-dimensional
+search finds the largest region with ``b`` inside the region and ``q < 1``.
+Three regions are tried:
 
-At a regular equilibrium, ``J=F_z`` and the tangent for a declared stress path
-satisfies
+| Region | Shape | Check |
+|:--|:--|:--|
+| Componentwise | A disc per free terminal around ``w``, with one common radius or with radii proportional to the voltage shift the loads cause at each terminal | `fixed_point_certificate` |
+| Euclidean | One ball around ``w`` in the 2-norm of all free voltages | `fixed_point_euclidean_region` |
+| Candidate-centered | A disc per free terminal around the audited voltages | `fixed_point_local_region` |
+
+The first two contain the no-load voltages, so a pass also says the audited
+point is the solution connected to no load. The third only says that the
+audited point is the one solution near itself; it is reported for
+information and does not affect the overall status.
+
+This argument belongs to a known family. Fixed-point conditions for the
+existence of a power-flow solution in balanced networks go back to
+[Bolognani and Zampieri (2016)](@ref operability-references) and
+[Yu et al. (2015)](@ref operability-references).
+[Wang et al. (2018)](@ref operability-references) give explicit conditions
+for existence and uniqueness in a single-phase equivalent, and
+[Bernstein et al. (2018)](@ref operability-references) extend them to
+multiphase networks with wye and delta connections and add a condition for a
+nonsingular Jacobian. The implementation follows their construction, the
+fixed-point map ``T`` above, which that literature calls the Z-bus map
+after the impedance matrix ``Y_{ff}^{-1}``, and applies the contraction argument numerically with
+its own bounds. It does not evaluate the closed-form conditions of those
+papers, and its bounds have not been published or reviewed outside this
+repository. Two internal checks accompany each certificate: the analytic
+Lipschitz bounds are sampled against finite differences
+(`law_bound_validation`), and the map is iterated from ``w`` (`oracle`).
+
+A certificate that was evaluated and does not pass is `:inconclusive`. The condition is
+sufficient, not necessary, and how early it stops depends on the region. In
+the worked study the componentwise region still holds at 99 % of maximum
+power and the Euclidean ball holds up to 75 %. Those figures are measured on
+a two-terminal feeder; the reach on larger and unbalanced networks has not
+been quantified.
+
+## Margin along a loading path
+
+A snapshot does not say how far the point is from a boundary. Continuation
+follows the solution of ``F(z, \lambda) = 0`` as ``\lambda`` grows from zero
+and records where a declared voltage limit is first violated and where the
+path folds. This is the continuation power flow of
+[Ajjarapu and Christy (1992)](@ref operability-references), which has been
+carried to unbalanced three-phase networks
+([Zhang et al., 2005](@ref operability-references);
+[Nirbhavane et al., 2021](@ref operability-references)). Here it runs on the
+four-wire equations above.
+
+Two tracers are provided.
+
+- [`continue_opf_operability`](@ref) steps ``\lambda`` from 0 to 1 and
+  corrects the voltages by Newton's method at each step. It cannot pass a
+  fold, because ``J`` is singular there. Use it to confirm that the audited
+  point is reached from no load.
+- [`continue_opf_operability_pseudo_arclength`](@ref) treats ``\lambda`` as
+  an unknown and adds one equation that fixes the step length along the
+  curve ([Keller, 1977](@ref operability-references);
+  [Allgower and Georg, 2003](@ref operability-references)). The augmented
+  Jacobian stays regular at a fold, so the trace turns the nose and
+  continues along the other branch.
+
+When the ``\lambda`` component of the tangent changes sign, the tracer has
+stepped over a fold. [`locate_opf_operability_fold`](@ref) then solves for
+the fold itself with the extended system
 
 ```math
-J\frac{dz}{d\lambda}=-F_\lambda,\qquad
-\frac{dg}{d\lambda}=g_z\frac{dz}{d\lambda}+g_\lambda.
+F(z, \lambda) = 0, \qquad J(z, \lambda)\, r = 0, \qquad \lVert r \rVert_2 = 1 ,
 ```
 
-The same construction applies to named P/Q perturbations. A sensitivity is
-conditional on that model, equilibrium and direction. A reported ``dP/dV`` is a
-path-qualified ratio of tangents; a near-zero voltage tangent makes the quotient
-singular or inconclusive. Local nonsingularity alone does not distinguish the
-high- and low-voltage branches.
+whose unknowns are the voltages, the load scale and a null vector ``r``
+([Moore and Spence, 1980](@ref operability-references)). Power system
+analysis knows it as the point-of-collapse method
+([Cañizares and Alvarado, 1993](@ref operability-references)). In the worked
+study the located fold matches the closed form ``E^2/(4RP)`` to better than
+``10^{-8}`` in ``\lambda``.
 
-Use the audited solve's scaling policy for residual and state coordinates before
-interpreting singular values, rank tolerances or mode participation. Singular
-values and raw vector components depend on those coordinates. A determinant or
-a reduced Q–V approximation is not a substitute for the full rectangular
-four-wire evidence.
+[`operability_continuation_margin`](@ref) reports the first boundary on the
+trace and its distance from ``\lambda = 1``. Read it with four facts in mind.
 
-### Continuation, margins and certificates
+- A voltage limit usually comes first. In the worked study the limit is met
+  at 19 % of the load at which the path folds.
+- The two kinds of boundary are located differently. A fold is solved for. A
+  voltage-limit event is the first accepted point beyond the limit, and the
+  summary gives the bracket between it and the preceding point; the crossing
+  is not solved for.
+- The margin belongs to one direction, uniform scaling of all loads. Another
+  direction can reach a boundary sooner. Neither the closest fold in
+  parameter space nor the sensitivity of the margin to parameters
+  ([Greene et al., 1997](@ref operability-references)) is computed.
+- A trace without a boundary reports `:not_observed`. It ended, by reaching
+  its target or its step budget; the margin is not unlimited.
 
-Natural-parameter continuation follows a specified load-scale path. Near a fold,
-the voltage Jacobian becomes singular and natural-parameter sensitivities can
-grow without bound. Pseudo-arclength continuation augments the equations to
-follow the curve; the optional bordered localizer refines a fold candidate via
-``F=0``, ``Jr=0`` and ``\lVert r\rVert_2=1``. These are local numerical results
-for the declared path and initial state.
+The step length is measured with voltages normalized and ``\lambda`` as it
+is. A trace toward a fold at ``\lambda = 60`` needs many steps of at most
+0.1. Choose the base loading so that the range of interest is of order one,
+or raise `max_step` and `max_steps`.
 
-An operational voltage boundary can precede a fold. Report which boundary was
-observed, the path parameter and the reference point. A missing boundary is
-`:not_observed`, not an unlimited margin. HELM agreement, a continuation trace,
-local regularity and a sufficient fixed-point certificate establish different
-claims. The candidate-centered certificate can establish local uniqueness
-without no-load reachability; failure of a sufficient contraction bound remains
-inconclusive.
+[`operability_stress_rows`](@ref) is a coarser alternative. It re-solves the
+network with a solver you supply at chosen load scales along named
+directions, and audits each solution. The rows are independent solves, not a
+followed branch.
 
-These snapshot and path diagnostics do not allocate a DOE or certify every
-utilization/scenario combination. A study that invokes them for selected DOE
-snapshots must retain that finite scope.
+## What the checks do not establish
 
-## Computational scaling and size guidance
+- **Dynamic voltage stability.** The model has no load recovery, motor
+  dynamics, tap changer timing or controller dynamics, all of which shape
+  voltage collapse in practice
+  ([Hill, 1993](@ref operability-references);
+  [Van Cutsem and Vournas, 1998](@ref operability-references)).
+- **Behavior with controls and limits.** With frozen dispatch no device
+  reaches a limit along the path. A limit that becomes active can end
+  stability at once, without a fold
+  ([Dobson and Lu, 1992](@ref operability-references)).
+- **The complete solution set.** The checks identify one solution. They do
+  not enumerate the others, which takes different methods, such as polynomial
+  homotopy continuation
+  ([Mehta et al., 2016](@ref operability-references)) or deflation
+  ([Farrell et al., 2015](@ref operability-references)).
+- **Proof that no solution exists.** A HELM run that does not converge, a
+  certificate that does not pass and a trace that stops are inconclusive.
+  Certifying insolvability needs a different kind of condition
+  ([Molzahn et al., 2013](@ref operability-references)).
+- **A set of operating points.** One point and one path are audited. Methods
+  that certify a whole set of injections
+  ([Nguyen et al., 2019](@ref operability-references);
+  [Lee et al., 2019](@ref operability-references)) are not implemented, and
+  neither contingencies nor
+  [dynamic operating envelopes](operating_envelope.md) are covered by a
+  snapshot audit.
 
-There is no single network-size cutoff: runtime depends on the number of
-non-source nodes, load connections, requested sensitivity directions, and
-whether the opt-in continuation, HELM, validation, or fixed-point checks are
-enabled. The result records diagnostic size indicators in
-`report.branch_evidence["complexity"]` so a study can retain the cost context
-with its scientific evidence.
+## Numerical limits of the implementation
 
-The table-ready `operability_snapshot_row(report)` projection carries the same
-review context in compact form: `jacobian_spectrum_mode`,
-`jacobian_storage_mode`, `jacobian_nonzero_count`,
-`jacobian_storage_bytes_estimate`, `zbus_storage_mode`,
-`fixed_point_condition_margin` (the best finite-scan robustness margin),
-`fixed_point_radius_condition_margin` (the selected-radius containment
-margin), `scope_status`,
-`closure`, `control_closure`, source-topology readiness, and the explicit
-statuses of endpoint, Jacobian regularity, voltage bounds, sequence unbalance,
-and sensitivity checks. It also retains the exact `unsupported_reasons` list,
-not just its count. The row carries `schema_version` and an explicit
-`claim_scope="one_solved_equilibrium_only"`; this is deliberately distinct
-from future contingency or operating-envelope schemas. It also carries the
-upstream adapter version, deterministic adapter fingerprint, and public
-equilibrium seam used to produce the row. The fingerprint changes if the
-pinned upstream version or isolated private import list changes. The upstream
-audit also verifies that every adapter import is bound in PowerOptLab and is
-the same binding exported by BMOPFTools, making drift in the isolated seam
-explicit rather than silently trusting the import list.
-The row also includes `check_count` and per-status check counts, making it
-possible to distinguish a clean pass from a result with requested checks that
-were inconclusive or not applicable without reimplementing aggregation. The
-`primary_check_*` fields repeat those counts after excluding the complementary
-candidate-local fixed-point region, matching the rule that this evidence does
-not downgrade the aggregate snapshot verdict.
-Validation status fields are paired with relative-error summaries for the
-finite-difference step check, analytic Jacobian and load-scale checks, and
-re-solved sensitivity validations; unrequested or unavailable validations are
-reported as `missing` rather than being interpreted as zero error. Snapshot
-rows use `missing` uniformly for unavailable optional scalar metrics; raw
-diagnostic arrays may retain `NaN` where their numerical shape is part of the
-algorithmic evidence.
-The row also carries the declared endpoint residual, terminal-voltage, and
-sequence-unbalance limits next to the corresponding measurements and statuses.
-`check_messages` preserves the deterministic explanation for each status,
-including unsupported-scope, not-requested, and inconclusive outcomes.
-`claim_statuses` provides section-level aggregation for endpoint,
-voltage-quality, local-regularity, sensitivities, reachability, and
-certificates; each section uses fail-over-inconclusive-over-pass precedence and
-is `:not_applicable` when none of its checks were available.
-The legacy-compatible `fixed_point_max_condition_margin` field aliases the
-robustness margin; the unqualified `fixed_point_condition_margin` now answers
-the same practical question, while the radius-boundary artifact is explicit
-in `fixed_point_radius_condition_margin`. The candidate-local and Euclidean
-regions follow the same convention, so
-`fixed_point_local_condition_margin`, `fixed_point_euclidean_condition_margin`,
-and `fixed_point_condition_margin` are directly comparable, with each
-region's radius-boundary value in the matching
-`*_radius_condition_margin` field.
-When HELM is requested, `helm_endpoint_mismatch`, `helm_endpoint_limit`, and
-`helm_common_node_count` expose the numerical agreement behind
-`helm_reachability_status`; otherwise they are `missing`.
-Sparse reports also
-retain the finite-difference row/column pattern in
-`complexity["jacobian_pattern"]`; this is an operating-point diagnostic, not a
-topology-invariant symbolic sparsity pattern. Set
-`record_jacobian_pattern=true` to retain those arrays when provenance is needed;
-the default `false` omits them while retaining the nnz and byte summaries. A row therefore
-remains interpretable when reports from different storage/spectrum policies are
-combined, while `not_requested` distinguishes an intentionally disabled
-certificate from an unsupported claim.
+- The Jacobian of an audit is always a central finite difference. An
+  analytic Jacobian of the same equations exists;
+  `compute_analytic_jacobian_validation=true` compares the two. The
+  continuation correctors use the analytic one when it is available at the
+  audited point. The Newton matrix of the extended fold system is a finite
+  difference in every case.
+- The audit does not compare the source-bus voltages of the solution with the
+  declared source setpoints.
+- The default path builds a dense Jacobian and takes its full singular value
+  decomposition, which costs ``O(n_f^3)`` time. The
+  [reference](operability_reference.md#Cost-and-size) lists the cheaper
+  modes and what they omit.
+- With `jacobian_spectrum=:extremes` the two reported singular values are
+  estimates from an iterative projection method. They equal the dense values when the state dimension is
+  within the iteration budget of 256, and are converged estimates beyond it.
+- The slope classification treats a magnitude below ``10^{-9}`` W/V as zero.
+  The threshold is absolute and does not adapt to the size of the load.
+- The pseudo-arclength tangent is obtained from a solve with ``J``, which is
+  ill-conditioned within a step of a fold. The tracer steps over the fold,
+  and the fold itself comes from the extended system.
 
-Set `compute_jacobian_validation=true` to compare the scaled finite-difference
-Jacobian with the same residual map evaluated at one-tenth the configured step.
-The resulting `jacobian_step_validation` check and snapshot-row status are
-numerical step-stability evidence only; they are not a substitute for an
-analytic or automatic-differentiation cross-check.
+## [References](@id operability-references)
 
-For a network with ``n_f`` free complex nodes (real state dimension
-``n=2n_f``) and ``m`` load connections, the current implementation has these
-dominant terms:
+Titles, authors, venues and identifiers were compared with the Crossref
+record of each DOI when this page was written.
 
-| Component | Current scaling / practical implication |
-|---|---|
-| Residual evaluation | approximately ``O(nnz(Y)+m)`` when the upstream Ybus is sparse |
-| finite-difference Jacobian | ``O(n)`` residual evaluations, then a dense ``n×n`` matrix |
-| singular values and dense linear solves | ``O(n^3)`` worst-case time and ``O(n^2)`` memory |
-| named P/Q sensitivities | one perturbed Ybus and right-hand side per requested direction (up to ``1+2m``); the dense Jacobian factorization is reused when regular |
-| fixed-point certificate | one Ybus factorization plus four deterministic coarse-grid/bisection geometry searches (33 coarse points + 12 refinements each); dense factorization storage is ``O(n_f^2)``, while sparse input uses sparse LU with topology-dependent fill-in |
-| continuation / stress campaigns | multiply snapshot cost by accepted steps or finite ``(direction, λ)`` rows; independent validation adds two nonlinear re-solves per validated direction |
-
-As a practical policy, run the default single-snapshot checks freely on small
-and medium feeders, but be deliberate for large meshed systems. For roughly
-``n_f`` in the low hundreds, retain the dense Jacobian evidence but consider
-disabling `compute_fixed_point_certificate`, `compute_helm`, and
-`compute_sensitivity_validation` unless they are needed for the study claim.
-Above roughly ``n_f=500`` the dense SVD/Jacobian and explicit Zbus allocation
-should be treated as a scaling risk rather than an automatic rejection; use a
-smaller diagnostic subset or a redesigned sparse/iterative backend. The
-reported byte estimates are warnings, not hard safety limits, and hardware,
-sparsity, and requested campaign size must be measured for the target study.
-As an intermediate option, `jacobian_spectrum=:extremes` avoids the full SVD
-and retains only iterative estimates of the largest and smallest singular
-values. Its Lanczos budget scales with state dimension up to a bounded cap; if
-the dense reduced estimator still fails to converge, the implementation falls
-back to the reference dense SVD and records
-`jacobian_spectrum_effective_mode="full_fallback"`. Sparse mode does not
-silently densify: an estimator failure remains an honest inconclusive
-regularity result with a specific non-convergence message. The reduced path
-still constructs one finite-difference Jacobian, so it reduces spectral work
-but is not automatically a sparse-memory backend; critical singular-vector
-participation is omitted unless a dense fallback is used.
-For a sparse-memory Jacobian path, pair `jacobian_storage=:sparse` with
-`jacobian_spectrum=:extremes`. This stores the finite-difference matrix in
-compressed sparse form and uses sparse LU right-hand-side solves, but it still
-requires one residual pair per state coordinate. The fixed-point certificate
-also reuses a Ybus factorization rather than explicitly materializing an inverse;
-sparse LU fill-in remains network-dependent and should be measured.
-
-```julia
-using SparseArrays
-
-complexity = report.branch_evidence["complexity"]
-complexity["real_state_dimension"]
-complexity["jacobian_storage_bytes_dense"]
-complexity["zbus_storage_bytes_dense"]
-
-reduced = check_opf_operability(net, pf;
-    spec = OperabilitySpec(scaling_policy = SIUnitsScaling(),
-                           jacobian_spectrum = :extremes))
-reduced.singular_values       # [σmax, σmin] estimates
-reduced.branch_evidence["critical_mode"] # explicitly not applicable
-
-sparse_reduced = check_opf_operability(net, pf;
-    spec = OperabilitySpec(scaling_policy = SIUnitsScaling(),
-                           jacobian_spectrum = :extremes,
-                           jacobian_storage = :sparse))
-issparse(sparse_reduced.jacobian)
-```
-
-For local size evidence, run the generated radial-feeder benchmark:
-
-```text
-julia --project=. scripts/benchmark_post_opf_operability_scaling.jl 8 16 32 64
-```
-
-It emits CSV-style timing, allocation, state-dimension, nonzero-count, actual
-Jacobian-storage, dense-equivalent-storage, and non-pass-check rows for
-dense/full, dense/reduced, and sparse/reduced modes. The first case in each
-mode is warmed up to remove most compilation cost from the reported timings.
-The benchmark is a reproducibility aid for choosing study settings on the
-target machine, not a universal performance claim; a `fail` row is retained
-with its failing check names rather than being silently discarded.
-
-```julia
-using BMOPFTools
-# BMOPFTools does not export the OPF scaling-policy types, so name the
-# one matching the audited solve explicitly.
-using BMOPFTools: SIUnitsScaling
-using PowerOptLab
-
-pf = solve_pf(net; per_unit=false)
-report = check_opf_operability(net, pf;
-    spec = OperabilitySpec(
-        scaling_policy = SIUnitsScaling(),
-        voltage_min = 0.95 * vbase,
-        voltage_max = 1.05 * vbase,
-        vuf_max = 0.02,
-        compute_helm = true,
-        compute_fixed_point_certificate = true,
-    ))
-
-report.status                    # :pass, :fail, :inconclusive, or :not_applicable
-report.checks["jacobian_regular"]
-report.sensitivities["load_scale"]
-report.sensitivities["directions"]["P"]
-report.branch_evidence["critical_mode"]
-report.branch_evidence["dP_dV"]
-report.branch_evidence["sequence_sensitivity"]
-report.branch_evidence["complexity"]
-report.branch_evidence["reachability"]
-report.branch_evidence["fixed_point_certificate"]
-report.checks["fixed_point_local_region"]
-report.checks["fixed_point_euclidean_region"]
-# Includes `connection_law_terms`, the certified radius, lower connection
-# voltage, contraction factor, finite-difference `law_bound_validation`, and
-# the independent Z-bus oracle summary.
-report.provenance["operability"]["model_inventory"]
-
-Each load-connection record under the uniform-load sensitivity retains both
-`path_dP_dV` and the complementary `path_dQ_dV`, plus the signed
-`path_dP_dlambda`/`path_dQ_dlambda` terms and a `path_dP_dV_status`. These are
-path-qualified derivatives in the declared uniform-load direction; a
-near-zero voltage tangent is reported as `:near_zero_voltage_tangent` rather
-than being divided into an unstable slope. The sign is therefore a branch
-indicator for that path, not a universal voltage-stability certificate.
-The aggregate `branch_evidence["dP_dV"]` record retains status counts and
-`near_zero_voltage_tangent_count`, so a pooled row can distinguish missing
-sensitivity evidence from a deliberately withheld slope at a turning tangent.
-Snapshot rows also retain a sequence-sensitivity status and maxima of the
-absolute positive-sequence, negative-sequence, and VUF derivatives. These are
-summary fields only; the per-bus phasors and phase-level records remain the
-authoritative evidence.
-
-Each terminal record also retains its voltage angle in radians and its
-angle derivative for the declared perturbation. The snapshot projection keeps
-the maximum absolute terminal angle derivative as a compact screening field;
-the signed per-terminal value is required when interpreting phase rotation.
-
-trace = continue_opf_operability(net, pf;
-    spec = OperabilitySpec(scaling_policy = SIUnitsScaling()),
-    continuation = OperabilityContinuationSpec(initial_step = 0.1))
-trace.status
-trace.events
-
-All three continuation entry points and the bordered fold localizer run the
-same `operability_scope_audit` preflight as the snapshot checker. Missing or
-invalid source topology therefore returns `:not_applicable` with the audit
-record, rather than entering a singular bordered solve.
-
-pseudo = continue_opf_operability_pseudo_arclength(net, pf;
-    spec = OperabilitySpec(scaling_policy = SIUnitsScaling()),
-    continuation = OperabilityPseudoArclengthSpec(initial_step = 0.05))
-pseudo.status
-pseudo.provenance["continuation"]["pseudo_arclength"]
-pseudo.provenance["continuation"]["arclength_state_scale"]
-pseudo.provenance["continuation"]["curvature_history"]
-pseudo.provenance["continuation"]["jacobian_method"]
-pseudo.provenance["continuation"]["lambda_forcing_method"]
-pseudo.provenance["continuation"]["analytic_jacobian_validation"]
-pseudo.provenance["continuation"]["analytic_load_scale_validation"]
-
-# To continue the declared stress path beyond the audited endpoint:
-stress = continue_opf_operability_pseudo_arclength(net, pf;
-    spec = OperabilitySpec(scaling_policy = SIUnitsScaling()),
-    continuation = OperabilityPseudoArclengthSpec(max_steps = 200),
-    stop_at_target = false)
-stress.events
-stress.provenance["continuation"]["lambda_min"]
-
-# Optionally terminate when a declared terminal-voltage limit is first crossed:
-limited = continue_opf_operability_pseudo_arclength(net, pf;
-    spec = OperabilitySpec(scaling_policy = SIUnitsScaling(), voltage_min = 0.95vbase),
-    continuation = OperabilityPseudoArclengthSpec(),
-    stop_on_voltage_limit = true)
-limited.status
-limited.events
-limited.provenance["continuation"]["margin"]
-rows = operability_continuation_rows(pseudo)
-rows[1].lambda
-rows[end].event_kinds
-rows[1].jacobian_method
-rows[1].lambda_forcing_method
-rows[1].analytic_jacobian_validation_status
-rows[1].analytic_load_scale_validation_status
-
-directions = [
-    OperabilityStressDirection(:uniform),
-    OperabilityStressDirection(:reactive_removed; p_scale=1.0, q_scale=0.0),
-]
-stress_rows = operability_stress_rows(net, pf;
-    spec = OperabilitySpec(scaling_policy = SIUnitsScaling(),
-                           compute_fixed_point_certificate = true),
-    directions = directions,
-    lambdas = [0.0, 0.5, 1.0],
-    solve = network -> solve_pf(network; per_unit=false))
-stress_rows
-operability_stress_summary(stress_rows)
-operability_stress_ensemble_rows(Dict("base" => stress_rows))
-operability_snapshot_row(report; snapshot_id = "base")
-
-validated = check_opf_operability(net, pf;
-    spec = OperabilitySpec(
-        scaling_policy = SIUnitsScaling(),
-        compute_sensitivity_validation = true))
-validated.checks["load_scale_sensitivity_validation"]
-validated.checks["directional_sensitivity_validation"]
-validated.sensitivities["validation"]["load_scale"]
-validated.sensitivities["validation"]["directions"]
-operability_snapshot_rows(Dict("base" => report, "validated" => validated))
-
-# Starting from a voltage/state near a suspected nose, solve the bordered
-# equations F=0, J*v=0, ||v||₂=1 at a declared load scale.
-fold = locate_opf_operability_fold(net, approximate_fold_solution;
-    lambda = 1.04,
-    spec = OperabilitySpec(scaling_policy = SIUnitsScaling()))
-fold.status
-fold.lambda
-fold.critical_mode
-```
-
-This is a local post-solve screen, not a proof of global solvability or dynamic
-voltage stability. HELM agreement is path-qualified evidence for its energized
-no-load homotopy; HELM non-convergence is inconclusive, not a non-existence
-certificate. The current pseudo-arclength implementation is a first static
-slice with opt-in bordered-equation fold refinement. It does not provide
-deflation/global branch discovery, controller closures, or fuller generator/IBR
-equilibrium seams. A
-low-voltage equilibrium can still pass the local endpoint residual check while
-failing the no-load-connected target comparison; that distinction is deliberate
-branch evidence, not a claim that the low branch is infeasible.
-`locate_opf_operability_fold` is likewise local: convergence establishes a
-bordered-equation fold candidate for the declared static model and initial
-guess, not uniqueness or global reachability.
-
-## API reference
-
-The [operability API](../api/operability.md) lists snapshot checks, continuation,
-fold refinement, finite stress-study adapters and their result types.
-
-Transformer support is limited to complete finite-admittance primitives accepted
-by the pinned BMOPFTools public API. Ideal, near-zero and singular leakage that
-requires augmented current states returns `:not_applicable` in the scope audit,
-snapshot checker and continuation entry points. HELM supports a broader domain.
+- V. Ajjarapu and C. Christy, "The continuation power flow: a tool for steady
+  state voltage stability analysis," *IEEE Transactions on Power Systems*,
+  7(1), 416–423, 1992. [doi:10.1109/59.141737](https://doi.org/10.1109/59.141737)
+- E. L. Allgower and K. Georg, *Introduction to Numerical Continuation
+  Methods*. SIAM, 2003.
+  [doi:10.1137/1.9780898719154](https://doi.org/10.1137/1.9780898719154)
+- A. Bernstein, C. Wang, E. Dall'Anese, J.-Y. Le Boudec and C. Zhao, "Load
+  flow in multiphase distribution networks: existence, uniqueness,
+  non-singularity and linear models," *IEEE Transactions on Power Systems*,
+  33(6), 5832–5843, 2018.
+  [doi:10.1109/TPWRS.2018.2823277](https://doi.org/10.1109/TPWRS.2018.2823277)
+- S. Bolognani and S. Zampieri, "On the existence and linear approximation of
+  the power flow solution in power distribution networks," *IEEE Transactions
+  on Power Systems*, 31(1), 163–172, 2016.
+  [doi:10.1109/TPWRS.2015.2395452](https://doi.org/10.1109/TPWRS.2015.2395452)
+- C. A. Cañizares and F. L. Alvarado, "Point of collapse and continuation
+  methods for large AC/DC systems," *IEEE Transactions on Power Systems*,
+  8(1), 1–8, 1993. [doi:10.1109/59.221241](https://doi.org/10.1109/59.221241)
+- S. Claeys, F. Geth and G. Deconinck, "Optimal power flow in four-wire
+  distribution networks: formulation and benchmarking," *Electric Power
+  Systems Research*, 213, 108522, 2022.
+  [doi:10.1016/j.epsr.2022.108522](https://doi.org/10.1016/j.epsr.2022.108522)
+- I. Dobson and H.-D. Chiang, "Towards a theory of voltage collapse in
+  electric power systems," *Systems & Control Letters*, 13(3), 253–262, 1989.
+  [doi:10.1016/0167-6911(89)90072-8](https://doi.org/10.1016/0167-6911(89)90072-8)
+- I. Dobson and L. Lu, "Voltage collapse precipitated by the immediate change
+  in stability when generator reactive power limits are encountered," *IEEE
+  Transactions on Circuits and Systems I*, 39(9), 762–766, 1992.
+  [doi:10.1109/81.250167](https://doi.org/10.1109/81.250167)
+- P. E. Farrell, Á. Birkisson and S. W. Funke, "Deflation techniques for
+  finding distinct solutions of nonlinear partial differential equations,"
+  *SIAM Journal on Scientific Computing*, 37(4), A2026–A2045, 2015.
+  [doi:10.1137/140984798](https://doi.org/10.1137/140984798)
+- B. Gao, G. K. Morison and P. Kundur, "Voltage stability evaluation using
+  modal analysis," *IEEE Transactions on Power Systems*, 7(4), 1529–1542,
+  1992. [doi:10.1109/59.207377](https://doi.org/10.1109/59.207377)
+- K. Girigoudar, D. K. Molzahn and L. A. Roald, "On the relationships among
+  different voltage unbalance definitions," *North American Power Symposium
+  (NAPS)*, 2019.
+  [doi:10.1109/NAPS46351.2019.9000231](https://doi.org/10.1109/NAPS46351.2019.9000231)
+- S. Greene, I. Dobson and F. L. Alvarado, "Sensitivity of the loading margin
+  to voltage collapse with respect to arbitrary parameters," *IEEE
+  Transactions on Power Systems*, 12(1), 262–272, 1997.
+  [doi:10.1109/59.574947](https://doi.org/10.1109/59.574947)
+- N. Hatziargyriou et al., "Definition and classification of power system
+  stability – revisited & extended," *IEEE Transactions on Power Systems*,
+  36(4), 3271–3281, 2021.
+  [doi:10.1109/TPWRS.2020.3041774](https://doi.org/10.1109/TPWRS.2020.3041774)
+- D. J. Hill, "Nonlinear dynamic load models with recovery for voltage
+  stability studies," *IEEE Transactions on Power Systems*, 8(1), 166–176,
+  1993. [doi:10.1109/59.221270](https://doi.org/10.1109/59.221270)
+- H. B. Keller, "Numerical solution of bifurcation and nonlinear eigenvalue
+  problems," in *Applications of Bifurcation Theory*, P. H. Rabinowitz, Ed.
+  Academic Press, 1977, pp. 359–384. No DOI is registered for this chapter;
+  the page range is taken from citing works.
+- P. Kundur et al. (IEEE/CIGRE Joint Task Force on Stability Terms and
+  Definitions), "Definition and classification of power system stability,"
+  *IEEE Transactions on Power Systems*, 19(3), 1387–1401, 2004.
+  [doi:10.1109/TPWRS.2004.825981](https://doi.org/10.1109/TPWRS.2004.825981)
+- D. Lee, H. D. Nguyen, K. Dvijotham and K. Turitsyn, "Convex restriction of
+  power flow feasibility sets," *IEEE Transactions on Control of Network
+  Systems*, 6(3), 1235–1245, 2019.
+  [doi:10.1109/TCNS.2019.2930896](https://doi.org/10.1109/TCNS.2019.2930896)
+- P.-A. Löf, T. Smed, G. Andersson and D. J. Hill, "Fast calculation of a
+  voltage stability index," *IEEE Transactions on Power Systems*, 7(1),
+  54–64, 1992. [doi:10.1109/59.141687](https://doi.org/10.1109/59.141687)
+- D. Mehta, H. D. Nguyen and K. Turitsyn, "Numerical polynomial homotopy
+  continuation method to locate all the power flow solutions," *IET
+  Generation, Transmission & Distribution*, 10(12), 2972–2980, 2016.
+  [doi:10.1049/iet-gtd.2015.1546](https://doi.org/10.1049/iet-gtd.2015.1546)
+- D. K. Molzahn and I. A. Hiskens, "A survey of relaxations and
+  approximations of the power flow equations," *Foundations and Trends in
+  Electric Energy Systems*, 4(1–2), 1–221, 2019.
+  [doi:10.1561/3100000012](https://doi.org/10.1561/3100000012)
+- D. K. Molzahn, B. C. Lesieutre and C. L. DeMarco, "A sufficient condition
+  for power flow insolvability with applications to voltage stability
+  margins," *IEEE Transactions on Power Systems*, 28(3), 2592–2601, 2013.
+  [doi:10.1109/TPWRS.2012.2233765](https://doi.org/10.1109/TPWRS.2012.2233765)
+- G. Moore and A. Spence, "The calculation of turning points of nonlinear
+  equations," *SIAM Journal on Numerical Analysis*, 17(4), 567–576, 1980.
+  [doi:10.1137/0717048](https://doi.org/10.1137/0717048)
+- H. D. Nguyen, K. Dvijotham, S. Yu and K. Turitsyn, "A framework for robust
+  long-term voltage stability of distribution systems," *IEEE Transactions on
+  Smart Grid*, 10(5), 4827–4837, 2019.
+  [doi:10.1109/TSG.2018.2869032](https://doi.org/10.1109/TSG.2018.2869032)
+- P. S. Nirbhavane, L. Corson, S. M. H. Rizvi and A. K. Srivastava, "TPCPF:
+  three-phase continuation power flow tool for voltage stability assessment
+  of distribution networks with distributed energy resources," *IEEE
+  Transactions on Industry Applications*, 57(5), 5425–5436, 2021.
+  [doi:10.1109/TIA.2021.3088384](https://doi.org/10.1109/TIA.2021.3088384)
+- T. J. Overbye, "Effects of load modelling on analysis of power system
+  voltage stability," *International Journal of Electrical Power & Energy
+  Systems*, 16(5), 329–338, 1994.
+  [doi:10.1016/0142-0615(94)90037-X](https://doi.org/10.1016/0142-0615(94)90037-X)
+- M. K. Pal, "Voltage stability conditions considering load characteristics,"
+  *IEEE Transactions on Power Systems*, 7(1), 243–249, 1992.
+  [doi:10.1109/59.141710](https://doi.org/10.1109/59.141710)
+- P. W. Sauer and M. A. Pai, "Power system steady-state stability and the
+  load-flow Jacobian," *IEEE Transactions on Power Systems*, 5(4), 1374–1383,
+  1990. [doi:10.1109/59.99389](https://doi.org/10.1109/59.99389)
+- A. Trias, "The holomorphic embedding load flow method," *IEEE Power and
+  Energy Society General Meeting*, 2012.
+  [doi:10.1109/PESGM.2012.6344759](https://doi.org/10.1109/PESGM.2012.6344759)
+- T. Van Cutsem and C. Vournas, *Voltage Stability of Electric Power
+  Systems*. Springer, 1998.
+  [doi:10.1007/978-0-387-75536-6](https://doi.org/10.1007/978-0-387-75536-6)
+- A. Venzke, S. Chatzivasileiadis and D. K. Molzahn, "Inexact convex
+  relaxations for AC optimal power flow: towards AC feasibility," *Electric
+  Power Systems Research*, 187, 106480, 2020.
+  [doi:10.1016/j.epsr.2020.106480](https://doi.org/10.1016/j.epsr.2020.106480)
+- C. Wang, A. Bernstein, J.-Y. Le Boudec and M. Paolone, "Explicit conditions
+  on existence and uniqueness of load-flow solutions in distribution
+  networks," *IEEE Transactions on Smart Grid*, 9(2), 953–962, 2018.
+  [doi:10.1109/TSG.2016.2572060](https://doi.org/10.1109/TSG.2016.2572060)
+- S. Yu, H. D. Nguyen and K. S. Turitsyn, "Simple certificate of solvability
+  of power flow equations for distribution systems," *IEEE Power & Energy
+  Society General Meeting*, 2015.
+  [doi:10.1109/PESGM.2015.7286371](https://doi.org/10.1109/PESGM.2015.7286371)
+- X.-P. Zhang, P. Ju and E. Handschin, "Continuation three-phase power flow:
+  a tool for voltage stability analysis of unbalanced three-phase power
+  systems," *IEEE Transactions on Power Systems*, 20(3), 1320–1329, 2005.
+  [doi:10.1109/TPWRS.2005.851950](https://doi.org/10.1109/TPWRS.2005.851950)

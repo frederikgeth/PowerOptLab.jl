@@ -1051,3 +1051,239 @@ using SparseArrays
     @test unsupported_config_report.provenance["operability"]["model_inventory"][
         "load_configurations"] == ["BOGUS"]
 end
+
+# Closed-form two-terminal feeder: a constant-power load P between phase and a
+# floating neutral, supplied from E through a loop resistance R. The load
+# voltage U solves U^2 - E*U + R*P = 0, so the fold is at P = E^2/(4R) and a
+# voltage limit U = u*E is met at P = u*(1-u)*E^2/R. None of the expected
+# values below is produced by the code under test.
+@testset "post-OPF operability closed-form two-terminal feeder" begin
+    source_voltage = 230.0                      # V
+    loop_resistance = 0.10                      # ohm, 0.05 phase + 0.05 neutral
+    feeder(power_w) = parse_bmopf("""
+    {"bus": {"grid": {"terminal_names": ["1", "n"],
+                      "perfectly_grounded_terminals": ["n"]},
+             "loadbus": {"terminal_names": ["1", "n"]}},
+     "voltage_source": {"supply": {"bus": "grid", "terminal_map": ["1"],
+         "v_magnitude": [$source_voltage], "v_angle": [0.0]}},
+     "linecode": {"cable": {"R_series_1_1": 0.05, "R_series_2_2": 0.05}},
+     "line": {"service": {"bus_from": "grid", "bus_to": "loadbus",
+         "terminal_map_from": ["1", "n"], "terminal_map_to": ["1", "n"],
+         "linecode": "cable", "length": 1.0}},
+     "load": {"demand": {"bus": "loadbus", "terminal_map": ["1", "n"],
+         "configuration": "SINGLE_PHASE", "model": "constant_power",
+         "p_nom": [$power_w], "q_nom": [0.0]}}}
+    """; from_string=true)
+    si(; kwargs...) = OperabilitySpec(; scaling_policy=SIUnitsScaling(), kwargs...)
+    high_root(power_w) = (source_voltage +
+        sqrt(source_voltage^2 - 4loop_resistance * power_w)) / 2
+    low_root(power_w) = source_voltage - high_root(power_w)
+    # The state is one complex phase and one complex neutral potential. For a
+    # purely resistive loop the candidate is real and splits the drop equally.
+    candidate(solution, load_voltage) = begin
+        point = deepcopy(solution)
+        neutral = (source_voltage - load_voltage) / 2
+        point["bus"]["loadbus"]["1"]["vr"] = source_voltage - neutral
+        point["bus"]["loadbus"]["n"]["vr"] = neutral
+        point["bus"]["loadbus"]["1"]["vi"] = 0.0
+        point["bus"]["loadbus"]["n"]["vi"] = 0.0
+        point
+    end
+    # Singular values are compared with the dense SVD of the same matrix; the
+    # reduced estimator stops at a relative Ritz residual of 1e-7.
+    estimator_rtol = 1e-6
+
+    @testset "reduced spectrum matches the dense SVD" begin
+        # A uniform Krylov start vector is orthogonal to the antisymmetric
+        # singular vector of these matrices and returns 2 for both extremes.
+        symmetric = [3.0 1.0; 1.0 3.0]
+        @test PowerOptLab._operability_extreme_singular_values(
+            symmetric, lu(symmetric)) ≈ [4.0, 2.0] rtol=estimator_rtol
+        block = [2.0 0 0 0; 0 2 0 0; 0 0 3 -1; 0 0 -1 3]
+        @test PowerOptLab._operability_extreme_singular_values(
+            block, lu(block)) ≈ [4.0, 2.0] rtol=estimator_rtol
+        # Beyond the iteration budget the result is a converged Ritz estimate.
+        wide = Matrix(Diagonal(collect(range(1.0, 5.0; length=40))))
+        @test PowerOptLab._operability_extreme_singular_values(
+            wide, lu(wide); max_iterations=30) ≈ [5.0, 1.0] rtol=estimator_rtol
+        for power_w in (2000.0, 40000.0, 100000.0)
+            net = feeder(power_w)
+            pf = solve_pf(net; per_unit=false)
+            @test pf["termination_status"] in ("LOCALLY_SOLVED", "OPTIMAL")
+            full = check_opf_operability(net, pf; spec=si())
+            for storage in (:dense, :sparse)
+                reduced = check_opf_operability(net, pf;
+                    spec=si(jacobian_spectrum=:extremes, jacobian_storage=storage))
+                @test reduced.singular_values ≈
+                    [first(full.singular_values), last(full.singular_values)] rtol=estimator_rtol
+                @test reduced.condition_number ≈ full.condition_number rtol=estimator_rtol
+            end
+        end
+    end
+
+    @testset "singular sparse Jacobian is inconclusive, not an exception" begin
+        net = feeder(2000.0)
+        pf = solve_pf(net; per_unit=false)
+        # A bus with no branch gives the Jacobian exactly zero rows.
+        net["bus"]["island"] = Dict{String,Any}("terminal_names" => ["1", "n"])
+        pf["bus"]["island"] = Dict{String,Any}(
+            terminal => Dict{String,Any}("vr" => 0.0, "vi" => 0.0)
+            for terminal in ("1", "n"))
+        report = check_opf_operability(net, pf;
+            spec=si(jacobian_spectrum=:extremes, jacobian_storage=:sparse))
+        @test report.status == :inconclusive
+        @test report.checks["jacobian_regular"].status == :inconclusive
+        @test isempty(report.singular_values)
+        @test report.checks["load_scale_sensitivity"].status == :not_applicable
+        @test report.branch_evidence["complexity"]["sensitivity_direction_count"] == 0
+        dense = check_opf_operability(net, pf; spec=si())
+        @test dense.checks["jacobian_regular"].status == :inconclusive
+        @test last(dense.singular_values) == 0.0
+    end
+
+    @testset "voltage limit, fold and both branches" begin
+        power_w = 40000.0
+        fold_lambda = source_voltage^2 / (4loop_resistance * power_w)       # 3.30625
+        limit_lambda = 0.95 * 0.05 * source_voltage^2 /
+            (loop_resistance * power_w)                                     # 0.6281875
+        net = feeder(power_w)
+        pf = solve_pf(net; per_unit=false)
+        @test pf["termination_status"] in ("LOCALLY_SOLVED", "OPTIMAL")
+        limits = si(voltage_min=0.95source_voltage, voltage_max=1.05source_voltage,
+                    compute_helm=true)
+
+        # High-voltage root: 211.05 V is below the 218.5 V limit, so the
+        # snapshot fails on the voltage claim while every other check passes.
+        report = check_opf_operability(net, pf; spec=limits)
+        @test report.status == :fail
+        @test report.checks["terminal_voltage_bounds"].status == :fail
+        @test report.checks["endpoint"].status == :pass
+        @test report.checks["helm_reachability"].status == :pass
+        # Solved voltage against the closed form: solver convergence, in volts.
+        @test report.load_connections["demand/1"]["magnitude"] ≈
+            high_root(power_w) atol=1e-6 rtol=0
+        high = report.branch_evidence["dP_dV"]["connections"]["demand/1"]
+        @test high["classification"] == "negative_high_side_indicator"
+        # dP/dU = (E - 2U)/R in W/V; the tangent uses a finite-difference
+        # load-scale forcing with a relative step of 1e-5.
+        @test high["path_dP_dV"] ≈
+            (source_voltage - 2high_root(power_w)) / loop_resistance rtol=1e-6
+
+        # Low-voltage root of the same equations: a valid, regular equilibrium
+        # that HELM does not reach from the energized no-load state.
+        low_report = check_opf_operability(net, candidate(pf, low_root(power_w));
+            spec=si(compute_helm=true, compute_fixed_point_certificate=true))
+        @test low_report.checks["endpoint"].status == :pass
+        @test low_report.checks["jacobian_regular"].status == :pass
+        @test low_report.checks["helm_reachability"].status == :fail
+        @test low_report.checks["fixed_point_certificate"].status == :inconclusive
+        @test low_report.status == :fail
+        low = low_report.branch_evidence["dP_dV"]["connections"]["demand/1"]
+        @test low["classification"] == "positive_low_side_indicator"
+        @test low["path_dP_dV"] ≈
+            (source_voltage - 2low_root(power_w)) / loop_resistance rtol=1e-6
+
+        # The limit event is the first accepted point beyond the limit; the
+        # closed-form crossing lies inside the recorded bracket.
+        natural = continue_opf_operability(net, pf; spec=limits)
+        natural_margin = operability_continuation_margin(natural)
+        @test natural_margin["mechanism"] == :voltage_limit
+        @test natural_margin["lambda_bracket"][1] < limit_lambda <=
+            natural_margin["lambda_bracket"][2]
+        @test natural_margin["lambda_bracket"][2] == natural_margin["lambda"]
+        @test natural_margin["pre_reference"]
+
+        stress = continue_opf_operability_pseudo_arclength(net, pf; spec=limits,
+            continuation=OperabilityPseudoArclengthSpec(max_steps=400),
+            stop_at_target=false)
+        stress_margin = operability_continuation_margin(stress)
+        @test stress_margin["mechanism"] == :voltage_limit
+        @test stress_margin["lambda_bracket"][1] < limit_lambda <=
+            stress_margin["lambda_bracket"][2]
+        folds = [event for event in stress.events if event["kind"] == "fold_candidate"]
+        @test length(folds) == 1
+        localized = only(folds)["fold_localization"]
+        @test localized["status"] == :pass
+        # Bordered equations are solved to 1e-8 in scaled residual; the fold
+        # load scale is dimensionless.
+        @test localized["lambda"] ≈ fold_lambda atol=1e-8 rtol=0
+        @test maximum(stress.lambdas) <= fold_lambda + 1e-8
+        # Without declared limits the first boundary on the trace is the fold.
+        unlimited = continue_opf_operability_pseudo_arclength(net, pf; spec=si(),
+            continuation=OperabilityPseudoArclengthSpec(max_steps=400),
+            stop_at_target=false)
+        fold_margin = operability_continuation_margin(unlimited)
+        @test fold_margin["mechanism"] == :fold_candidate
+        @test fold_margin["lambda"] ≈ fold_lambda atol=1e-8 rtol=0
+        @test fold_margin["lambda_bracket"] == (fold_margin["lambda"], fold_margin["lambda"])
+        @test fold_margin["relative_margin"] ≈ fold_lambda - 1 atol=1e-8 rtol=0
+        @test operability_continuation_margin(
+            continue_opf_operability(net, pf; spec=si()))["lambda_bracket"] === (NaN, NaN)
+    end
+
+    @testset "analytic Jacobian comparison uses the scaled coordinates" begin
+        # With a 230 V voltage base and a 1 A current base the scaled and the
+        # unscaled Jacobian differ by a factor of 230, so comparing one with
+        # the other reports a relative error near 1 instead of the
+        # finite-difference truncation error.
+        net = feeder(40000.0)
+        pf = solve_pf(net; per_unit=false)
+        bases = Dict(bus => (voltage=230.0, current=1.0) for bus in ("grid", "loadbus"))
+        for storage in (:dense, :sparse)
+            report = check_opf_operability(net, pf; spec=OperabilitySpec(
+                scaling_policy=ClassicPerUnitScaling(1.0e6), scaling_bases=bases,
+                compute_analytic_jacobian_validation=true,
+                jacobian_storage=storage,
+                jacobian_spectrum=storage === :sparse ? :extremes : :full))
+            validation = report.checks["analytic_jacobian_validation"]
+            @test validation.status == :pass
+            # Central differences at a relative step of 1e-6 on a residual
+            # that is quadratic-rational in the voltage agree to far better
+            # than the 1e-3 acceptance tolerance.
+            @test validation.value <= 1e-6
+        end
+    end
+end
+
+# The two no-load-centered regions certify the same claim, so one passing is
+# enough. At 80 % of maximum power (105.8 kW) on the closed-form feeder the
+# componentwise region contains the solution and the Euclidean ball does not.
+@testset "post-OPF operability alternative certificate regions" begin
+    feeder = parse_bmopf("""
+    {"bus": {"grid": {"terminal_names": ["1", "n"],
+                      "perfectly_grounded_terminals": ["n"]},
+             "loadbus": {"terminal_names": ["1", "n"]}},
+     "voltage_source": {"supply": {"bus": "grid", "terminal_map": ["1"],
+         "v_magnitude": [230.0], "v_angle": [0.0]}},
+     "linecode": {"cable": {"R_series_1_1": 0.05, "R_series_2_2": 0.05}},
+     "line": {"service": {"bus_from": "grid", "bus_to": "loadbus",
+         "terminal_map_from": ["1", "n"], "terminal_map_to": ["1", "n"],
+         "linecode": "cable", "length": 1.0}},
+     "load": {"demand": {"bus": "loadbus", "terminal_map": ["1", "n"],
+         "configuration": "SINGLE_PHASE", "model": "constant_power",
+         "p_nom": [105800.0], "q_nom": [0.0]}}}
+    """; from_string=true)
+    pf = solve_pf(feeder; per_unit=false)
+    @test pf["termination_status"] in ("LOCALLY_SOLVED", "OPTIMAL")
+    report = check_opf_operability(feeder, pf;
+        spec=OperabilitySpec(scaling_policy=SIUnitsScaling(),
+                             compute_fixed_point_certificate=true))
+    @test report.checks["fixed_point_certificate"].status == :pass
+    @test report.checks["fixed_point_euclidean_region"].status == :inconclusive
+    @test report.status == :pass
+    row = operability_snapshot_row(report)
+    @test row.claim_statuses["certificates"] == :pass
+    @test row.fixed_point_euclidean_region_status == :inconclusive
+
+    checks = Dict(
+        "endpoint" => OperabilityCheck(:pass, 0.0, 1.0, ""),
+        "fixed_point_certificate" => OperabilityCheck(:inconclusive, nothing, 1.0, ""),
+        "fixed_point_euclidean_region" => OperabilityCheck(:inconclusive, nothing, 1.0, ""))
+    @test PowerOptLab._operability_overall(checks) == :inconclusive
+    checks["fixed_point_euclidean_region"] = OperabilityCheck(:pass, 0.5, 1.0, "")
+    @test PowerOptLab._operability_overall(checks) == :pass
+    checks["jacobian_regular"] = OperabilityCheck(:inconclusive, 0.0, 1.0, "")
+    @test PowerOptLab._operability_overall(checks) == :inconclusive
+    checks["terminal_voltage_bounds"] = OperabilityCheck(:fail, 0.0, 1.0, "")
+    @test PowerOptLab._operability_overall(checks) == :fail
+end

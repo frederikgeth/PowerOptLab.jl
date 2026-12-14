@@ -127,8 +127,8 @@ A reported sensitivity should identify the solution branch and operating mode,
 its local conditioning, and any nearby change in active constraints. Alternative
 local solutions may produce different sensitivities and operating decisions.
 
-The [Post-OPF voltage operability reference](problems/operability.md) and
-[study tutorial](tutorials/post_opf_operability_study.md) document the implemented
+The [post-OPF operability guide](problems/operability.md) and
+[worked study](tutorials/post_opf_operability_study.md) document the implemented
 processor. They separate endpoint feasibility,
 local Jacobian evidence, phase/sequence sensitivity, energized-base-connected
 reachability, and path-specific margin rather than compressing them into one

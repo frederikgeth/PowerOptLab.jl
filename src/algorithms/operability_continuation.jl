@@ -114,6 +114,7 @@ function _continuation_margin(events; reference_lambda::Real=1.0)
         "status" => :not_observed,
         "mechanism" => nothing,
         "lambda" => NaN,
+        "lambda_bracket" => (NaN, NaN),
         "reference_lambda" => reference,
         "parameter_margin" => NaN,
         "relative_margin" => NaN,
@@ -121,11 +122,19 @@ function _continuation_margin(events; reference_lambda::Real=1.0)
         "message" => "no declared voltage-limit, model-domain, or fold boundary was observed")
     candidate = first(candidates)
     parameter_margin = candidate.lambda - reference
+    # A fold localized by the bordered equations is a solved value. A
+    # voltage-limit event is the first accepted point beyond the limit, so the
+    # crossing lies between the preceding accepted point and that point.
+    previous = Float64(get(candidate.event, "previous_lambda", NaN))
+    lambda_bracket = candidate.kind === :voltage_limit && isfinite(previous) ?
+        (min(previous, candidate.lambda), max(previous, candidate.lambda)) :
+        (candidate.lambda, candidate.lambda)
     Dict{String,Any}(
         "status" => :observed,
         "mechanism" => candidate.kind,
         "trace_event_index" => candidate.trace_event_index,
         "lambda" => candidate.lambda,
+        "lambda_bracket" => lambda_bracket,
         "reference_lambda" => reference,
         "parameter_margin" => parameter_margin,
         "relative_margin" => parameter_margin / reference,
@@ -141,7 +150,11 @@ Summarize the first declared path boundary observed in a continuation result.
 The summary considers voltage-limit, model-domain, and fold-candidate events;
 a localized bordered fold uses its refined λ when available. The first event
 in recorded trace order is selected, rather than the smallest λ, because a
-pseudo-arclength path can reverse direction. The returned margin is relative to
+pseudo-arclength path can reverse direction. A voltage-limit event is the
+first accepted trace point beyond the limit; the trace does not solve for the
+load scale at which the limit is met. `lambda_bracket` therefore holds the
+preceding accepted λ and the event λ, and the crossing lies between them.
+Reduce the continuation `max_step` to narrow the bracket. The returned margin is relative to
 `reference_lambda` (normally the audited endpoint λ=1), so it is a
 path-specific diagnostic rather than a global transfer-capacity certificate.
 If the trace ended before observing one of these mechanisms, the result has
@@ -368,15 +381,20 @@ function _continuation_point(lin, meta, x, coords, cfg;
      condition_number=condition_number, node_voltages=node_voltages)
 end
 
-function _continuation_voltage_events(net, node_voltages, λ, spec)
+# `previous_lambda` is the load scale of the preceding accepted trace point.
+# The trace does not solve for the load scale at which a limit is met, so the
+# pair (previous_lambda, lambda) is recorded as the bracket of the crossing.
+function _continuation_voltage_events(net, node_voltages, λ, spec;
+                                      previous_lambda::Real=NaN)
     events = Dict{String,Any}[]
     (spec.voltage_min == 0.0 && spec.voltage_max == Inf) && return events
     records = _operability_load_records(net, node_voltages)
-    for (key, record) in records
-        magnitude = Float64(record["magnitude"])
+    for key in sort!(collect(keys(records)))
+        magnitude = Float64(records[key]["magnitude"])
         if magnitude < spec.voltage_min || magnitude > spec.voltage_max
             push!(events, Dict{String,Any}(
                 "kind" => "voltage_limit", "lambda" => λ, "connection" => key,
+                "previous_lambda" => Float64(previous_lambda),
                 "magnitude" => magnitude,
                 "limits" => (spec.voltage_min, spec.voltage_max)))
         end
@@ -513,7 +531,7 @@ function continue_opf_operability(net::Dict{String,Any}, solution::AbstractDict;
         push!(condition_numbers, point.condition_number)
         push!(corrector_iterations, iterations); push!(node_voltages, point.node_voltages)
         voltage_events = _continuation_voltage_events(
-            net_trial, point.node_voltages, λtrial, spec)
+            net_trial, point.node_voltages, λtrial, spec; previous_lambda=λ)
         append!(events, voltage_events)
         if stop_on_voltage_limit && !isempty(voltage_events)
             voltage_limit_stop = true
@@ -1098,7 +1116,8 @@ function continue_opf_operability_pseudo_arclength(
                 push!(condition_numbers, endpoint_point.condition_number)
                 push!(corrector_iterations, endpoint_iterations)
                 endpoint_voltage_events = _continuation_voltage_events(
-                    net, endpoint_point.node_voltages, 1.0, spec)
+                    net, endpoint_point.node_voltages, 1.0, spec;
+                    previous_lambda=λold)
                 append!(events, endpoint_voltage_events)
                 voltage_limit_stop |= stop_on_voltage_limit &&
                     !isempty(endpoint_voltage_events)
@@ -1168,7 +1187,8 @@ function continue_opf_operability_pseudo_arclength(
         push!(singular_values, isempty(point.singular_values) ? NaN : last(point.singular_values))
         push!(condition_numbers, point.condition_number); push!(corrector_iterations, iterations)
         voltage_events = _continuation_voltage_events(
-            _operability_scale_network(net, λnew), point.node_voltages, λnew, spec)
+            _operability_scale_network(net, λnew), point.node_voltages, λnew, spec;
+            previous_lambda=lambdas[end - 1])
         append!(events, voltage_events)
         if stop_on_voltage_limit && !isempty(voltage_events)
             voltage_limit_stop = true
