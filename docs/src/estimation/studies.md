@@ -12,8 +12,8 @@ calibration of selected line lengths and taps, and overhead-line reconstruction.
 
 ## Selecting a method
 
-For state estimation, begin with the [formulation comparison](comparison.md),
-then the [modelling tutorial](../tutorials/constrained_nlls_state_estimation.md).
+For state estimation, begin with the [overview](index.md), which gives a
+reading order, then the [worked study](../tutorials/constrained_nlls_state_estimation.md).
 Use [observability](observability.md) and
 [likelihood, loss and priors](maximum_likelihood.md) to interpret the result.
 The [state estimation API](../api/state_estimation.md) lists measurement types,
@@ -38,4 +38,4 @@ impedances. When using these results in an
 [operating-envelope study](../tutorials/doe_scenario_design.md), carry the
 remaining uncertainty into the network scenarios. Joint estimation across these
 problems is a research objective described in the
-[research programme](../research_program.md).
+[research program](../research_program.md).

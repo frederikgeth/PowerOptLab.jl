@@ -245,7 +245,7 @@ ipopt_fit = solve_ipopt_state_estimator(structure, noisy_parameters, x0; solver_
 @assert solve_status(sparse_fit).publishable
 @assert norm(dense_fit.state - sparse_fit.state, Inf) < 1e-5
 @assert norm(sparse_fit.evaluation.constraints, Inf) < 1e-7
-@assert norm(sparse_fit.state - known_state, Inf) < 0.05
+@assert norm(sparse_fit.state - known_state, Inf) < 0.01
 fit_objective = solve_diagnostics(sparse_fit).objective
 @assert abs(fit_objective - 0.5272048) < 1e-4
 @assert abs(solve_diagnostics(dense_fit).objective - fit_objective) < 1e-6
@@ -428,7 +428,7 @@ series = solve_time_series_state_estimator(structure, series_parameters, x0;
 @assert series.status == :converged
 @assert series.completed_snapshots == 2
 @assert norm(series.snapshots[1].state - known_state, Inf) < 1e-5
-@assert norm(series.snapshots[2].state - known_state, Inf) < 0.05
+@assert norm(series.snapshots[2].state - known_state, Inf) < 0.01
 @assert length(series.snapshots[2].evaluation.prior_residual) == 16
 @assert norm(series.snapshots[2].evaluation.constraints, Inf) < 1e-7
 println("Time series: 2 completed snapshots; second maximum state error = ",
@@ -436,8 +436,9 @@ println("Time series: 2 completed snapshots; second maximum state error = ",
 ```
 
 Expect two completed snapshots and a second-snapshot maximum component error
-below 0.01 V. The driver stops at the first failed solve. It uses the
-previous point estimate as a residual prior; it does not propagate its
+of about 0.0094 V. The driver stops at the first failed solve. It uses the
+previous point estimate as a residual prior on the entries that the previous
+snapshot identified, and records it in `series.priors`; it does not propagate its
 covariance or define process noise. This is temporal regularization, not a
 Kalman filter or a complete sequential Bayesian estimator. Report the prior
 sigma and distinguish prior-assisted from measurement-only observability.
@@ -462,4 +463,4 @@ inference result only when those assumptions and limits accompany it.
 For equations, electrical support and API details, see
 [constrained state estimation](../problems/constrained_state_estimation.md).
 For choosing between the compiled and legacy estimators, see
-[formulation comparison](../estimation/comparison.md).
+[Choosing an estimator](../estimation/comparison.md).
