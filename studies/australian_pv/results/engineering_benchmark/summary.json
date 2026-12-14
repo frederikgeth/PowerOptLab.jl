@@ -1,0 +1,219 @@
+{
+    "agreement_accepted": true,
+    "accepted": 15,
+    "all_planned_accepted": true,
+    "completed": 15,
+    "cases": {
+        "oversized_dc_opf_vv_released": {
+            "raw_status": {
+                "has_primal": true,
+                "termination_status": "LOCALLY_SOLVED",
+                "primal_status": "FEASIBLE_POINT",
+                "publishable": true,
+                "optimal": true,
+                "feasible": true
+            },
+            "point_sha256": "18f2af94f0708cbd47ab07cc94ff047227581f1da25cef756846f35da4165c1a",
+            "accepted": true,
+            "model_accepted": true,
+            "network_accepted": true
+        },
+        "oversized_dc_opf_equal_service": {
+            "raw_status": {
+                "has_primal": true,
+                "termination_status": "LOCALLY_SOLVED",
+                "primal_status": "FEASIBLE_POINT",
+                "publishable": true,
+                "optimal": true,
+                "feasible": true
+            },
+            "point_sha256": "dee2aa5e9430df67d58723e3cee0e6adb71a9457afde46c35f9f4d422c2ca690",
+            "accepted": true,
+            "model_accepted": true,
+            "network_accepted": true
+        },
+        "oversized_dc_local": {
+            "raw_status": {
+                "has_primal": true,
+                "termination_status": "LOCALLY_SOLVED",
+                "primal_status": "FEASIBLE_POINT",
+                "publishable": true,
+                "optimal": true,
+                "feasible": true
+            },
+            "point_sha256": "b8b533d5a441f22687b40159487a174f5fb5e3a4b4d9c7ea582a7fc68b257769",
+            "accepted": true,
+            "model_accepted": true,
+            "network_accepted": true
+        },
+        "night_opf_equal_service": {
+            "raw_status": {
+                "has_primal": true,
+                "termination_status": "LOCALLY_SOLVED",
+                "primal_status": "FEASIBLE_POINT",
+                "publishable": true,
+                "optimal": true,
+                "feasible": true
+            },
+            "point_sha256": "a02fe378d05c855ab1c372150d5d93f670d3078a18482de7e1d33f282a470622",
+            "accepted": true,
+            "model_accepted": true,
+            "network_accepted": true
+        },
+        "high_source_opf_vv_released": {
+            "raw_status": {
+                "has_primal": true,
+                "termination_status": "LOCALLY_SOLVED",
+                "primal_status": "FEASIBLE_POINT",
+                "publishable": true,
+                "optimal": true,
+                "feasible": true
+            },
+            "point_sha256": "7143c06bd4cac8ccd7c933e42e90878f36bda6d603fea15c2cbf1d5936f197fd",
+            "accepted": true,
+            "model_accepted": true,
+            "network_accepted": true
+        },
+        "rotated_unbalance_opf_equal_service": {
+            "raw_status": {
+                "has_primal": true,
+                "termination_status": "LOCALLY_SOLVED",
+                "primal_status": "FEASIBLE_POINT",
+                "publishable": true,
+                "optimal": true,
+                "feasible": true
+            },
+            "point_sha256": "8f3507fc15738e4eeacd57f4221a28bb948ce0e7a9b061c74fff621fecdc7420",
+            "accepted": true,
+            "model_accepted": true,
+            "network_accepted": true
+        },
+        "night_opf_vv_released": {
+            "raw_status": {
+                "has_primal": true,
+                "termination_status": "LOCALLY_SOLVED",
+                "primal_status": "FEASIBLE_POINT",
+                "publishable": true,
+                "optimal": true,
+                "feasible": true
+            },
+            "point_sha256": "73aaffc1f9eae9128c4de4a25bceb18c099194f2259fa66e03c3f7d0a66df9ee",
+            "accepted": true,
+            "model_accepted": true,
+            "network_accepted": true
+        },
+        "night_local": {
+            "raw_status": {
+                "has_primal": true,
+                "termination_status": "LOCALLY_SOLVED",
+                "primal_status": "FEASIBLE_POINT",
+                "publishable": true,
+                "optimal": true,
+                "feasible": true
+            },
+            "point_sha256": "3839870a7d0295f175c692226977fcc8ea3403f3678af48e27db55abf912ae75",
+            "accepted": true,
+            "model_accepted": true,
+            "network_accepted": true
+        },
+        "high_source_opf_equal_service": {
+            "raw_status": {
+                "has_primal": true,
+                "termination_status": "LOCALLY_SOLVED",
+                "primal_status": "FEASIBLE_POINT",
+                "publishable": true,
+                "optimal": true,
+                "feasible": true
+            },
+            "point_sha256": "1beb5f2f205def8dec9dda0badd9458d77525824a42531b3ba9d9baae7fb0a99",
+            "accepted": true,
+            "model_accepted": true,
+            "network_accepted": true
+        },
+        "nominal_opf_vv_released": {
+            "raw_status": {
+                "has_primal": true,
+                "termination_status": "LOCALLY_SOLVED",
+                "primal_status": "FEASIBLE_POINT",
+                "publishable": true,
+                "optimal": true,
+                "feasible": true
+            },
+            "point_sha256": "9915d08879a78c59ae67d14b049534453c5fe91a45e51607e2de30ed2d06864d",
+            "accepted": true,
+            "model_accepted": true,
+            "network_accepted": true
+        },
+        "rotated_unbalance_opf_vv_released": {
+            "raw_status": {
+                "has_primal": true,
+                "termination_status": "LOCALLY_SOLVED",
+                "primal_status": "FEASIBLE_POINT",
+                "publishable": true,
+                "optimal": true,
+                "feasible": true
+            },
+            "point_sha256": "4d8f6f941d93a4bd1eb6a0070e4cfaea5d48be901a33793753512eff701b8efb",
+            "accepted": true,
+            "model_accepted": true,
+            "network_accepted": true
+        },
+        "nominal_opf_equal_service": {
+            "raw_status": {
+                "has_primal": true,
+                "termination_status": "LOCALLY_SOLVED",
+                "primal_status": "FEASIBLE_POINT",
+                "publishable": true,
+                "optimal": true,
+                "feasible": true
+            },
+            "point_sha256": "6aa5bc303d8ec004efdc41533b0249f28f82200fb5ea9704aa99323e1fcc77d5",
+            "accepted": true,
+            "model_accepted": true,
+            "network_accepted": true
+        },
+        "nominal_local": {
+            "raw_status": {
+                "has_primal": true,
+                "termination_status": "LOCALLY_SOLVED",
+                "primal_status": "FEASIBLE_POINT",
+                "publishable": true,
+                "optimal": true,
+                "feasible": true
+            },
+            "point_sha256": "5b86fdd3e05a9cee8778fcc473f44cc37e8f8e9e3532aeda2737dbcf79742c49",
+            "accepted": true,
+            "model_accepted": true,
+            "network_accepted": true
+        },
+        "high_source_local": {
+            "raw_status": {
+                "has_primal": true,
+                "termination_status": "LOCALLY_SOLVED",
+                "primal_status": "FEASIBLE_POINT",
+                "publishable": true,
+                "optimal": true,
+                "feasible": true
+            },
+            "point_sha256": "ffb7f05e39fd7f8990b71a6578d4ae02233ff5cdee681654a461dc9d44e30b17",
+            "accepted": true,
+            "model_accepted": true,
+            "network_accepted": true
+        },
+        "rotated_unbalance_local": {
+            "raw_status": {
+                "has_primal": true,
+                "termination_status": "LOCALLY_SOLVED",
+                "primal_status": "FEASIBLE_POINT",
+                "publishable": true,
+                "optimal": true,
+                "feasible": true
+            },
+            "point_sha256": "12663d7ecbd3427247a9c511e56b0a69a2da374f777161c772e05a8d50b8f575",
+            "accepted": true,
+            "model_accepted": true,
+            "network_accepted": true
+        }
+    },
+    "planned": 15
+}
