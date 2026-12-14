@@ -1276,8 +1276,12 @@ end
         modulation_max=1.0, v_dc=400.0, common...))
     @test solve_status(roomy).publishable
     @test roomy.p_poc ≈ loose.p_poc rtol=1e-5
+    # Without a current rating the model stays feasible: V_int ≈ 0 behind the
+    # filter, ~410 A circulating, zero converter VA. Some Ipopt builds find that
+    # point. With i_max = 25 A, |V_int| ≥ 200 − |Z_f|·25 ≈ 186 V > 141 V.
     short = solve_advanced_inverter(inv_grid(), AdvancedInverter(; id="i",
-        modulation_max=1.0, v_dc=400.0, single_phase_bridge=:half_bridge, common...))
+        modulation_max=1.0, v_dc=400.0, single_phase_bridge=:half_bridge,
+        i_max=25.0, common...))
     @test !solve_status(short).publishable
     # Several phases can only share one DC link through half bridges.
     three = (bus="poc", phase_terminals=["a","b","c"], neutral="n", s_max=15e3,

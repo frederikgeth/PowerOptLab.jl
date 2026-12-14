@@ -361,7 +361,7 @@ export IVQBattery, solve_ivq_battery, IVQBatteryResult
 export solve_multiperiod_ivq, MultiperiodIVQResult
 
 # HELM power flow (holomorphic embedding load-flow, a bespoke solution method)
-export helm_series, HelmResult, solve_pf_helm
+export helm_series, HelmResult, solve_pf_helm, YbusCutoffs
 
 # Static operability continuation and local fold evidence
 export OperabilityContinuationSpec, OperabilityContinuationResult,

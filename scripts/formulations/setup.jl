@@ -19,6 +19,7 @@ cp(manifest,joinpath(destination,"Manifest.toml"))
 Pkg.activate(destination)
 # Optional bridges need newer transitive MOI than the production manifest.
 # DiffOpt 0.6.1 caps MOI below that requirement; use 0.6.2 only here.
+# BMOPFTools declares MathOptComplements 0.1.2 - 0.1 for its CCOpt extension.
 # Preserve other direct dependencies and the immutable BMOPFTools source.
 # Julia 1.13's incremental Pkg.add precompile can request newly resolved
 # transitive packages (e.g. MathOptIIS) by names unavailable in the root project.
@@ -27,7 +28,7 @@ withenv("JULIA_PKG_PRECOMPILE_AUTO"=>"0") do
     Pkg.add([
         PackageSpec(name="DiffOpt",version="0.6.2"),
         PackageSpec(name="CCOpt",version="0.1.0"),
-        PackageSpec(name="MathOptComplements",version="0.1.1"),
+        PackageSpec(name="MathOptComplements",version="0.1.2"),
         PackageSpec(name="NLPModelsJuMP",version="0.13.6"),
         PackageSpec(name="PiecewiseLinearOpt",version="0.4.2"),
         PackageSpec(name="HiGHS",version="1.20.1"),

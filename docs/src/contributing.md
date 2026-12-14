@@ -166,7 +166,7 @@ and the PowerOptLab version becomes a thin re-export or is retired.
 ## BMOPFTools compatibility
 
 BMOPFTools is unregistered. The root and docs `Project.toml` source tables pin
-commit `d621aad06337355e0d216eb4fc52cef593d7503c`; package compatibility remains
+commit `4a0424a56bd186e0f7ed64e95ea677cdda6bb668`; package compatibility remains
 0.1.0. Update both source pins together, then run the complete tests and
 documentation build on the Julia compatibility floor and current stable.
 

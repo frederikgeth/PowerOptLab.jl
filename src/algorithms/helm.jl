@@ -486,8 +486,22 @@ end
 
 # ── the solver ───────────────────────────────────────────────────────────────
 
+# Map the deprecated `config=` keyword to admittance cutoffs. BMOPFTools no
+# longer reads the `[domain_rules]` Finding thresholds when it builds a matrix;
+# this keeps the former HELM meaning of those two keys for one release.
+function _helm_cutoffs(cutoffs::YbusCutoffs, config, caller::Symbol)
+    config === nothing && return cutoffs
+    config isa AbstractDict || throw(ArgumentError(
+        "$caller: `config` must be a configuration Dict; pass `cutoffs=YbusCutoffs(...)`"))
+    Base.depwarn("`$caller(...; config=...)` is deprecated: pass " *
+                 "`cutoffs=YbusCutoffs(line_z_ohm=..., xfmr_z_ohm=...)`.", caller)
+    rules = get(config, "domain_rules", Dict{String,Any}())
+    YbusCutoffs(get(rules, "z_line_min_ohm", cutoffs.line_z_ohm),
+                get(rules, "xfmr_z_min_ohm", cutoffs.xfmr_z_ohm))
+end
+
 """
-    helm_series(net; config=_DEFAULT_CONFIG, switches=:alias,
+    helm_series(net; cutoffs=YbusCutoffs(), switches=:alias,
                 ideal_xfmrs=:constrain, max_order=40, tol=1e-8,
                 embedding=:load_scaling, source_reference=:earth) -> HelmResult
 
@@ -503,8 +517,12 @@ requested order (`:max_order_reached`); neither is a proof that no power-flow
 solution exists.
 
 Keywords:
-- `switches`, `ideal_xfmrs` — forwarded to `ybus_augmented`;
+- `cutoffs`, `switches`, `ideal_xfmrs` — forwarded to `ybus_augmented`.
+  `cutoffs` is a `BMOPFTools.YbusCutoffs` (re-exported): `line_z_ohm` merges
+  negligible lines, `xfmr_z_ohm` decides which transformers are bordered.
   `switches = :constrain` additionally yields every switch-conductor current.
+- `config` — deprecated. Its `[domain_rules]` keys `z_line_min_ohm` and
+  `xfmr_z_min_ohm` are mapped to `cutoffs` with a deprecation warning.
 - `max_order` — highest series order (default 40).
 - `tol` — relative convergence tolerance on the s = 1 current mismatch,
   scaled by the largest load-current magnitude.
@@ -528,7 +546,8 @@ retained in bordered winding ports, finite shunts are included exactly once,
 and `ideal_xfmrs = :stamp` rejects units that require a border. Floating
 references and redundant ideal cycles may still make the germ singular.
 """
-function helm_series(net::Dict{String,Any}; config=_DEFAULT_CONFIG,
+function helm_series(net::Dict{String,Any}; cutoffs::YbusCutoffs=YbusCutoffs(),
+                     config=nothing,
                      switches::Symbol=:alias, ideal_xfmrs::Symbol=:constrain,
                      max_order::Int=40, tol::Float64=1e-8,
                      embedding::Symbol=:load_scaling,
@@ -546,7 +565,8 @@ function helm_series(net::Dict{String,Any}; config=_DEFAULT_CONFIG,
         "outputs in the BMOPF model. Remove them (or model fixed injections as " *
         "negative loads) to solve the remaining network with HELM."))
 
-    aug = ybus_augmented(net; config, switches, ideal_xfmrs)
+    cutoffs = _helm_cutoffs(cutoffs, config, :helm_series)
+    aug = ybus_augmented(net; cutoffs, switches, ideal_xfmrs)
     n = length(aug.nodes)
     m = length(aug.couplings)
 
@@ -797,7 +817,7 @@ end
 # ── result-dict wrapper ──────────────────────────────────────────────────────
 
 """
-    solve_pf_helm(net; config=_DEFAULT_CONFIG, switches=:alias,
+    solve_pf_helm(net; cutoffs=YbusCutoffs(), switches=:alias,
                   ideal_xfmrs=:constrain, max_order=40, tol=1e-8,
                   embedding=:load_scaling, source_reference=:earth)
         -> Dict{String,Any}
@@ -825,13 +845,15 @@ Top-level keys:
   `singularity_estimate`, and the `embedding` / `source_reference` used.
   `load_margin` is retained as a compatibility alias.
 """
-function solve_pf_helm(net::Dict{String,Any}; config=_DEFAULT_CONFIG,
+function solve_pf_helm(net::Dict{String,Any}; cutoffs::YbusCutoffs=YbusCutoffs(),
+                       config=nothing,
                        switches::Symbol=:alias, ideal_xfmrs::Symbol=:constrain,
                        max_order::Int=40, tol::Float64=1e-8,
                        embedding::Symbol=:load_scaling,
                        source_reference::Symbol=:earth)::Dict{String,Any}
     t0 = time()
-    hr = helm_series(net; config, switches, ideal_xfmrs, max_order, tol,
+    cutoffs = _helm_cutoffs(cutoffs, config, :solve_pf_helm)
+    hr = helm_series(net; cutoffs, switches, ideal_xfmrs, max_order, tol,
                      embedding, source_reference)
     dt = time() - t0
 
