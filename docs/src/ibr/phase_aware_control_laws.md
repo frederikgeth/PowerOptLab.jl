@@ -51,7 +51,7 @@ NLP while retaining a separate exact reference evaluator.
 
 | Candidate | Status | Role |
 | --- | --- | --- |
-| average-magnitude scalar droop | implemented | legacy comparator |
+| average-magnitude scalar droop | implemented | mean-magnitude comparator |
 | positive-sequence droop with maximum-phase watt guard | implemented | sequence comparator |
 | split min/max worst-phase droop | implemented | recommended phase-aware scalar law |
 | negative-sequence admittance and ripple blend | implemented | unbalance/ripple study law |
@@ -173,7 +173,7 @@ The present implementation is not an averaged three-leg controller:
 
 - `PN_PER_PHASE` is the default Volt-var/Volt-watt reference for `FOUR_LEG` and
   `SINGLE_PHASE` IBRs;
-- the `*_AVERAGED` references are explicit alternatives, and the legacy
+- the `*_AVERAGED` references are explicit alternatives, and the
   `voltage_aggregation="AVERAGE"` field can also request averaging; and
 - Volt-var/Volt-watt is currently disabled for `THREE_LEG`, with a warning and
   fallback to static power boxes.
@@ -282,7 +282,7 @@ convergence conditions for local voltage control, and Zhu and Liu bound the droo
 slope under limited reactive power. Neither result has been applied to this law,
 which is why the continuity argument is stated as motivation and not as a proof.
 Fixed low-voltage and fixed high-voltage priorities remain useful jurisdictional
-comparators, while `:net` is retained as a legacy scientific baseline.
+comparators, while `:net` is retained as a scientific baseline.
 
 ![Illustrative Volt-var and Volt-watt curves with minimum/maximum phase inputs](../assets/ibr/generated-control-curves.svg)
 
@@ -645,8 +645,8 @@ reserved-sequence limit and the per-phase quadratic fill above. Its smooth
 model overestimates the square root by at most a quarter of its width and uses
 upper selector denominators, so the smooth fill never exceeds the exact one.
 Declared `i_positive_max` and `i_negative_max` limit converter-arm sequence
-currents, including the mandatory loss-import and LCL shunt offsets. The legacy
-profile clips the independent sequence services first: common scaling retains
+currents, including the mandatory loss-import and LCL shunt offsets. Both
+profiles clip the independent sequence services first: common scaling retains
 one ray, while sequence priority clips each sequence independently before its
 coupled phase-current, VA and ripple protection. PCC mode includes those same
 physical sequence disks in its declared service order. A balanced P/Q direction

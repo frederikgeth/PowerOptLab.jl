@@ -334,7 +334,7 @@ divides a sinusoidal Fourier magnitude by ``\sqrt2``. The table's
 without that conversion. A machine-readable PLECS waveform archive would still
 be stronger than copied summary values.
 
-### Deakin, Heidari, and Deng (2026)
+### Deakin, Deng, Odhano, and Heidari (2026)
 
 The OPF parameter sweeps in Figs. 4-6 are useful monotonic and ordering tests:
 
@@ -427,7 +427,7 @@ in `studies/australian_pv/HISTORY.md`.
 
 The carrier-domain and DC-boundary experiments
 (`studies/australian_pv/engineering_domain.md`, `engineering_boundary.md`) check
-the carrier approximations across P/Q, sequence and modulation under the legacy
+the carrier approximations across P/Q, sequence and modulation under the original
 fixture limits; those limits only decide which points are labeled infeasible.
 
 ## Further higher-fidelity validation
@@ -496,7 +496,7 @@ The maintained sources behind these tests are listed in [IBR references](@ref
 ibr-references).
 
 PCC rating regressions in `test/inverter_power_location_tests.jl` compare the
-legacy converter circle with net PCC capability through reduced and LCL filters,
+converter-terminal circle with net PCC capability through reduced and LCL filters,
 including the PCC shunt. They check SI/per-unit behavior, optional current
 limits, exact/smooth controller replay at both current targets, and location-aware
 operating, fleet and hardware-sizing reports.

@@ -13,8 +13,8 @@ plant-aware capability backoff additionally uses converter-terminal voltage and
 both filter-arm currents, as described below. Neither stage solves an online
 optimization problem.
 
-> **Kind:** Component/control composition · Maturity: research prototype ·
-> **Direction:** forward controlled power flow · Temporal: single snapshot
+> **Kind:** Component/control composition · **Maturity:** research prototype ·
+> **Direction:** forward controlled power flow · **Temporal:** single snapshot
 
 !!! warning "Validity boundary"
     This is a quasi-steady-state, fundamental-frequency equilibrium model with

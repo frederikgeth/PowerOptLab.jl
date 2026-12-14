@@ -75,7 +75,7 @@ constructor validation and field layouts are part of the implementation.
 
 The implemented policies include:
 
-- `AverageVoltageVoltVarWatt` — the legacy mean-magnitude comparator;
+- `AverageVoltageVoltVarWatt` — the mean-magnitude comparator;
 - `PositiveSequenceVoltVarWatt` — ``|U_1|`` Volt-var with a maximum-phase
   Volt-watt guard;
 - `WorstPhaseVoltVarWatt` — high/low phase envelopes and declared conflict
@@ -103,7 +103,7 @@ filter, converter and capacitor losses are nonnegative, so the Volt-watt
 ceiling cannot bind the negative import. Reactive and negative-sequence support
 remain enabled. This avoids fictitious positive service created by the tails
 of two smooth sign selectors. It is specific to total PCC loss accounting;
-the legacy positive-sequence target offset can include signed I₂ power.
+the positive-sequence target offset can include signed I₂ power.
 
 The controller also honours converter-arm positive- and negative-sequence
 ratings, including the LCL offset at either current target. Hard sequence
@@ -275,7 +275,7 @@ Test pure numeric helpers before constructing a network:
 Use the existing balanced, pure-sequence, and strongly unbalanced
 `AdvancedInverter` fixtures. For each controller:
 
-- recover the legacy balanced solution when `U2=0`;
+- recover the balanced-network solution when `U2=0`;
 - verify that the negative-sequence droop has the intended sign and angle;
 - trigger phase-current, ripple, capacitor-current, and switching limits one at
   a time;

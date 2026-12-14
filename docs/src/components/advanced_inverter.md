@@ -1,6 +1,6 @@
 # Advanced inverter
 
-> **Kind:** Component model · Maturity: experimental · Direction: forward · Temporal: single-snapshot
+> **Kind:** Component model · **Maturity:** experimental · **Direction:** forward · **Temporal:** single-snapshot
 
 [`AdvancedInverter`](@ref) is a more detailed inverter-based-resource (IBR) than
 the BMOPFTools engine's built-in current-injection IBR. The engine models an IBR

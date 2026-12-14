@@ -10,11 +10,10 @@ parameter has one of three kinds of justification:
 2. **sourced** from a cited design reference or standard; or
 3. **assumed**, which then needs a sensitivity sweep in the study.
 
-Bibliography entries marked † in [IBR references](@ref ibr-references) have not
-been checked against live sources, and standard clauses have not been read
-from the licensed text. Values attributed only to those entries remain
-*to be verified* before publication; public primary-source checks are identified
-explicitly below.
+The bibliographic metadata in [IBR references](@ref ibr-references) has been
+checked, but standard clauses have not been read from the licensed text. Values
+attributed only to a standard remain *to be verified* before publication;
+public primary-source checks are identified explicitly below.
 
 ## Work in per unit of each device's rating
 
@@ -35,8 +34,8 @@ inverters different physics and different control effort.
 ## Output filter
 
 The filter sets the internal-voltage drop, the converter-side carrier ripple and
-the LCL resonance. Liserre, Blaabjerg and Hansen give the usual design
-constraints (reference 14):
+the LCL resonance. Liserre, Blaabjerg and Hansen (2005) give the usual design
+constraints:
 
 - total series inductance at most about 0.1 pu, which bounds the fundamental
   voltage drop and hence the DC voltage needed;

@@ -1,7 +1,8 @@
 # [Advanced inverter modeling: when the POC IBR is not enough](@id advanced-inverter-modelling)
 
-This tutorial helps choose between PowerOptLab's ordinary inverter-based-resource
-(IBR) model and `AdvancedInverter`. The distinction is important: an ordinary IBR
+This tutorial helps choose between the BMOPFTools engine's built-in
+inverter-based-resource (IBR) model, called the ordinary IBR below, and
+PowerOptLab's `AdvancedInverter`. The distinction is important: an ordinary IBR
 is a controlled, bounded current injection at the point of connection (POC), while
 an advanced inverter makes the converter's internal AC node and DC-side constraints
 explicit.
