@@ -280,8 +280,7 @@ point. Avoid using a balanced feeder as evidence that topology does not matter.
 ## Neutral current and double-frequency ripple
 
 Single-phase conversion transfers pulsating power to the DC link. The model can
-limit this with `p_ripple_max`; in three-phase four-wire and split-DC topologies it
-also reports a two-times-line-frequency DC-bus ripple `result.dv2`. Specify `c_dc`
+limit this with `p_ripple_max`; in every three-phase topology it also reports a two-times-line-frequency DC-bus ripple `result.dv2`. Specify `c_dc`
 and, where relevant, `dv2_max` to make capacitor sizing a feasibility condition
 rather than an after-the-fact calculation.
 
@@ -433,5 +432,5 @@ genuine converter limitation from a network-voltage, POC-contract, or control-la
 limitation.
 
 For the complete API and the underlying equations, see the
-[advanced inverter component reference](@ref AdvancedInverter) and
+[advanced inverter model reference](../components/advanced_inverter.md) and
 [scientific foundations](@ref ibr-scientific-foundations).

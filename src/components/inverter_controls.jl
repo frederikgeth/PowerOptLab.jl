@@ -556,6 +556,11 @@ end
 and capacitor ESR loss. It is not lossless POC power or upstream PV/DC–DC input.
 Source-path mean and harmonic dissipation outside that boundary is excluded;
 see [`dc_source_line_frequency_diagnostics`](@ref).
+
+`p_rated` is the Volt-watt rating for `volt_watt_basis=:rated`. When it is
+omitted, `p_rated_declared` is `false` and a rated-basis policy throws an
+`ArgumentError`, since the placeholder value `p_available` would make the rated
+ceiling equal to the available one.
 """
 struct InverterControlRequest
     p_available::Float64

@@ -18,8 +18,8 @@ forward-control comparisons and an independent radial replay.
 
 PowerOptLab provides two inverter models:
 
-- a **POC injection model** for studies specified by active/reactive-power or current commands; and
-- [`AdvancedInverter`](@ref), a **circuit-aware fundamental-frequency model** for
+- a POC injection model for studies specified by active/reactive-power or current commands; and
+- [`AdvancedInverter`](@ref), a circuit-aware fundamental-frequency model for
   studies in which the internal converter voltage, output filter, bridge
   topology, neutral path, or DC-link stress changes the feasible operating set.
 
@@ -82,7 +82,7 @@ The available topologies are:
 | `:SPLIT_DC` | 4 | capacitor midpoint | two possibly unequal half-banks in series | half-bus utilization, mean/fundamental midpoint motion, individual-bank heating |
 | `:FOUR_LEG` | 4 | fourth semiconductor leg | monolithic link | fourth-leg current and loss |
 
-The split-DC model is a **three-leg bridge with a split capacitor link**. It is
+The split-DC model is a three-leg bridge with a split capacitor link. It is
 not the reconfigurable four-leg-plus-split-link hybrid studied by Deakin,
 Heidari, and Deng. That hybrid is a useful future topology, but it should not be
 silently folded into either existing category.

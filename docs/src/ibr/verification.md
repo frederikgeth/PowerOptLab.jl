@@ -7,7 +7,7 @@ oracle. A solver returning `LOCALLY_SOLVED` is necessary, but not sufficient.
 ## Independent physical acceptance
 
 Every standalone advanced, constrained or controlled inverter solve, including
-fleet devices, now produces `physical_feasibility(result)`. The report
+fleet devices, produces `physical_feasibility(result)`. The report
 recomputes SI quantities from RMS voltage/current phasors, rather than trusting
 squared-current, sequence-power or ripple auxiliaries. It checks phase and
 neutral current reserves; converter sequence ratings; primitive/LCL KVL and
@@ -41,7 +41,7 @@ missed rail violation. Direct stamping remains composable: call
 `inverter_physical_feasibility(inv, handles, solve_status(model))` after an
 external solve and add/refine constraints in the host problem as appropriate.
 
-`solve_status(result).publishable` requires solver success **and** physical
+`solve_status(result).publishable` requires solver success and physical
 acceptance. MOI termination/primal statuses and the solver's `feasible` and
 `optimal` flags remain unchanged for diagnosis. Candidate quantities may remain present
 when a physically rejected solver-success point is returned; a termination
@@ -52,9 +52,9 @@ No-primal outcomes have an unchecked, non-passing report.
 The fixed-current single-device/fleet replays used by network sensitivities and
 fixed-point comparisons use the same publication gate, full-cycle rail refinement
 and independently checked command residuals. A coarse six-angle zero-current
-replay once returned publishable `LOCALLY_SOLVED` with roughly -35 V rail
-headroom; that candidate now fails physical acceptance even when refinement is
-explicitly disabled for diagnosis. One rejected device rejects the fleet.
+replay can return `LOCALLY_SOLVED` with roughly -35 V rail headroom; such a
+candidate fails physical acceptance even when refinement is explicitly
+disabled for diagnosis. One rejected device rejects the fleet.
 
 Sensitivity perturbations and intermediate fixed-point iterates are virtual
 imposed-current capability probes. They enforce the declared plant limits but
@@ -113,10 +113,9 @@ Composite current norms evaluate conductor sums before squaring them. Expanding
 the square into a quadratic polynomial can otherwise produce a small negative
 number through floating-point cancellation at balanced neutral current. Tests
 exercise this cancellation in plain and staged models at different bases.
-The unrated 1 mA fallback alone once understated demand by about 0.30 W for
-`a_loss=100 W/A`; the unchanged exact-norm physical gate correctly rejected
-that raw solver success. Regression solves now accept the corrected point in
-SI and at 10 kVA, 1 MVA and 100 MVA bases without widening physical tolerances.
+An unrated 1 mA smoothing width alone would understate demand by about
+0.30 W for `a_loss=100 W/A`, and the exact-norm physical gate rejects such a
+point. With the capped widths, regression solves accept the point in SI and at 10 kVA, 1 MVA and 100 MVA bases without widening physical tolerances.
 
 `dc_source_line_frequency_diagnostics` separately reports ω/2ω source currents,
 their RMS/peak conventions, source resistance dissipation and a normalized
@@ -225,7 +224,7 @@ Warm starts and damping are numerical choices, not a transient inverter model.
 | Controller metamorphic tests | rotated and cyclically relabeled phasors | scalar decisions are invariant and current phasors transform with the reference frame |
 | Controller zero-sequence reference | common-mode offset added to all three phasors | `U1`/`U2`, both curve outputs of the sequence comparator, and the whole command are invariant; the physical extrema and every phase-magnitude comparator move |
 | Capability-backoff sign safety | offsets at, below, and above the per-leg limit | the smooth allocation factor stays in `[0,1]` and matches the exact allocator within the declared selector width, so an exhausted limit cannot reverse the command |
-| Controller exact/smooth agreement | independent numeric evaluators plus solved local voltage | maximum phase-current residual remains below the declared tolerance; this bounds controller-algebra smoothing at the solved point, **not** the distance between the two network equilibria |
+| Controller exact/smooth agreement | independent numeric evaluators plus solved local voltage | maximum phase-current residual remains below the declared tolerance; this bounds controller-algebra smoothing at the solved point, not the distance between the two network equilibria |
 | Controller conflict continuity | dense minimum-voltage sweep through equal branch severity | deployed `:dominant` command changes continuously and reverses sign without a winner-take-all jump |
 | PWL smoothing refinement | widths 0.1, 0.05, and 0.025 V at a knot | bias is positive, approximately first order, and below 0.5% at 0.05 V for the documented curve |
 | P/Q and Volt-watt bases | exact/smooth numeric policies plus partial-irradiance OpenDSS point | all priorities satisfy the capability circle; rated and available bases separate as specified |
@@ -316,7 +315,7 @@ Their four-conductor algebraic model provides equation-level cases for:
 5. balanced internal voltage under a GFM constraint.
 
 The present suite covers the first, second, fourth, and fifth as invariants. The
-first two now exercise both diagonal and mutually coupled primitive conductor
+first two exercise both diagonal and mutually coupled primitive conductor
 matrices. A direct digitisation of their plotted three-leg/four-leg capability
 boundaries would add a valuable paper-to-code regression.
 
@@ -325,11 +324,11 @@ boundaries would add a valuable paper-to-code regression.
 Table V is especially useful because the voltage and six current phasor patterns
 are fully prescribed. It tests the unconjugated-product convention without
 depending on an OPF optimum. Tables VI-VII then separate formula error from
-PLECS controller/filter effects. All six Table VII rows are now literal
+PLECS controller/filter effects. All six Table VII rows are literal
 regression data. For the four non-canceling cases, analytical and PLECS 2ω
 powers agree within 0.3%, and the associated reported currents within 1%; the
 balanced active/reactive rows retain their small numerical residuals. The
-package separately tests its **time-domain RMS** capacitor current, which
+package separately tests its time-domain RMS capacitor current, which
 divides a sinusoidal Fourier magnitude by ``\sqrt2``. The table's
 ``P_{2\omega}/V_{dc}`` current convention must not be used as an RMS bank rating
 without that conversion. A machine-readable PLECS waveform archive would still
@@ -337,7 +336,7 @@ be stronger than copied summary values.
 
 ### Deakin, Heidari, and Deng (2026)
 
-The OPF parameter sweeps in Figs. 4-6 are useful **monotonic and ordering tests**:
+The OPF parameter sweeps in Figs. 4-6 are useful monotonic and ordering tests:
 
 - increasing capacitor ripple rating cannot shrink the feasible set;
 - a monolithic 4-leg link does not route neutral current through its capacitor;
@@ -354,7 +353,7 @@ model error.
 
 Mandrioli et al. give balanced-load RMS closed forms for sinusoidal PWM and
 centered continuous PWM. These are unusually clean unit-test oracles because
-they isolate shared-carrier correlation from the OPF optimum. The package now
+they isolate shared-carrier correlation from the OPF optimum. The package
 evaluates both formulas at three modulation indices, then separately checks
 current, capacitance, and switching-frequency scaling. Hammami et al. provide
 the complementary three-phase four-wire split-capacitor derivation. The present
@@ -365,7 +364,7 @@ a useful independent regression target.
 ### Mandrioli et al. (2021), Viatkin et al. (2021), and the 2023 generalization
 
 The split-capacitor paper provides closed-form phase and neutral switching RMS
-currents under SPWM. Equations (15) and (27) are now literal tests at three
+currents under SPWM. Equations (15) and (27) are literal tests at three
 modulation indices, including the predicted `1/(L f_sw)` scaling. Viatkin et
 al. add an explicit neutral inductor to the four-leg circuit; the package tests
 their central monotonic result that increasing the neutral-to-phase inductance

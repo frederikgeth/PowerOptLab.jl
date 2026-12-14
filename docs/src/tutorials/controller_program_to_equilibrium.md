@@ -16,7 +16,7 @@ Keep three indices separate throughout:
 | ``t`` | A physical time period or sample | The physical model's clock |
 | No index | An operating point satisfying simultaneous relationships | Nothing advances; we solve for consistency |
 
-Work through **predict → run → explain** in each exercise. All Julia helpers
+Work through predict → run → explain in each exercise. All Julia helpers
 are in `scripts/formulations/equilibrium_workbook.jl`; they are teaching utilities,
 not package APIs. Run the whole workbook with
 `julia --project=. scripts/formulations/equilibrium_workbook.jl`.
@@ -70,7 +70,7 @@ Now translate each line by its mathematical role:
 |:--|:--|:--|
 | `v = 1 + 0.1p` | Network equation | Voltage and delivered power must agree |
 | `raw = 1 - 12(v - 1)` | Controller calculation | The same solved voltage enters the law |
-| `command = clamp(raw, 0, 1)` | Operating relationship | Clipping values **and branch conditions** |
+| `command = clamp(raw, 0, 1)` | Operating relationship | Clipping values and branch conditions |
 | `p = command` | Controller equilibrium condition | Delivered power equals the command at that voltage |
 | `for n ...` | Numerical solution method in this example | It need not become a physical time axis |
 | Available power = 1 | Source capability | ``0\le p\le1`` still applies |
@@ -195,7 +195,7 @@ operator_voltage = wb_solve(parameters; relationship=:capability,
  dispatch=operator_voltage.selected)
 ```
 
-The operator's point is feasible for the **changed operating relationship**.
+The operator's point is feasible for the changed operating relationship.
 An extra voltage inequality did not modify the original controller's command.
 This is the same distinction behind strict volt-var tracking, proportional
 current backoff and free-Q dispatch in the inverter examples.
@@ -303,7 +303,7 @@ restricted = wb_battery_schedule(voltage_max=1.015)
 
 ### Preserve a controller's remembered mode
 
-Consider a curtailment mode that turns **on at or above 1.02**, turns **off at
+Consider a curtailment mode that turns on at or above 1.02, turns **off at
 or below 0.98**, and otherwise retains its previous mode. Equality at either
 threshold triggers its stated transition. At voltage 1.00, the mode depends
 on history.
@@ -376,8 +376,8 @@ demonstrates that distinction with the actual circuit model.
 
 ## Apply the translation to your own program
 
-Take one loop and label each statement as **physics**, **operating law**,
-**physical memory**, **numerical method**, or **selection objective**. Then:
+Take one loop and label each statement as physics, operating law,
+**physical memory**, numerical method, or selection objective. Then:
 
 - State the inputs, unknowns, sign conventions and physical time assumptions.
 - Retain branch guards and distinguish requested from delivered quantities.

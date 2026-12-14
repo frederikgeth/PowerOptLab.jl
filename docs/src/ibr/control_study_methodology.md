@@ -246,57 +246,14 @@ Advanced-inverter parameters not present in the BMOPF schema belong to the
 PowerOptLab study configuration during this research phase. Do not expand the
 BMOPF schema until the control and hardware interfaces have stabilized.
 
-## BMOPFTools dependencies
-
-### Public smooth PWL expression API (complete)
-
-The pinned BMOPFTools revision exposes stable exact/smooth numeric evaluation and
-JuMP curve construction backed by its context-cached softplus operators.
-
-BMOPFTools now exposes the supported context API used here:
-
-```julia
-opf_piecewise_linear_expression(
-    ctx, input, breakpoints, values;
-    epsilon)
-
-piecewise_linear_value(input, breakpoints, values; epsilon=nothing)
-```
-
-The context method reuses the context's selected `softplus` mode and operator
-cache, validates strictly increasing knots, and accepts inputs in working units.
-The numeric method provides the exact reference evaluator when `epsilon=nothing` and
-the corresponding smooth numerical oracle when a positive width is supplied.
-
-This removes downstream duplication and makes the intended extension use of
-BMOPFTools' smooth curves explicit. PowerOptLab's CI and documentation pin the
-tested upstream commit.
-
-### Public cached bus sequence expressions (useful, not blocking)
-
-Add semantic keys and a helper that returns cached rectangular `U0`, `U1`, and
-`U2` expressions for a three-phase terminal ordering. BMOPFTools already forms
-similar private expressions for bus sequence limits, but downstream controllers
-cannot request or reuse them directly.
-
-PowerOptLab can compute the affine Fortescue transform from public voltage keys,
-so this PR need not block the prototype. It becomes worthwhile when many
-controllers, limits, and diagnostics at the same bus would otherwise build
-duplicate expressions or use incompatible terminal ordering.
-
-### PRs to defer
-
-Do not initially upstream:
-
-- the new control-profile schema;
-- advanced-inverter plant fields;
-- controller priority modes;
-- hardware-sizing study APIs; or
-- generic DC-coupled custom-IBR replacement changes.
-
-Those interfaces are still research questions. A DC-coupling seam may become
-necessary if a later implementation replaces native IBRs that use BMOPFTools'
-`dc_bus` or `dc_link_coupled` features, but it is not required for the PV studies.
+The controllers build their smooth curves with the public BMOPFTools
+`opf_piecewise_linear_expression` (JuMP) and `piecewise_linear_value` (numeric,
+exact when `epsilon=nothing`), so the OPF and the reference evaluator share one
+curve definition. Sequence voltages are formed from the public bus-voltage
+keys with the affine Fortescue transform; BMOPFTools does not expose cached
+sequence expressions for downstream reuse. The control-profile schema,
+advanced-inverter plant fields, priority modes and sizing APIs are PowerOptLab
+interfaces and are not part of the BMOPF data model.
 
 ## Experimental methodology
 

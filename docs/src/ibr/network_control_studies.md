@@ -1,4 +1,4 @@
-# Network-scale control studies
+# [Network-scale control studies](@id ibr-network-control-studies)
 
 `solve_controlled_inverter_fleet` is the single-snapshot bridge between the
 phase-aware controller/advanced-inverter model and prepared BMOPFTools network
@@ -362,8 +362,9 @@ per inverter or phase. Treat row metadata as immutable during analysis.
 
 The library accepts already-prepared cases. Dataset ingestion, scenario
 generation, random customer placement, persistence formats, plots, and cluster
-scheduling remain in `scripts/studies/inverter_controls/` so the core API does
-not encode one dataset's schema.
+scheduling live in study scripts such as `scripts/australian_pv/` and
+`scripts/enwl_advanced_ibr/`, so the core API does not encode one dataset's
+schema.
 
 ## Outer hardware grids and sizing diagnostics
 
@@ -494,25 +495,5 @@ validation.
 
 ## API
 
-```@docs
-ControlledInverterFleetSpec
-ControlledInverterFleetResult
-solve_controlled_inverter_fleet
-controlled_inverter_rows
-controlled_inverter_phase_rows
-InverterControlStudyCase
-InverterControlStudyCaseResult
-InverterControlStudyResult
-run_inverter_control_study
-inverter_control_study_case_rows
-inverter_control_study_device_rows
-inverter_control_study_phase_rows
-inverter_control_study_summary_rows
-inverter_control_paired_rows
-inverter_control_paired_summary_rows
-InverterHardwareSweepPoint
-resize_controlled_inverter_fleet
-validate_inverter_control_campaign
-expand_inverter_hardware_cases
-inverter_control_hardware_requirement_rows
-```
+The types and functions used on this page are documented in the
+[fleet, study and closed-loop API](../api/inverter_studies.md).

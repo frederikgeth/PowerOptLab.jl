@@ -1,6 +1,6 @@
 # Bilevel PV export and utility tap control
 
-> **Kind:** Problem specification · **Maturity:** proof of concept · **Direction:** hierarchical · **Temporal:** single-snapshot
+> **Kind:** Problem specification · Maturity: proof of concept · Direction: hierarchical · Temporal: single-snapshot
 
 This page is a proof of concept for a hierarchical distribution-network model:
 
@@ -87,8 +87,9 @@ different question from the hierarchy.
 ## Modeling interpretation
 
 The IBR `control_profile` carries the native smooth Volt-var/Volt-watt equations.
-For the current BMOPFTools DiffOpt wrapper, use `softplus=:builtin`; the stable
-user-defined softplus is not accepted by that wrapper. The demo uses
+The bilevel solver builds them with the BMOPFTools built-in softplus
+(`softplus=:builtin`, fixed in the solver), because the BMOPFTools DiffOpt
+wrapper does not accept the user-defined stable softplus. The demo uses
 `q_ref="VAR_MAX"` for Volt-var and `p_ref="S_MAX"` for Volt-watt.
 For Volt-Watt, BMOPFTools interprets `p_limits` as `[p_low, p_high]`, so the
 demo's `[0.0, 1.0]` setting retains full output at the low-voltage breakpoint

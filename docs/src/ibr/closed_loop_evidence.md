@@ -75,7 +75,7 @@ The result uses a 6×6 phase-rectangular matrix for four-leg devices and a 4×4
 positive/negative-sequence matrix for three-leg devices at either current target,
 because independent phase-current perturbations violate the three-leg
 zero-neutral-current constraint.
-The reduced screen perturbs `U₁/U₂` while holding the **measured** `U₀` fixed.
+The reduced screen perturbs `U₁/U₂` while holding the measured `U₀` fixed.
 It retains that offset when reconstructing sensed phase voltages, so a
 phase-magnitude controller is differentiated at its actual operating point.
 The 4×4 screen does not include changes in `U₀`; if common-mode voltage changes
@@ -113,8 +113,10 @@ The iteration is
 x_{k+1} = (1-\alpha)x_k + \alpha F(x_k), \qquad 0 < \alpha \le 1.
 ```
 
-Convergence is declared when the update residual is below an absolute-plus-
-relative tolerance. The optional trajectory includes the initial state and
+Convergence is declared when the fixed-point defect ``\lVert F(x_k)-x_k\rVert``
+is below an absolute-plus-relative tolerance. The defect is tested before
+relaxation: the relaxed step ``\alpha\lVert F(x_k)-x_k\rVert`` would accept a
+defect up to ``\text{atol}/\alpha``. The optional trajectory includes the initial state and
 all iterates, making it suitable for small reproducibility plots or tabular
 evidence. A repeated state within `cycle_window` is reported as a cycle rather
 than being silently labeled a failed solve.
@@ -232,30 +234,5 @@ fixed separately.
 
 ## API
 
-```@docs
-FixedPointIterationResult
-FixedPointGainScreen
-InverterControlScalingAudit
-InverterControlFixedPointResult
-InverterControlNetworkFixedPointResult
-fixed_point_oracle
-finite_difference_jacobian
-screen_fixed_point_gain
-inverter_control_scaling_audit
-inverter_control_current_jacobian
-inverter_control_fixed_point_oracle
-solve_inverter_control_network_fixed_point
-ControlledInverterFleetNetworkFixedPointResult
-solve_controlled_inverter_fleet_network_fixed_point
-controlled_inverter_network_fixed_point_rows
-ControlledInverterFleetMultiStartResult
-solve_controlled_inverter_fleet_multistart
-controlled_inverter_fleet_multistart_rows
-InverterControlNetworkSensitivityResult
-inverter_control_network_voltage_sensitivity
-ControlledInverterFleetNetworkSensitivityResult
-controlled_inverter_fleet_network_voltage_sensitivity
-controlled_inverter_fleet_network_sensitivity_rows
-controlled_inverter_fleet_loop_gain
-inverter_control_loop_gain
-```
+The types and functions used on this page are documented in the
+[fleet, study and closed-loop API](../api/inverter_studies.md).

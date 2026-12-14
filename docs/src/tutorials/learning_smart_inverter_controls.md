@@ -8,7 +8,7 @@ For complete network studies, start with the
 [phase-aware control guide](../components/inverter_controls.md). The target laws are
 constant power factor, Volt-VAr, and Volt-Watt.
 
-The central rule is simple: a deployed controller is a **local policy**, not a
+The central rule is simple: a deployed controller is a local policy, not a
 free OPF decision. It observes signals at its point of connection (POC), applies
 a prescribed response, and thereby changes the voltages it will observe next.
 An OPF can be a useful benchmark or teacher, but its setpoints often depend on

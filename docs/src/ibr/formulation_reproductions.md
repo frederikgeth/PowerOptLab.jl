@@ -41,7 +41,7 @@ arbitrary unbalanced networks, current targets or binding hardware constraints.
 
 A lossless 6 kVA three-leg plant has ``I_{max}=1.1(6000)/(3\cdot230)`` A.
 At fixed 230 and 207 V POC voltage, its raw request is 6000 W + j2640 var.
-The optimization **adds** the controller's ray restriction
+The optimization adds the controller's ray restriction
 ``I_{phase}=t I_{phase,raw}``, ``0\le t\le1``, then maximizes ``t`` under the
 physical capability inequalities. This additional relationship reproduces the
 proportional limiter; it is not an implication of a current inequality.
@@ -182,7 +182,7 @@ The last case fixes POC phasors to isolate the circuit obstruction, adding a
 ``0=0+I_{0,shunt}``, a contradiction. This is an analytical obstruction,
 not a conclusion inferred only from a local solver status.
 
-Switching the allocation to balanced **converter** current restores a path:
+Switching the allocation to balanced converter current restores a path:
 the grid arm carries ``I_{0,grid}=-Y_{mid}U_0/(1+Y_{mid}Z_{grid})``. The paired
 solve and test verify that complex current. This changes the operating
 assumption while retaining the physical plant. It does not make every

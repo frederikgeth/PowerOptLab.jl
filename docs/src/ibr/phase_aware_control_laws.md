@@ -142,7 +142,7 @@ cosmetic:
   common-mode offset. `PositiveSequenceVoltVarWatt` as a whole is invariant
   only with `worst_phase_watt_guard=false`; its default Volt-watt guard reads
   the largest phase magnitude;
-- the minimum, maximum, and mean phase magnitudes are **not** invariant, so the
+- the minimum, maximum, and mean phase magnitudes are not invariant, so the
   worst-phase and average comparators respond to ``U_0``. The extreme phases
   move to first order in ``|U_0|``. The first-order shifts of the three phase
   magnitudes cancel in their mean when ``U_2=0``, so the average comparator
@@ -264,7 +264,7 @@ replace the mean-voltage input by direction-aware envelopes:
   rule resolves the conflict rather than allowing their average to select the
   wrong direction.
 
-The recommended first rule is **continuous dominant severity**. Normalize the
+The recommended first rule is continuous dominant severity. Normalize the
 positive and negative branch ordinates by their respective branch maxima, form
 their signed severity difference ``d``, and blend with
 ``w=(1+d/\sqrt{d^2+\epsilon_c^2\rho^2})/2``, where the conflict measure
@@ -318,7 +318,7 @@ Evaluate the familiar curves independently to obtain preferred phase powers
 i_\phi^0=\left(s_\phi^0/u_\phi\right)^*.
 ```
 
-Do **not** apply those powers directly. Project the preferred current vector
+Do not apply those powers directly. Project the preferred current vector
 onto the converter feasible set:
 
 ```math
@@ -448,7 +448,7 @@ phasor update:
 2. Evaluate the existing Volt-var/Volt-watt PWL curves for the aggregate
    positive-sequence ``P,Q`` request. Retain a maximum-phase-voltage guard for
    Volt-watt so that a single high phase cannot be hidden.
-3. Evaluate a new PWL **voltage-unbalance droop** on
+3. Evaluate a new PWL voltage-unbalance droop on
    ``\eta=|U_2|/\sqrt{|U_1|^2+U_{floor}^2}``. Its output ``\kappa(\eta)`` is a
    negative-sequence admittance gain.
 4. Give that admittance a fixed configured angle relative to ``U_2``,
@@ -692,7 +692,7 @@ single inverters and fleets, with convergence, cycling and plant-solve checks.
 
 The shifted expression is appropriate for current-linear losses because its
 one-sided loss error is known: at most ``a_{loss}\sum_k\epsilon_k`` in watts.
-The plant now calls BMOPFTools' `smooth_norm`, preserving its established physical
+The plant calls BMOPFTools' `smooth_norm`, with its physical
 width and recording the approximation. It is not used uncorrected in capability
 denominators, where underestimating the norm could enlarge the command.
 

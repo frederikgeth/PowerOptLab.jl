@@ -92,7 +92,7 @@ custom JuMP model. Passing it to `extract_device` masks numerical outputs when
 the solve is unsuccessful. `inverter_handles` works with the returned handles
 of both controlled and constrained inverter wrappers.
 
-This fixture has **no native IBR ports**. Stamping a custom plant does not
+This fixture has no native IBR ports. Stamping a custom plant does not
 automatically replace an imported native IBR with the same identifier. When
 adapting an imported network, establish component ownership explicitly or
 remove the intended native components from a copy before adding their custom
@@ -108,7 +108,7 @@ The plant has no LCL midpoint or POC shunt here, so both Q definitions use the
 same grid current at the POC. Inverter S/current saturation is inactive.
 
 The broad native terminal-to-ground bounds are 200–280 V in this comparison.
-It does **not** impose the tighter network requirements introduced in Check 2.
+It does not impose the tighter network requirements introduced in Check 2.
 
 ```@example full_inverter_opf
 using PowerOptLab
@@ -121,11 +121,11 @@ validation = inverter_full_opf_validation()
 validation.agreement
 ```
 
-Maximum per-inverter discrepancies are approximately **0.12 W and 0.04 var**;
-the largest complex bus-voltage difference is **0.00018 V**. Branch and converter
+Maximum per-inverter discrepancies are approximately 0.12 W and 0.04 var;
+the largest complex bus-voltage difference is 0.00018 V. Branch and converter
 currents also agree within the declared tolerances.
 
-Read this as a **consistency check between two code paths**, not as physical
+Read this as a consistency check between two code paths, not as physical
 evidence. With saturation inactive, maximum export under `p_dc ≤ p_available`
 binds the source budget, which is exactly what the forward controller
 commands; both models then reduce to the same equations by construction. The
@@ -134,16 +134,16 @@ residual is dominated by the forward limiter's smooth common scale
 regime in which the formulations are meant to differ, saturation, is covered by
 the single-device oracles and the [reproduction cases](formulation_reproductions.md).
 
-### Does Q follow the declared law?
+### Checking Q against the declared law
 
 Satisfying the encoded Q equality is automatic, so the audit evaluates the
-volt-var law **without the package's controller code**, at the independently
+volt-var law without the package's controller code, at the independently
 replayed voltages (local-neutral reference). It reports two comparisons:
 
 - against a re-derivation of the smooth encoding: agreement to about
   ``10^{-11}`` var for the optimization model, and exactly the limiter scale
   ``s`` for the forward model;
-- against the **exact** piecewise-linear law with hard extrema and hard
+- against the exact piecewise-linear law with hard extrema and hard
   positive/negative parts.
 
 ```@example full_inverter_opf
@@ -156,14 +156,16 @@ replayed voltages (local-neutral reference). It reports two comparisons:
 
 The average-voltage and positive-sequence inverters follow the exact law,
 because their sensed voltages lie several volts from any curve breakpoint. The
-worst-phase `:net` inverter deviates by about **11 var (0.23% of rating)**. At
-this operating point its low-voltage branch requests only about 0.006 p.u.,
-inside the `conflict_epsilon = 0.01` width of the smooth positive part. The
-algebraic smooth max/min errs by at most ``\varepsilon_c/2`` per branch, and
-the two-stage smooth phase extrema by at most ``\varepsilon_v``, giving the
-bound ``S_{rated}(\varepsilon_c/2 + |\mathrm{d}q/\mathrm{d}V|\,\varepsilon_v)
-= 32.5`` var. The forward controller shares this deviation; reduce the widths
-when the exact firmware law matters more than solver robustness.
+worst-phase `:net` inverter deviates by about 0.46 var (0.009 % of its
+5 kVA rating). The controller splits the curve into its injection and
+absorption parts, each an exact clipped curve away from the zero crossing, so
+the only remaining approximation is the two-stage smooth phase extrema. They
+err by at most ``\varepsilon_v`` in voltage, giving the bound
+``S_{rated}\,|\mathrm{d}q/\mathrm{d}V|\,\varepsilon_v = 7.5`` var. The bound
+holds while every sensed voltage stays further than the PWL width from a
+breakpoint and from the zero crossing; here the closest is 0.2 V away. The
+forward controller shares this deviation; reduce `extrema_epsilon` when the
+exact firmware law matters more than solver robustness.
 
 ## Check 2: coordinate dispatch under binding network limits
 
@@ -171,8 +173,8 @@ Now increase availability to each inverter's rating. The autonomous comparison
 retains its local voltage laws without adding the new service requirements.
 The coordinated OPF instead uses free Q within ±40% of each rating and imposes:
 
-- phase-to-neutral service voltage between 220 and **244 V** at every downstream bus;
-- a **12 A** total fundamental conductor-current rating on all four feeder-head conductors;
+- phase-to-neutral service voltage between 220 and 244 V at every downstream bus;
+- a 12 A total fundamental conductor-current rating on all four feeder-head conductors;
 - the same inverter filter, loss, source and hardware constraints.
 
 It maximizes an illustrative weighted-export objective with weights
@@ -213,7 +215,7 @@ Negative Q means reactive absorption. Both the 244 V and 12 A network limits
 bind; converter apparent-power bounds bind too. Downstream neutral voltage
 reaches about 1.6 V, making the voltage reference material to the result.
 
-At the **same high availability**, the local-controller comparison reaches
+At the same high availability, the local-controller comparison reaches
 about 247.94 V and 13.29 A. It violates the newly declared network requirements.
 The coordinated solution is deliberately a different operating problem, so
 agreement with that autonomous dispatch would be the wrong validation target.
@@ -261,7 +263,7 @@ capability margins. Changing the per-unit power base from 1 MVA to 10 kVA
 preserves the solution. A deliberately interrupted solve cannot publish a
 dispatch or a successful audit.
 
-## What is ready, and what remains explicit?
+## Scope and open items
 
 | Capability | Current route |
 |:--|:--|

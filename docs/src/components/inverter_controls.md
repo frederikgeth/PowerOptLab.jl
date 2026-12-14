@@ -13,8 +13,8 @@ plant-aware capability backoff additionally uses converter-terminal voltage and
 both filter-arm currents, as described below. Neither stage solves an online
 optimization problem.
 
-> **Kind:** Component/control composition · **Maturity:** research prototype ·
-> **Direction:** forward controlled power flow · **Temporal:** single snapshot
+> **Kind:** Component/control composition · Maturity: research prototype ·
+> **Direction:** forward controlled power flow · Temporal: single snapshot
 
 !!! warning "Validity boundary"
     This is a quasi-steady-state, fundamental-frequency equilibrium model with
@@ -138,22 +138,32 @@ the deadband edge. Deep in a conflict (``\min(a,b)\gg\epsilon_c``) the transitio
 width approaches ``\epsilon_c``. The smooth model uses a zero-preserving smooth
 minimum and adds a ``10^{-3}\epsilon_c`` floor inside the root.
 
+The branch ordinates ``q_\ell=\max(f(V_{min}),0)`` and ``q_h=\min(f(V_{max}),0)``
+are not formed with a smooth selector. A smooth ``\max_\epsilon(f,0)`` equals
+``\epsilon/2`` at ``f=0`` and would inject reactive power across the whole
+deadband. Instead the curve is split into its own injection and absorption
+piecewise-linear laws, with any zero crossing inserted as a breakpoint, and
+each part uses the curve's smoothing. Both parts are therefore zero in the
+deadband, and their error elsewhere is the curve's ordinary corner error.
+
 Thus a normalized-severity tie returns zero continuously rather than choosing
 one side, including when the positive and negative curve ranges are
 asymmetric. For symmetric curve ranges, the tie also coincides with `:net`;
 away from it,
 `:dominant` suppresses cancellation by moving rapidly toward the more severe
 normalized branch. `conflict_epsilon` is dimensionless and sets a real firmware
-transition width; it is not model-only smoothing. This deliberately rejects the
-old winner-take-all rule because a discontinuous closed-loop map may have no
-equilibrium near the tie surface. The priority rule never overrides physical limits:
+transition width; it is not model-only smoothing. A winner-take-all rule is avoided because a discontinuous closed-loop map
+may have no equilibrium near the tie surface. The priority rule never overrides physical limits:
 converter-leg current, grid-side current, switching, and DC-link constraints
 remain hard plant constraints.
 
 `volt_watt_basis=:available` multiplies the curve ordinate by the AC-available
 power. `:rated` multiplies by `request.p_rated` and then caps at the AC-available
 power. The second convention is needed for rated-power curves at partial
-irradiance; the first is retained as an explicit scientific comparator.
+irradiance; the first is retained as an explicit scientific comparator. The
+rated basis requires `InverterControlRequest(p_rated=...)`; without it the
+rated ceiling would silently equal `p_available`, so the solve throws an
+`ArgumentError` instead.
 
 The AC-available power is `request.p_available` minus the plant's DC power
 offset. The offset is the DC power drawn beyond the commanded positive-sequence
@@ -316,7 +326,7 @@ formulation. Automatic continuation and retries are not performed.
 
 The default `current_epsilon_fraction` and `power_epsilon_fraction` are
 rating-relative, so a heterogeneous fleet shares one dimensionless controller
-bias. `current_epsilon` and `power_epsilon` remain available as **absolute** SI
+bias. `current_epsilon` and `power_epsilon` remain available as absolute SI
 overrides when reproducing a legacy study or matching a calibrated firmware
 width. Whichever convention is used must be retained in the study settings;
 the widths affect only the smooth NLP graph, not the exact evaluator.
@@ -577,7 +587,7 @@ triangle-bound scalar allocation. In `power_limit_location=:poc` mode, a
 **terminal P/Q saturation policy** replaces both the preliminary command-space
 power/current caps and the final triangle backoff:
 
-1. Interpret the voltage-curve outputs as requests for **net terminal P and Q**.
+1. Interpret the voltage-curve outputs as requests for net terminal P and Q.
    DC availability uses `p_dc - p_poc`, so filter and converter losses are
    accounted for once. Unavoidable loss imports remain unscaled.
 2. Construct the zero-service grid-current anchor that imports those losses
@@ -588,7 +598,7 @@ power/current caps and the final triangle backoff:
    allocates Q first, then P without changing the retained Q; `:watt` allocates
    P first, then Q without changing retained P. `:proportional` scales requested
    service P and Q together. Each stage takes the largest fraction in `[0,1]`
-   satisfying the **actual complex** PCC circle, every supplied converter/grid
+   satisfying the actual complex PCC circle, every supplied converter/grid
    phase-current rating (including configured PWM reserves), and `dv2_max`.
 4. Negative-sequence support is defined on the grid side in PCC mode. Its
    accompanying positive-sequence compensation keeps total terminal P/Q
@@ -603,8 +613,8 @@ power/current caps and the final triangle backoff:
 
 The per-stage law is the largest `t` such that `|a+t*b|² <= limit²`, including
 its complex cross term. It admits inward motion from a saturated anchor and
-therefore retains cancellation that the old triangle bound discarded. This is
-an explicitly **staged** priority policy, not global optimization over all P/Q
+therefore retains cancellation that a triangle-inequality bound would discard. This is
+an explicitly staged priority policy, not global optimization over all P/Q
 and sequence choices: a higher-priority service is allocated with later
 services initially zero. It does not invent additional reactive service to
 increase the achievable active power.
@@ -731,7 +741,7 @@ average-voltage, and positive-sequence Volt-watt references coincide, while
 `I2=0`. It therefore validates PWL convention, units, sign, available-power
 scaling, rated-power scaling at partial irradiance, network/controller
 fixed-point coupling, and the slope-to-saturation transition against an
-independent implementation. It does **not** validate the
+independent implementation. It does not validate the
 new negative-sequence law or three-leg feasibility under unbalance because
 OpenDSS `InvControl` does not implement that law.
 
@@ -745,7 +755,7 @@ balanced fundamental-frequency AC case with identical phase plants and a slack
 neutral. Three independent DC links do not reproduce a shared four-leg DC bus,
 carrier-current correlation, capacitor heating, or neutral-leg loss. Under
 unbalance, a four-leg inverter can exchange zero-sequence current and the simple
-reduction is no longer the validation target.
+reduction is not a valid reference.
 
 ### Publication gate
 
@@ -775,9 +785,10 @@ ibr-verification).
 `InverterControlRequest.p_available` currently represents non-negative PV active-
 power availability at the DC terminals; device rows report `p_dc_W` and
 `dc_availability_margin_W = p_available - p_dc`. Battery operation is outside the scope of the present
-control-law program. Fleet-level replacement of native BMOPFTools IBRs belongs
-in the next problem-builder layer; dataset fields should not be added to the
-local law.
+control-law program. Fleet-level replacement of native BMOPFTools IBRs is
+handled by [`solve_controlled_inverter_fleet`](@ref), described in
+[Fleet and hardware studies](@ref ibr-network-control-studies); dataset fields
+do not belong in the local law.
 
 For hardware comparisons, retain at least converter/grid phase currents,
 converter-terminal total and sequence powers, `current_scale`, `power_scale`,

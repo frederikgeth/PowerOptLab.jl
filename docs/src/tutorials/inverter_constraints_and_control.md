@@ -41,8 +41,8 @@ Their intersection is a disk of radius
 also restricts ``0\le P\le6000`` W. The figures show the part with Q≥0;
 reactive absorption is the reflected part below the P axis.
 
-At **230 V**, the effective radius is **6000 VA**: the apparent-power limit is
-tighter. At **207 V**, it is **5940 VA**: the current limit is tighter. The
+At 230 V, the effective radius is 6000 VA: the apparent-power limit is
+tighter. At 207 V, it is 5940 VA: the current limit is tighter. The
 crossover is ``V=6000/(3I_{max})=209.09`` V. That number follows from these
 ratings and assumptions; it is not a compliance threshold established here.
 
@@ -53,7 +53,7 @@ P–Q disk does not describe the complete plant.
 
 ## 2. Choose a relationship and an objective
 
-Hold the raw request at **6000 W + j2640 var** at both voltages. Holding Q fixed
+Hold the raw request at 6000 W + j2640 var at both voltages. Holding Q fixed
 isolates the allocation question; this is not a sweep of a regional volt-var
 curve. The request is outside the feasible disk at both voltages.
 
@@ -151,19 +151,19 @@ are example utilities in the script, rather than package APIs.
 
 ## 4. Check what your model actually promises
 
-A **feasibility** solve at P=4000 W with free Q admits a range of reactive
+A feasibility solve at P=4000 W with free Q admits a range of reactive
 outputs. At 207 V it allows
 ``|Q|\le\sqrt{5940^2-4000^2}``. It has no reason to select one Q within that
 range until another relationship or objective does so. A successful feasibility
 solve demonstrates a candidate operating point, not a dispatch law.
 
-A **strict volt-var** solve promises the encoded Q equality. Missing Q curves
+A strict volt-var solve promises the encoded Q equality. Missing Q curves
 in `VoltVarWattConstraints` mean Q=0. Missing Q relationships in the general
 `InverterOperatingConstraints` policy mean free Q. Inspect the chosen policy,
 physical margins and curve residuals rather than inferring a policy from an
 active current constraint.
 
-A **forward-controller** solve promises its prescribed current equations,
+A forward-controller solve promises its prescribed current equations,
 including its chosen limiting sequence. Optimization reproduces that controller
 only when it includes the same operating restrictions. The proportional-ray
 and sequence-priority examples make those additional restrictions explicit.

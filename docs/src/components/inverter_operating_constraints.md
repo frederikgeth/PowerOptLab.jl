@@ -39,8 +39,8 @@ with any reactive mode. Use `VoltVarWattConstraints` for a voltage-dependent Q
 equality; the general policy rejects a second, ambiguous Q law.
 
 `DCSourceBounds(p_min=0)` permits loss imports at the AC port, while preventing
-net DC charging. Signed bounds can model a bidirectional source. Omitted bounds
-retain the previous availability-only behavior. Source bounds are physical DC
+net DC charging. Signed bounds can model a bidirectional source. Without
+bounds, only the request availability limits DC power. Source bounds are physical DC
 power bounds, not bounds on POC active power or a battery energy model.
 
 ## Physical and operating relationships
@@ -53,14 +53,14 @@ Q_{POC}=q_{scale} f_{VV}(V),\qquad P_{DC}\le P_{available}.
 ```
 
 The voltage input and reference come from the declared positive policy and
-`sensing_reference`. For `sensing=:average_voltage`, the input is the arithmetic
+`sensing_reference`. For an `AverageVoltageVoltVarWatt` policy, the input is the arithmetic
 mean of the three RMS phase magnitudes. Curve encodings use the same smooth,
 flat-extended PWL functions as the existing controller. A missing Q curve imposes
 zero total POC Q in `VoltVarWattConstraints`. A missing watt curve gives a fraction
-of one in that policy, **and the ceiling is still imposed**: with the rated basis
+of one in that policy, and the ceiling is still imposed: with the rated basis
 it caps P at ``P_{rated}``, as the forward controller's
 ``\min(P_{rated}f_{VW},P_{available})`` command does. The general
-`InverterOperatingConstraints` policy leaves Q free by default and adds **no**
+`InverterOperatingConstraints` policy leaves Q free by default and adds no
 watt ceiling when its watt curve is absent; add `p_max` for a rated cap. The same
 positive-sequence policy object therefore yields different ceilings in the two
 wrappers, by design.
@@ -78,7 +78,7 @@ availability and an optional DC source upper bound, and impose
 equivalent to ``P_{POC}\le\min(A,f_{VW}A)``. When ``A<0``, the full loss import
 is retained. DC availability is not incorrectly treated as lossless AC output.
 
-``A`` uses the **solved** losses, so the ceiling depends on the operating point:
+``A`` uses the solved losses, so the ceiling depends on the operating point:
 more reactive current raises filter and conduction losses and lowers it.
 Firmware that scales a separately measured or estimated available power can
 differ by those losses, and the product ``f_{VW}(V)\,(P_{DC}-P_{POC})`` adds a
@@ -106,9 +106,11 @@ to the optimizer within topology and capability bounds. Balanced grid current
 and three-leg converter zero sum can be incompatible with a grounded LCL shunt
 under zero-sequence voltage: infeasibility is a valid physical result.
 Q tracking includes the filter and optional POC
-shunt through the plant's total POC exchange. `pwm_strategy=:NONE` is required;
-fixed calibrated RMS current reserves are supported, but automatic carrier
-reserve iteration is not part of this solve.
+shunt through the plant's total POC exchange. Fixed calibrated RMS current
+reserves are supported. `pwm_strategy=:CENTERED` adds the embedded PWM thermal
+allocation described [below](#Embedded-PWM-thermal-allocation) on monolithic
+three- and four-leg plants; the automatic carrier reserve iteration of the
+standalone plant solver is not part of this solve.
 
 ## Offline voltage-aware current allocation
 
@@ -293,7 +295,7 @@ Independent numerical integration of exact carrier dwell probabilities checks
 actual frozen-current RMS and modulation feasibility after each solve.
 
 AC switching ripple also produces bridge DC current at zero fundamental
-current. The allocation now includes an all-duty bound on that contribution,
+current. The allocation includes an all-duty bound on that contribution,
 plus a passive-damping residual. It requires an L filter with proportional
 passive R/L; LCL dynamics are rejected by this embedded thermal model. The
 bound is computed once per filter geometry with exact rational event integrals
@@ -311,11 +313,11 @@ bound semiconductor dynamics. The local
 allocators and voltage-aware fleet use the same default. Representative EMT at
 the declared filter, switching frequency and source assumptions is still required.
 Capacitor ESR weights, any independent `i_sw`, and calibrated AC RMS reserves
-continue to compose with the new term.
+continue to compose with this term.
 
 At a maximum-Q thermal boundary, an exact Q lock can make the P-stage feasible
 set tangent and singular. PWM stages therefore preserve higher-priority service
-within a declared **0.0001 var/W SI budget**. Hardware limits and physical
+within a declared 0.0001 var/W SI budget. Hardware limits and physical
 acceptance tolerances are unchanged; raw `ALMOST_LOCALLY_SOLVED` points remain
 unpublishable. This is bounded numerical lexicographic preservation, not a
 weighted objective or a hidden protective-Q override.
@@ -450,7 +452,7 @@ assumptions from the intentional saturation difference above.
 
 ## Simulation and optimization formulations
 
-Here, **simulation** means the algebraic forward controller at a fundamental-frequency
+Here, simulation means the algebraic forward controller at a fundamental-frequency
 network equilibrium. It does not mean time-domain or switched EMT simulation.
 The physical plant is shared; operating relationships and the selection objective
 determine which feasible point is selected.
@@ -475,8 +477,8 @@ determine which feasible point is selected.
 | DC 2ω ripple and finite line-frequency source | Plant ripple circuit and backoff | Same hard circuit/capability constraints | Implemented; source impedance here differs from signed DC power bounds |
 | Four-leg / split-link neutral, midpoint, capacitor heating, ESR | Physical plant; controller wrapper remains three-leg | THREE_LEG, FOUR_LEG, SPLIT_DC plants; common/individual bank bounds compose | Implemented for three-phase optimization; split midpoint balancing remains bounded by configured charge authority |
 | Semiconductor and capacitor losses | Same physical loss equations | Same physical loss equations under either power direction | Implemented; no objective-dependent inflatable loss epigraph |
-| Carrier PWM reserve closure | Plant solver has post-solve carrier iteration/audits | Fixed reserves supported; wrapper requires `pwm_strategy=:NONE` | Automatic optimization closure remains future work |
+| Carrier PWM reserve closure | Plant solver has post-solve carrier iteration/audits | Fixed reserves; embedded `:CENTERED` thermal allocation on monolithic three/four-leg plants | Not supported: automatic AC reserve closure, split-link PWM allocation, LCL filters in the embedded bound |
 | Single phase / grid forming | Plant supports legacy single phase and fixed balanced internal EMF; not `SequenceController` | Wrapper rejects both | Dedicated operating laws remain future work; no GFM droop or dynamic-stability claim |
 | Curve encoding | Smooth local/global encodings and separate exact numeric evaluator | Same smooth voltage encodings, exact residual audit | Exact PWL graphs in complete inverter models remain future work |
 | Objective / fleet / time coupling | Objective should not change prescribed operation; forward fleet/study APIs exist | Caller chooses objective and can stamp devices in a shared model | Composition implemented; dedicated constrained-fleet/DOE/time APIs remain future work |
-| Hardware sizing / variable DC rail | Existing controller parameter/sizing studies | Fixed physical hardware in this wrapper | Continuous design variables and DC energy/rail dynamics remain future work |
+| Hardware sizing / variable DC rail | Existing controller parameter/sizing studies | Fixed physical hardware; optional `dc_energy_model=:nonlinear` capacitor waveform at a fixed mean DC voltage | Not supported: continuous design variables, DC rail dynamics |
