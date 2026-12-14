@@ -103,7 +103,7 @@ function _phase_service_checks(inv,request,voltage,current,pdc,q,fraction,lambda
         push!(checks,_inverter_limit_check("phase_Q_ray_$k",:VA,imag(power[k]),min(0.,q[k]),max(0.,q[k])))
         push!(checks,_inverter_limit_check("phase_active_balance_$k",:VA,abs(real(power[k])-real(sum(power))/3),0.,0.))
         protected=basis===:rated ? real(power[k]) : (1-fraction[k])*real(power[k])+fraction[k]*pdc/3
-        ceiling=fraction[k]*(basis===:rated ? request.p_rated : available)/3
+        ceiling=fraction[k]*(basis===:rated ? _rated_power(request) : available)/3
         push!(checks,_inverter_limit_check("phase_volt_watt_$k",:VA,protected,-Inf,ceiling))
     end
     checks
@@ -151,7 +151,7 @@ function allocate_phase_inverter_services(inv::AdvancedInverter,request::Inverte
         for k in 1:3
             JuMP.@constraint(m,(reactive[k]-lambda*q[k]/h.sb)/scale==0)
             k==1 || JuMP.@constraint(m,(p[k]-p[1])/scale==0)
-            cap=volt_watt_basis===:rated ? request.p_rated/(3h.sb)*fraction[k] :
+            cap=volt_watt_basis===:rated ? _rated_power(request)/(3h.sb)*fraction[k] :
                 fraction[k]*(_available_dc(device,request)/(3h.sb)-(h.p_dc/3-p[k]))
             JuMP.@constraint(m,(p[k]-cap)/scale<=0)
         end

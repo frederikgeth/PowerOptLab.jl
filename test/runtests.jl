@@ -77,6 +77,7 @@ const _HAS_ODS = true
     include("equilibrium_workbook_tests.jl")
     include("inverter_control_numerics_tests.jl")
     include("inverter_control_review_tests.jl")
+    include("inverter_control_deadband_tests.jl")
     include("inverter_control_merge_review_tests.jl")
     include("inverter_control_study_tests.jl")
     include("inverter_control_experiment_tests.jl")

@@ -234,7 +234,10 @@ struct _BilevelBuiltinSoftplus
     eps::Float64
 end
 
-(_op::_BilevelBuiltinSoftplus)(x::Real) = _op.eps * log1p(exp(x / _op.eps))
+# Numeric evaluation uses the overflow-free identical form; `exp(x/eps)` alone
+# overflows to Inf for x/eps above about 709.
+(_op::_BilevelBuiltinSoftplus)(x::Real) =
+    max(x, zero(x)) + _op.eps * log1p(exp(-abs(x) / _op.eps))
 (_op::_BilevelBuiltinSoftplus)(x) = _op.eps * log1p(exp(x / _op.eps))
 
 function _bilevel_breakpoints_to_triples(xs, ys)

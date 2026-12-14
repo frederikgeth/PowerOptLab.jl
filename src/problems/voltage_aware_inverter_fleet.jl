@@ -155,7 +155,7 @@ function _voltage_aware_coupling_report(point,controlled,request,allocation,sens
     mode===:within_request && push!(checks,_inverter_limit_check("equilibrium_Q_ray",:VA,point.q_poc,min(0.,q),max(0.,q)))
     power=_volt_watt_basis(c.positive)===:rated ? point.p_poc :
         (1-fraction)*point.p_poc+fraction*point.p_dc
-    ceiling=fraction*(_volt_watt_basis(c.positive)===:rated ? request.p_rated :
+    ceiling=fraction*(_volt_watt_basis(c.positive)===:rated ? _rated_power(request) :
         allocation.allocation.operation.effective_dc_availability_W)
     push!(checks,_inverter_limit_check("equilibrium_volt_watt",:VA,power,-Inf,ceiling))
     target2=_phasor_sequences(Tuple(actual_current))[3]

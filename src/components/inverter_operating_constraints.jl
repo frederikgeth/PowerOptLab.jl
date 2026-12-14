@@ -346,7 +346,7 @@ function _constrained_operating_checks(device,request;grid_voltage,grid_current,
     end
     if _has_watt_cap(policy)
         available=_available_dc(device,request)
-        cap=fraction*(_volt_watt_basis(policy.positive)===:rated ? request.p_rated : available-(p_dc-p))
+        cap=fraction*(_volt_watt_basis(policy.positive)===:rated ? _rated_power(request) : available-(p_dc-p))
         push!(checks,_inverter_limit_check("operating_volt_watt",:VA,p,-Inf,cap))
     end
     checks
@@ -416,7 +416,7 @@ function stamp_device!(ctx, device::ConstrainedInverter;
     cap = if !_has_watt_cap(policy)
         nothing
     elseif _volt_watt_basis(policy.positive) === :rated
-        request.p_rated/h.sb * fraction
+        _rated_power(request)/h.sb * fraction
     else
         # With the separate DC bound, P <= f*A also implements P <= min(A,f*A).
         # For A < 0 the DC bound retains the full loss import, without a max()
@@ -454,7 +454,7 @@ function extract_device(device::ConstrainedInverter,
     ac_available = _available_dc(device, request) - (plant.p_dc - plant.p_poc)
     exact_cap = !_has_watt_cap(policy) ? nothing :
         _volt_watt_basis(policy.positive) === :rated ?
-            request.p_rated*fraction_exact : ac_available*fraction_exact
+            _rated_power(request)*fraction_exact : ac_available*fraction_exact
     cap = handles.p_cap === nothing ? nothing : scalar(handles.p_cap, h.sb)
     fixed_pf_residual = if policy isa InverterOperatingConstraints && policy.reactive isa FixedPowerFactor
         c, s = _pf_coefficients(policy.reactive)

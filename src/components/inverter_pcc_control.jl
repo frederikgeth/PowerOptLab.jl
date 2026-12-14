@@ -281,7 +281,7 @@ function _stamp_pcc_control!(ctx, controller, request, inverter, handles)
     else
         p = _volt_watt_basis(controller.positive) === :available ?
             available-(1-fraction)*_smooth_positive_expression!(m,available,seps) :
-            _smooth_min_expression!(m,request.p_rated/sb*fraction,available,seps)
+            _smooth_min_expression!(m,_rated_power(request)/sb*fraction,available,seps)
         p_import = _defined_control_expression!(m,
             _smooth_negative_expression!(m,available,_IMPORT_WIDTH_FRACTION*smax); scale=smax,start=0.,initialize=initialize_graph)
         p_service = _defined_control_expression!(m,p-p_import; scale=smax,initialize=initialize_graph)
