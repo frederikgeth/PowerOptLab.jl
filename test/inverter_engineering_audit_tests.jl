@@ -36,7 +36,20 @@ end
         @test d.resolved && d.finite
         @test d.mean_power_boundary===:dc_link && !d.upstream_mean_path_loss_included
         @test d.source_line_frequency_loss_W>=0
-        w=2pi*inv.f;excitation=sum(voltage.*current)/inv.v_dc
+        w=2pi*inv.f;J=sum(current)
+        # Split link: the midpoint's fundamental voltage N beats with J and adds
+        # N·J to the 2ω excitation. N is solved independently from capacitor
+        # KCL at ω (stiff source: J charges C_u+C_l in parallel).
+        midpoint=if topology!==:SPLIT_DC || inv.dc_source_r===nothing
+            0im
+        elseif inv.dc_source_r==0. && inv.dc_source_l==0.
+            J/(im*w*(600e-6+1200e-6))
+        else
+            z1=complex(inv.dc_source_r,w*inv.dc_source_l);y1=1/z1
+            v1=ComplexF64[im*w*600e-6+y1 -y1; -y1 im*w*1200e-6+y1]\fill(-J/2,2)
+            -(v1[1]+v1[2])/2
+        end
+        excitation=(sum(voltage.*current)+midpoint*J)/inv.v_dc
         if inv.dc_source_r===nothing
             @test d.source_fundamental_current_rms_A==d.source_second_harmonic_current_rms_A==0.
         elseif inv.dc_source_r==0. && inv.dc_source_l==0.

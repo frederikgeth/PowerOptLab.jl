@@ -85,9 +85,9 @@ end
                 @test abs(x.exact_error_var-(s-1)*x.exact_q_var) < 1e-5
             else
                 @test abs(x.exact_error_var) <= x.smoothing_bound_var
-                # The worst-phase :net conflict smoothing is active here; keep
-                # the documented deviation visible rather than hidden by tolerance.
-                @test abs(x.exact_error_var) > 1.
+                # Only the smooth worst-phase extrema remain (the branch split
+                # removed the deadband bias); keep that residual visible.
+                @test 1e-3 < abs(x.exact_error_var) < 1.
             end
         end
     end

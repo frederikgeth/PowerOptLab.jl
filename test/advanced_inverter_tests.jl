@@ -690,14 +690,19 @@ end
     @test asym.v_mid_mean ≈ vdc*(cu-cl)/(2csum) atol=1e-10
     @test asym.switching_margin < held.switching_margin - 50.0
     @test asym.q_mid_balance == 0.0
-    @test asym.dv2 ≈ asym.ripple/(2w*ceq*vdc) rtol=1e-4
+    # The 2ω excitation is S̃ + N·J: the midpoint's own fundamental motion N
+    # beats with the return current J. |N·J| ≤ |κ_n| J² bounds its effect;
+    # a wrong C_eq (factor two) would fall far outside this band.
+    kn = abs(PowerOptLab._split_fundamental_coefficients(AdvancedInverter(; id="i",
+        c_dc_upper=cu, c_dc_lower=cl, common...)).midpoint)
+    @test abs(asym.dv2*(2w*ceq*vdc) - asym.ripple) <= kn*asym.i_neutral^2*(1+1e-6)
     # Default open line-frequency source: each averaged rail carries half the
     # bridge return current, so the half-banks share the neutral current
     # equally, the midpoint moves by In(1/C_u+1/C_l)/(4ω), and the unequal
     # banks ripple the total bus at ω by In|1/C_l-1/C_u|/(2ω).
     @test asym.dv_mid ≈ asym.i_neutral*(1/cu + 1/cl)/(4w) rtol=1e-4
     @test asym.dv_bus_fundamental ≈ asym.i_neutral*abs(1/cl - 1/cu)/(2w) rtol=1e-4
-    i2 = asym.ripple/(sqrt(2)*vdc)
+    i2 = asym.dv2*2w*ceq/sqrt(2)   # RMS 2ω bus current through the series bank
     @test asym.i_cap_upper^2 ≈ i2^2 + (asym.i_neutral/2)^2 rtol=1e-4
     @test asym.i_cap_lower^2 ≈ i2^2 + (asym.i_neutral/2)^2 rtol=1e-4
     @test asym.i_cap ≈ max(asym.i_cap_upper, asym.i_cap_lower) rtol=1e-12
@@ -739,7 +744,7 @@ end
     @test r.v_mid_mean ≈ natural + 2r.q_mid_balance/csum rtol=1e-8 atol=1e-8
     @test abs(r.q_mid_balance) <= 0.25 + 1e-8
     # Open line-frequency source: equal neutral-current shares.
-    i2 = r.ripple/(sqrt(2)*vdc)
+    i2 = r.dv2*2w*(cu*cl/csum)/sqrt(2)   # RMS 2ω bus current, open source
     expected_tu2 = weights[2]*i2^2 +
         weights[1]*(r.i_neutral/2)^2 + weights[3]*0.0^2
     expected_tl2 = expected_tu2
@@ -1188,7 +1193,12 @@ end
     split = solve_advanced_inverter(net, AdvancedInverter(; id="i", topology=:SPLIT_DC,
                v_dc=800.0, c_dc=2.8e-3, In_max=21.0, com...))
     @test four.dv2  ≈ four.ripple /(2w*1.1e-3*700.0)  rtol=1e-4   # single cap: 2ωC
-    @test split.dv2 ≈ split.ripple/(  w*2.8e-3*800.0) rtol=1e-4   # series pair: ωC
+    # Series pair: ωC. The split excitation adds the midpoint term N·J, with
+    # |N·J| ≤ |κ_n| J² (see `_split_midpoint_excitation`).
+    kn = abs(PowerOptLab._split_fundamental_coefficients(AdvancedInverter(; id="i",
+        topology=:SPLIT_DC, v_dc=800.0, c_dc=2.8e-3, In_max=21.0, com...)).midpoint)
+    @test abs(split.dv2*(w*2.8e-3*800.0) - split.ripple) <= kn*split.i_neutral^2*(1+1e-6)
+    @test kn*split.i_neutral^2 < 0.1*split.ripple   # the bound is informative
 end
 
 @testset "Advanced inverter: 3-wire bank current is the 2ω term alone" begin
