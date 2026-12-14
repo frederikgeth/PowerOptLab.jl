@@ -7,7 +7,7 @@ assumptions.
 | Study | Guide | Function reference |
 |:--|:--|:--|
 | Compare an iterative power flow with the HELM solution connected to the no-load state | [HELM comparison](../tutorials/helm_vs_nonlinear_power_flow.md) | [HELM API](../api/helm.md) |
-| Check a solved equilibrium and trace voltage response as loading changes | [Post-OPF operability](../problems/operability.md) and [worked study](../tutorials/post_opf_operability_study.md) | [Operability API](../api/operability.md) |
+| Check a solved equilibrium and trace voltage response as loading changes | [Operability guide](../problems/operability.md), [worked study](../tutorials/post_opf_operability_study.md) and [reference](../problems/operability_reference.md) | [Operability API](../api/operability.md) |
 | Compare an explicit neutral model with an ideally grounded neutral reduction | [Neutral reduction](../api/network_reduction.md) | [Reduction API](../api/network_reduction.md) |
 
 The HELM and operability guides list the load models, connections and controls
@@ -28,18 +28,17 @@ calculation. Their published code and assertions run in CI.
   a load-scaling parameter and evaluates it by Padé analytic continuation, with
   equation residuals, agreement between Padé approximants, coefficient decay
   and a heuristic singularity estimate for assessing numerical convergence.
-- **Static operability continuation** — `continue_opf_operability` provides the
-  natural-parameter trace, while `continue_opf_operability_pseudo_arclength`
-  provides a pseudo-arclength predictor–corrector method for the supported
-  static load models, including refinement when the trace crosses a target
-  loading level; `stop_at_target=false` continues a declared stress path beyond
-  λ=1. `locate_opf_operability_fold` separately refines a declared fold
-  candidate with bordered equations, and `stop_on_voltage_limit=true` can
-  terminate at the first declared terminal-voltage violation. The
-  `operability_continuation_margin` helper summarizes the first declared
-  voltage-limit or localized fold boundary relative to λ=1; pseudo-arclength
-  traces also retain tangent-turning curvature and accepted-step histories.
-  `operability_continuation_rows` returns the trace as records for study tables.
+- **Static operability continuation**: [`continue_opf_operability`](@ref)
+  follows the equilibrium as all loads are scaled from zero to the audited
+  point. [`continue_opf_operability_pseudo_arclength`](@ref) treats the load
+  scale as an unknown, so the trace passes a fold, and
+  [`locate_opf_operability_fold`](@ref) solves for the fold itself.
+  [`operability_continuation_margin`](@ref) reports the first declared voltage
+  limit or fold on the trace. The
+  [operability guide](../problems/operability.md#Margin-along-a-loading-path)
+  gives the equations and the
+  [reference](../problems/operability_reference.md#Continuation) the options
+  and events.
 
 ## Further research
 

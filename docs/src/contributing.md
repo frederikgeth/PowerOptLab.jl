@@ -89,7 +89,7 @@ update the expected-result tables when a justified model change alters them.
 Do not maintain a separate copy of tutorial code for testing. Mark schematic
 API guides clearly and link to a complete worked example.
 
-### Regenerate the battery and state-estimation figures
+### Regenerate the battery, state-estimation and operability figures
 
 The plots use solved data exported from the tutorial modules. Install the
 plotting dependency in a Python 3.12 environment, then run from the repository

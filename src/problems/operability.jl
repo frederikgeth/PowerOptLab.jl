@@ -48,8 +48,10 @@ equilibrium seam is available. The current closure is frozen-dispatch native
 static equilibrium and is recorded in result provenance.
 
 Set `compute_helm=true` to request an independent no-load-connected HELM
-cross-check on its narrower constant-power/constant-impedance scope. A HELM
-failure is retained as `:inconclusive`; unsupported physics is
+cross-check. It accepts the same static load laws as the checker, with wye or
+single-phase voltage sources, in networks without generators or IBRs. A HELM
+run that does not converge is `:inconclusive`; a converged HELM endpoint that
+differs from the audited voltages is `:fail`; unsupported physics is
 `:not_applicable`. Set `compute_sensitivity_validation=true` to re-solve small
 uniform-load and named P/Q perturbations and compare the implicit derivatives
 with independent finite differences. Set
@@ -1051,10 +1053,17 @@ end
 
 """Estimate the extreme singular values without materializing a full SVD.
 
-The largest value uses power iteration on ``J'J``. The smallest value uses
-inverse iteration through a caller-supplied LU factorization. This is a
-reduced diagnostic, not a replacement for the full singular spectrum or its
-left/right mode participation.
+Both estimates use a Rayleigh-Ritz projection of a symmetric operator onto an
+orthonormal Krylov basis: ``J'J`` for the largest singular value and
+``(J'J)^{-1}``, applied through a caller-supplied LU factorization, for the
+smallest. The start vector is deterministic and has no symmetry, because a
+uniform start vector is orthogonal to every antisymmetric singular vector and
+then misses the corresponding singular value. When the Krylov space closes
+early, the basis is restarted from coordinate vectors, so a state dimension
+within the iteration budget reproduces the dense values. Returns `nothing`
+when a Ritz pair does not meet `rtol`. This is a reduced diagnostic, not a
+replacement for the full singular spectrum or its left/right mode
+participation.
 """
 function _operability_extreme_singular_values(J, factorization;
                                              max_iterations::Int=80,
@@ -1062,45 +1071,58 @@ function _operability_extreme_singular_values(J, factorization;
     isempty(J) && return Float64[]
     n = size(J, 2)
     n == 0 && return Float64[]
-    lanczos_extreme(apply) = begin
-        q = fill(inv(sqrt(Float64(n))), n)
+    # Weyl sequence on the golden ratio: deterministic across Julia versions,
+    # strictly positive, and with pairwise distinct entries.
+    seed_vector(seed) = seed == 1 ?
+        Float64[0.5 + mod(k * 0.6180339887498949, 1.0) for k in 1:n] :
+        Float64[k == seed - 1 ? 1.0 : 0.0 for k in 1:n]
+    largest_eigenvalue(apply) = begin
         limit = min(max_iterations, n)
-        basis = zeros(Float64, n, limit)
-        alpha = zeros(Float64, limit); beta = zeros(Float64, limit)
-        iterations = 0
-        breakdown = false
-        for k in 1:limit
-            iterations = k
-            basis[:, k] = q
-            z = apply(q)
-            a = dot(q, z)
-            z .-= a .* q
-            k > 1 && (z .-= basis[:, 1:k-1] * (basis[:, 1:k-1]' * z))
-            b = norm(z)
-            alpha[k] = a
-            if b <= eps(Float64) * max(1.0, norm(apply(q)))
-                breakdown = true
-                break
+        basis = zeros(Float64, n, limit); image = zeros(Float64, n, limit)
+        count = 0; seed = 0; next = nothing
+        while count < limit
+            if next === nothing
+                seed += 1
+                seed > n + 1 && break
+                candidate = seed_vector(seed)
+                for _ in 1:2
+                    count > 0 && (candidate .-= basis[:, 1:count] *
+                        (basis[:, 1:count]' * candidate))
+                end
+                candidate_norm = norm(candidate)
+                candidate_norm <= sqrt(eps(Float64)) && continue
+                next = candidate ./ candidate_norm
             end
-            beta[k] = b
-            q = z / b
+            count += 1
+            basis[:, count] = next
+            z = Float64.(apply(next))
+            all(isfinite, z) || return nothing
+            image[:, count] = z
+            scale = norm(z)
+            for _ in 1:2
+                z .-= basis[:, 1:count] * (basis[:, 1:count]' * z)
+            end
+            remainder = norm(z)
+            next = remainder <= 100 * eps(Float64) * max(1.0, scale) ? nothing :
+                z ./ remainder
         end
-        iterations == 0 && return nothing
-        alpha_view = alpha[1:iterations]
-        beta_view = iterations > 1 ? beta[1:iterations-1] : Float64[]
-        eig = eigen(SymTridiagonal(alpha_view, beta_view))
+        count == 0 && return nothing
+        projected = basis[:, 1:count]' * image[:, 1:count]
+        eig = eigen(Symmetric((projected + projected') / 2))
         index = argmax(eig.values)
-        residual = breakdown ? 0.0 : abs(beta[iterations] * eig.vectors[end, index])
-        scale = max(1.0, abs(eig.values[index]))
-        residual <= rtol * scale ? (value=eig.values[index], residual=residual) : nothing
+        value = eig.values[index]
+        count == n && return value
+        ritz = basis[:, 1:count] * eig.vectors[:, index]
+        residual = norm(Float64.(apply(ritz)) .- value .* ritz)
+        residual <= rtol * max(1.0, abs(value)) ? value : nothing
     end
-    maximum_result = lanczos_extreme(x -> J' * (J * x))
-    maximum_result === nothing && return nothing
+    maximum_value = largest_eigenvalue(x -> J' * (J * x))
+    maximum_value === nothing && return nothing
     factorization === nothing && return nothing
-    minimum_inverse = lanczos_extreme(x -> factorization \ (factorization' \ x))
+    minimum_inverse = largest_eigenvalue(x -> factorization \ (factorization' \ x))
     minimum_inverse === nothing && return nothing
-    maximum_result.value > 0.0 && minimum_inverse.value > 0.0 ?
-        [sqrt(maximum_result.value), inv(sqrt(minimum_inverse.value))] : nothing
+    maximum_value > 0.0 && minimum_inverse > 0.0 ?
+        [sqrt(maximum_value), inv(sqrt(minimum_inverse))] : nothing
 end
 
 function _operability_helm_preflight(net::Dict{String,Any})
@@ -1137,13 +1159,9 @@ function _operability_helm_reachability(net, node_voltages, spec::OperabilitySpe
             "reasons" => reasons,
             "message" => "HELM cross-check is outside the supported physics scope")
     end
-    hr = try
-        helm_series(net; max_order=spec.helm_max_order, tol=spec.helm_tol)
-    catch err
-        # Expected unsupported-physics errors should have been caught above;
-        # preserve unexpected failures as implementation/model errors.
-        rethrow(err)
-    end
+    # Unsupported physics is rejected by the preflight above, so an exception
+    # here is an implementation or model error and is not caught.
+    hr = helm_series(net; max_order=spec.helm_max_order, tol=spec.helm_tol)
     evidence = Dict{String,Any}(
         "homotopy" => "helm_load_scale_0_to_1",
         "base" => "energized_no_load_germ",
@@ -1747,13 +1765,28 @@ function _operability_empty_result(coords, unsupported, message; net=nothing)
         provenance, unsupported)
 end
 
+# The componentwise and Euclidean regions are alternative sufficient conditions
+# for one claim: a unique equilibrium, connected to no load, that contains the
+# candidate. When either passes, the other being inconclusive says only that
+# its geometry is more conservative, so it is not a shortfall of the claim.
+const _OPERABILITY_CERTIFICATE_ALTERNATIVES =
+    ("fixed_point_certificate", "fixed_point_euclidean_region")
+
+function _operability_superseded_checks(checks::Dict{String,OperabilityCheck})
+    any(haskey(checks, key) && checks[key].status === :pass
+        for key in _OPERABILITY_CERTIFICATE_ALTERNATIVES) || return String[]
+    String[key for key in _OPERABILITY_CERTIFICATE_ALTERNATIVES
+           if haskey(checks, key) && checks[key].status === :inconclusive]
+end
+
 function _operability_overall(checks::Dict{String,OperabilityCheck})
     # Candidate-centered local uniqueness is complementary evidence. It must
     # not downgrade the primary snapshot verdict when the no-load-connected
     # certificate or another requested operational claim has its own outcome.
-    primary = (c for (key, c) in checks if key != "fixed_point_local_region")
+    superseded = _operability_superseded_checks(checks)
+    primary = [c for (key, c) in checks
+               if key != "fixed_point_local_region" && !(key in superseded)]
     any(c.status === :fail for c in primary) && return :fail
-    primary = (c for (key, c) in checks if key != "fixed_point_local_region")
     any(c.status === :inconclusive for c in primary) && return :inconclusive
     claim_keys = ("terminal_voltage_bounds", "sequence_unbalance", "helm_reachability",
                   "fixed_point_certificate", "fixed_point_euclidean_region")
@@ -1772,7 +1805,9 @@ function _operability_check_status_counts(checks::Dict{String,OperabilityCheck};
 end
 
 function _operability_claim_status(checks::Dict{String,OperabilityCheck}, names)
-    statuses = Symbol[checks[name].status for name in names if haskey(checks, name)]
+    superseded = _operability_superseded_checks(checks)
+    statuses = Symbol[checks[name].status for name in names
+                      if haskey(checks, name) && !(name in superseded)]
     isempty(statuses) && return :not_applicable
     any(==(:fail), statuses) && return :fail
     any(==(:inconclusive), statuses) && return :inconclusive
@@ -1928,8 +1963,12 @@ function check_opf_operability(net::Dict{String,Any}, solution::AbstractDict;
     if spec.compute_analytic_jacobian_validation && !isempty(x)
         J_analytic = _operability_analytic_jacobian(net, lin, meta, x)
         if J_analytic !== nothing
-            absolute_error = norm(J - J_analytic, Inf)
-            scale = max(1.0, norm(J, Inf), norm(J_analytic, Inf))
+            # Compare in the same scaled coordinates as `J`.
+            J_analytic_scaled = _operability_scaled_jacobian(
+                issparse(J) ? sparse(J_analytic) : Matrix(J_analytic),
+                state_scale, residual_scale)
+            absolute_error = norm(J - J_analytic_scaled, Inf)
+            scale = max(1.0, norm(J, Inf), norm(J_analytic_scaled, Inf))
             relative_error = absolute_error / scale
             status = relative_error <= spec.analytic_jacobian_validation_rtol ?
                 :pass : :inconclusive
@@ -2140,7 +2179,8 @@ function check_opf_operability(net::Dict{String,Any}, solution::AbstractDict;
     nconnections = sum((_operability_load_connection_count(load)
                         for load in values(get(net, "load", Dict()))); init=0)
     ndirections = spec.compute_sensitivity && !isempty(x) &&
-        last(singular_values) > rank_tol ? 1 + 2nconnections : 0
+        !isempty(singular_values) && last(singular_values) > rank_tol ?
+        1 + 2nconnections : 0
     jacobian_pattern = if issparse(J) && spec.record_jacobian_pattern
         rows, columns, _ = findnz(J)
         Dict("rows" => rows, "columns" => columns,

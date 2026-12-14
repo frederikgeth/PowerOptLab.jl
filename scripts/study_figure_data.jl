@@ -49,6 +49,36 @@ function study_figure_exporter(directory)
                                    "Vr3", "Vi3", "P3", "Q3", "Vrn", "Vin", "|I1|"],
                 "unobserved_directions" => value(:weak_obs).unobservable_dimension,
             )
+        elseif filename == "post_opf_operability_study.md"
+            source_voltage = value(:source_voltage)
+            loop_resistance = value(:loop_resistance)
+            heavy_power = value(:heavy_power)
+            margin = value(:margin)
+            # Independent closed-form references derived in the published study.
+            Dict(
+                "source_voltage_v" => source_voltage,
+                "loop_resistance_ohm" => loop_resistance,
+                "maximum_power_w" => value(:maximum_power),
+                "limit_power_w" => value(:limit_power),
+                "voltage_min_v" => 0.95source_voltage,
+                "voltage_max_v" => 1.05source_voltage,
+                "trace_power_w" => value(:trace_power_w),
+                "trace_voltage_v" => value(:trace_voltage_v),
+                "trace_sigma_min" => value(:trace_sigma_min),
+                "localized_fold_power_w" => heavy_power * value(:localized)["lambda"],
+                "limit_bracket_power_w" => heavy_power .* collect(margin["lambda_bracket"]),
+                "audited_power_w" => [2000.0, heavy_power, heavy_power],
+                "audited_voltage_v" => [
+                    value(:light).load_connections["demand/1"]["magnitude"],
+                    value(:heavy).load_connections["demand/1"]["magnitude"],
+                    value(:low).load_connections["demand/1"]["magnitude"]],
+                "audited_status" => String[string(value(name).status)
+                                           for name in (:light, :heavy, :low)],
+                "loading_fractions" => value(:loading_fractions),
+                "evidence_names" => value(:evidence_names),
+                "evidence_status" => Dict(name => String.(string.(statuses))
+                    for (name, statuses) in value(:evidence_status)),
+            )
         else
             return
         end
