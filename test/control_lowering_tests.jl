@@ -15,7 +15,7 @@
     @test_throws UnsupportedFormulation lower_positive_policy(intent,
         VoltVarWattEncoding(volt_watt=ExactPWLGraph(),volt_var=LocalC2Formulation(.1)))
     ratings = InverterControlRatings(s_max=20e3,i_max=40.)
-    request = InverterControlRequest(p_available=10e3,q_scale=8e3)
+    request = InverterControlRequest(p_available=10e3,p_rated=10e3,q_scale=8e3)
     voltage = InverterControlMeasurement([215.0 + 0im,245cis(-2pi/3),252cis(2pi/3)])
     results = []
     for family in (SoftplusFormulation,LocalC2Formulation,AlgebraicFormulation)

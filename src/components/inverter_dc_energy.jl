@@ -6,6 +6,7 @@ function _validate_dc_energy_model(inv)
         return
     end
     inv.topology in (:THREE_LEG,:FOUR_LEG) || throw(ArgumentError("nonlinear DC energy currently requires a monolithic three/four-leg link"))
+    _spwm_half_rail_phases(inv) && throw(ArgumentError("nonlinear DC energy rails implement the centered-PWM hull; pwm_strategy=:SPWM is not supported"))
     inv.dc_source_r===nothing && inv.dc_source_l==0 ||
         throw(ArgumentError("nonlinear DC energy uses constant input power; a finite small-signal source branch is not supported"))
     inv.v_dc!==nothing && inv.c_dc!==nothing || throw(ArgumentError("nonlinear energy requires v_dc and c_dc"))
