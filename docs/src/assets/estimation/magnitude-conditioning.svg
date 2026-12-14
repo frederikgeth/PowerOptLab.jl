@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img" aria-labelledby="title desc">
+<title id="title">Conditioning of a voltage- and current-magnitude pair</title>
+<desc id="desc">As the voltage-current angle at bus b falls from 0.65 to 0.001 rad at a constant 40 A, the smallest singular value falls in proportion and the angle uncertainty rises in proportion.</desc>
+<rect width="960" height="400" fill="#ffffff"/>
+<style>.t{font:600 16px sans-serif;fill:#172033}.l{font:13px sans-serif;fill:#172033}.s{font:12px sans-serif;fill:#44506a}.g{stroke:#e5e7eb;stroke-width:1}</style>
+  <text x="480" y="28" text-anchor="middle" class="t">|V| and |I| lose information as the voltage and current come into phase</text>
+  <line class="g" x1="80.0" y1="60.0" x2="80.0" y2="330.0"/>
+  <text x="80.0" y="348.0" text-anchor="middle" class="s">1e-3</text>
+  <line class="g" x1="193.33333333333331" y1="60.0" x2="193.33333333333331" y2="330.0"/>
+  <text x="193.33333333333331" y="348.0" text-anchor="middle" class="s">1e-2</text>
+  <line class="g" x1="306.66666666666663" y1="60.0" x2="306.66666666666663" y2="330.0"/>
+  <text x="306.66666666666663" y="348.0" text-anchor="middle" class="s">1e-1</text>
+  <line class="g" x1="420.0" y1="60.0" x2="420.0" y2="330.0"/>
+  <text x="420.0" y="348.0" text-anchor="middle" class="s">1e0</text>
+  <line class="g" x1="80" y1="330.0" x2="420.0" y2="330.0"/>
+  <text x="72" y="334.0" text-anchor="end" class="s">1e-1</text>
+  <line class="g" x1="80" y1="240.00000000000003" x2="420.0" y2="240.00000000000003"/>
+  <text x="72" y="244.00000000000003" text-anchor="end" class="s">1e0</text>
+  <line class="g" x1="80" y1="150.0" x2="420.0" y2="150.0"/>
+  <text x="72" y="154.0" text-anchor="end" class="s">1e1</text>
+  <line class="g" x1="80" y1="60.0" x2="420.0" y2="60.0"/>
+  <text x="72" y="64.0" text-anchor="end" class="s">1e2</text>
+  <rect x="80" y="60.0" width="340.0" height="270.0" fill="none" stroke="#9ca3af"/>
+  <polyline fill="none" stroke="#0072B2" stroke-width="2.5" points="399.01,82.57 393.74,86.45 388.45,90.40 383.15,94.41 377.85,98.46 372.54,102.55 367.23,106.67 361.91,110.82 356.58,114.98 351.26,119.16 345.93,123.35 340.60,127.55 335.27,131.75 329.94,135.97 324.61,140.18 319.27,144.41 313.94,148.63 308.60,152.86 303.27,157.09 297.93,161.32 292.60,165.55 287.26,169.78 281.93,174.02 276.59,178.25 271.26,182.49 265.92,186.73 260.58,190.96 255.25,195.20 249.91,199.44 244.57,203.67 239.24,207.91 233.90,212.15 228.56,216.38 223.23,220.62 217.89,224.86 212.55,229.10 207.22,233.34 201.88,237.57 196.55,241.81 191.21,246.05 185.87,250.29 180.54,254.52 175.20,258.76 169.86,263.00 164.53,267.24 159.19,271.48 153.85,275.71 148.52,279.95 143.18,284.19 137.84,288.43 132.51,292.66 127.17,296.90 121.83,301.14 116.50,305.38 111.16,309.62 105.82,313.85 100.49,318.09 95.15,322.33 89.81,326.57 84.48,330.81"/>
+  <circle cx="399.01190894078405" cy="82.57309584950713" r="4" fill="#0072B2"/>
+  <circle cx="311.1350100883345" cy="150.8532528548941" r="4" fill="#0072B2"/>
+  <circle cx="197.81087500471648" cy="240.8056620804714" r="4" fill="#0072B2"/>
+  <circle cx="138.55136850963055" cy="287.8643121636082" r="4" fill="#0072B2"/>
+  <text x="250.0" y="50.0" text-anchor="middle" class="l">smallest singular value of HZ (whitened)</text>
+  <text x="250.0" y="368.0" text-anchor="middle" class="s">angle between V_b and the line current (rad)</text>
+  <line class="g" x1="560.0" y1="60.0" x2="560.0" y2="330.0"/>
+  <text x="560.0" y="348.0" text-anchor="middle" class="s">1e-3</text>
+  <line class="g" x1="673.3333333333334" y1="60.0" x2="673.3333333333334" y2="330.0"/>
+  <text x="673.3333333333334" y="348.0" text-anchor="middle" class="s">1e-2</text>
+  <line class="g" x1="786.6666666666666" y1="60.0" x2="786.6666666666666" y2="330.0"/>
+  <text x="786.6666666666666" y="348.0" text-anchor="middle" class="s">1e-1</text>
+  <line class="g" x1="900.0" y1="60.0" x2="900.0" y2="330.0"/>
+  <text x="900.0" y="348.0" text-anchor="middle" class="s">1e0</text>
+  <line class="g" x1="560" y1="330.0" x2="900.0" y2="330.0"/>
+  <text x="552" y="334.0" text-anchor="end" class="s">1e-5</text>
+  <line class="g" x1="560" y1="262.5" x2="900.0" y2="262.5"/>
+  <text x="552" y="266.5" text-anchor="end" class="s">1e-4</text>
+  <line class="g" x1="560" y1="195.0" x2="900.0" y2="195.0"/>
+  <text x="552" y="199.0" text-anchor="end" class="s">1e-3</text>
+  <line class="g" x1="560" y1="127.5" x2="900.0" y2="127.5"/>
+  <text x="552" y="131.5" text-anchor="end" class="s">1e-2</text>
+  <line class="g" x1="560" y1="60.0" x2="900.0" y2="60.0"/>
+  <text x="552" y="64.0" text-anchor="end" class="s">1e-1</text>
+  <rect x="560" y="60.0" width="340.0" height="270.0" fill="none" stroke="#9ca3af"/>
+  <polyline fill="none" stroke="#D55E00" stroke-width="2.5" points="879.01,272.02 873.74,268.18 868.45,264.48 863.15,260.87 857.85,257.35 852.54,253.90 847.23,250.50 841.91,247.15 836.58,243.83 831.26,240.54 825.93,237.27 820.60,234.01 815.27,230.78 809.94,227.55 804.61,224.33 799.27,221.12 793.94,217.92 788.60,214.72 783.27,211.53 777.93,208.34 772.60,205.15 767.26,201.96 761.93,198.77 756.59,195.59 751.26,192.41 745.92,189.23 740.58,186.04 735.25,182.86 729.91,179.68 724.57,176.50 719.24,173.32 713.90,170.14 708.56,166.97 703.23,163.79 697.89,160.61 692.55,157.43 687.22,154.25 681.88,151.07 676.55,147.89 671.21,144.71 665.87,141.54 660.54,138.36 655.20,135.18 649.86,132.00 644.53,128.82 639.19,125.64 633.85,122.47 628.52,119.29 623.18,116.11 617.84,112.93 612.51,109.75 607.17,106.57 601.83,103.39 596.50,100.22 591.16,97.04 585.82,93.86 580.49,90.68 575.15,87.50 569.81,84.32 564.48,81.15"/>
+  <circle cx="879.011908940784" cy="272.018328577459" r="4" fill="#D55E00"/>
+  <circle cx="791.1350100883345" cy="216.23775892313392" r="4" fill="#D55E00"/>
+  <circle cx="677.8108750047165" cy="148.6468339975094" r="4" fill="#D55E00"/>
+  <circle cx="618.5513685096305" cy="113.35168330587128" r="4" fill="#D55E00"/>
+  <text x="730.0" y="50.0" text-anchor="middle" class="l">standard deviation of the estimated angle of V_b (rad)</text>
+  <text x="730.0" y="368.0" text-anchor="middle" class="s">angle between V_b and the line current (rad)</text>
+  <text x="480" y="390" text-anchor="middle" class="s">Two-bus resistive feeder, 40 A throughout, sigma = 0.01 V and 0.01 A. Dots mark rows of the table on this page.</text>
+</svg>

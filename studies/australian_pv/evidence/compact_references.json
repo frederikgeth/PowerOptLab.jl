@@ -168,5 +168,5 @@
     }
   ],
   "description": "Fixed-size three/four-leg night references; full records restored from current.json",
-  "inputs_sha256": "893c7549cac8050557244ae35b4777ac8d26cfa892aebe603d559d707bd6eb13"
+  "inputs_sha256": "eef9d8dd7fe979c519e357b4561ab8add4ec0a11433dd307c0bb2a5c42c9c652"
 }

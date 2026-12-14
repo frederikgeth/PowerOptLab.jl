@@ -383,3 +383,75 @@ end
         end
     end
 end
+
+# Two-section feeder with complex impedance; buses b and c have one conductor.
+function stationarity_feeder()
+    parse_bmopf("""
+    {"bus":{"src":{"terminal_names":["1"]},"b":{"terminal_names":["1"]},"c":{"terminal_names":["1"]}},
+     "voltage_source":{"s":{"bus":"src","terminal_map":["1"],"v_magnitude":[230.0],"v_angle":[0.0]}},
+     "linecode":{"lc":{"R_series_1_1":0.5,"X_series_1_1":0.3}},
+     "line":{"l1":{"bus_from":"src","bus_to":"b","terminal_map_from":["1"],"terminal_map_to":["1"],"linecode":"lc","length":1.0},
+             "l2":{"bus_from":"b","bus_to":"c","terminal_map_from":["1"],"terminal_map_to":["1"],"linecode":"lc","length":1.0}}}
+    """; from_string=true)
+end
+
+@testset "Compiled SE: one precise meter does not loosen stationarity elsewhere" begin
+    # Standard deviations spanning six orders of magnitude. Bus b starts exactly
+    # at its precise reading and bus c 99 V (about 1 sigma) from its imprecise
+    # one, so the optimum is J = 0 and the start is not stationary. A test on a
+    # gradient normalized by a global Jacobian norm accepted the start.
+    m(kind, bus, value, sigma) =
+        Measurement(kind=kind, bus=bus, value=value, sigma=sigma, reference=nothing)
+    ms = [m(:vr, "b", 225.0, 1e-4), m(:vi, "b", -2.0, 1e-4),
+          m(:vr, "c", 220.0, 100.0), m(:vi, "c", -4.0, 100.0)]
+    s = compile_state_estimator(stationarity_feeder(), ms)
+    p = SEParameters(s, ms)
+    kb, kc = s.free_state_map[("b", "1")], s.free_state_map[("c", "1")]
+    nf = length(s.free_state_map)
+    x0 = zeros(2nf)
+    x0[kb], x0[nf + kb], x0[kc], x0[nf + kc] = 225.0, -2.0, 121.0, -4.0
+    for solver in (solve_compiled_state_estimator, solve_sparse_state_estimator,
+                   solve_ipopt_state_estimator)
+        r = solver(s, p, x0)
+        @test r.status == :converged_unique
+        @test r.state[kc] ≈ 220.0 atol=1e-3
+        @test solve_diagnostics(r).objective < 1e-8
+    end
+end
+
+@testset "Compiled SE: time series does not turn an unobserved guess into a prior" begin
+    # Only bus b is metered. Bus c is unobserved in every snapshot, so its value
+    # after snapshot 1 is the initial guess. Using it as a prior mean would
+    # report bus c as observed from snapshot 2 on.
+    m(value) = [Measurement(kind=:vr, bus="b", value=value, sigma=0.2, reference=nothing),
+                Measurement(kind=:vi, bus="b", value=-3.0, sigma=0.2, reference=nothing)]
+    s = compile_state_estimator(stationarity_feeder(), m(221.0))
+    p1, p2 = SEParameters(s, m(221.0)), SEParameters(s, m(221.5))
+    series = solve_time_series_state_estimator(s, [p1, p2],
+        initial_state_estimator(s, p1); previous_state_sigma=5.0)
+    @test series.status == :converged
+    @test all(r -> r.status == :converged_underobserved, series.snapshots)
+    @test series.priors[1] === nothing
+    kb = s.free_state_map[("b", "1")]
+    nf = length(s.free_state_map)
+    @test sort(series.priors[2].indices) == [kb, nf + kb]
+
+    # The prior is restored on return, and the stored one reproduces the
+    # snapshot's own diagnostics.
+    @test isempty(p2.prior_indices)
+    set_state_prior!(p2, series.priors[2])
+    d = observability_diagnostics(s, p2, series.snapshots[2].state)
+    @test d.observable_dimension == series.snapshots[2].observable_dimension
+    set_state_prior!(p2, nothing)
+
+    # With both buses metered the previous state is identified and every entry
+    # receives the prior.
+    full(value) = vcat(m(value), [Measurement(kind=:vr, bus="c", value=212.0, sigma=0.2, reference=nothing),
+                                  Measurement(kind=:vi, bus="c", value=-6.0, sigma=0.2, reference=nothing)])
+    s2 = compile_state_estimator(stationarity_feeder(), full(221.0))
+    q = [SEParameters(s2, full(221.0)), SEParameters(s2, full(221.5))]
+    series2 = solve_time_series_state_estimator(s2, q, initial_state_estimator(s2, q[1]);
+                                                previous_state_sigma=5.0)
+    @test series2.status == :converged
+    @test length(series2.priors[2].indices) == 2nf
+end

@@ -463,7 +463,7 @@ function _solve_ipopt_state_estimator(
     td = size(Z, 2)
     status =
         norm(ef.constraints) > ctol ? :constraint_not_satisfied :
-        _se_stationarity(H, Z' * (H' * ef.residual)) > optimality_tolerance ?
+        !_se_stationary(H, Z, ef.residual, optimality_tolerance; rtol = rank_rtol) ?
         :optimality_not_satisfied : od == td ? :converged_unique : :converged_underobserved
     if status in (:converged_unique, :converged_underobserved)
         status = _se_checked_status(s, p, xf, ef, H, C, Z, status; rank_rtol)

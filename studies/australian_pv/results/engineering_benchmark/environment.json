@@ -1,5 +1,5 @@
 {
-    "Manifest_sha256": "06357538076cd696d8c49c0d9e3458eaa44a5d9f3b4026c5499818a5a5940e60",
+    "Manifest_sha256": "16d715278750b58fa1faa32f7d8c5037536176545aad04429dbf387f15beb7c9",
     "operating_limits": {
         "dc_max_V": 765,
         "dc_min_V": 735,
@@ -63,7 +63,7 @@
         "src/components/devices.jl": "295ee2aed266b01165ccc0c1ea0238e7d22ed41d4a0fb5f77420d2d1792fe793",
         "src/formulations/cases.jl": "eb901e45c2db22d0d331292019446b2767673000a454a5262d6bce41a135b7fc",
         "src/formulations/control_intent.jl": "9429c437e8dea0ce4f50b227b7c5187395d28b404d127d0103a43805834b0664",
-        "src/problems/constrained_state_estimation.jl": "ee31a5c3c03721bf3670de7058de3a85f331d8640004cff0bac4e51bab38031b",
+        "src/problems/constrained_state_estimation.jl": "8504e43e43dddf7e6c1a79e34bce2d7f28035ee8d8f776cec002c16adb752413",
         "scripts/australian_pv/network_si_audit.py": "df49f67232767f8ec6eab6c5d3808f1a9f7138f04bd7dc8d982bde760d0f3a86",
         "src/components/advanced_inverter.jl": "4f10c72a29b17788a1c0752ccbe12a3c292ab7f6ae648f49e513d26aa2eda450",
         "src/formulations/error_tools.jl": "a4e6292df32cbaea08e25fecfa54f2e76a92b87c935ca8dca1ac05ed6ff4c1ff",
@@ -83,7 +83,7 @@
         "scripts/australian_pv/voltage_aware.jl": "2ed95ccccceee8d9d526f1971c7d74aaa6b71444fe46e9d01cdb8221588d64d6",
         "src/components/inverter_current_projection.jl": "6f37161ca071edcdcc240110d6651d6303282c6b535eab063b1448d66c4e0a9e",
         "src/components/inverter_solver_continuation.jl": "9d238b52a6d772ee7573d512e61548ae50172ddce7129d31b8eadc75f69c864c",
-        "src/problems/ipopt_state_estimation.jl": "fddb4830031f422b15d77fb3761814d46bf1b7643d753ccb13c135992be3c7b3",
+        "src/problems/ipopt_state_estimation.jl": "629fe0c90e6a69f0c24b71a0dde8d0b857fa9b5fa29bd0356d28e3601eef1b4b",
         "src/components/evse.jl": "dfafe56bccafa827a7c80088a57a20cc25493c389f811a6db4a80fce8333d047",
         "src/problems/state_estimation_measurements.jl": "63da160b4770de3690c589779493b1bd3700f0617fd00b04a23b8b2730191364",
         "src/components/inverter_controls.jl": "649615adc787acf5d1df491276cdf2fba684c3da3187a6f3139ee4f79ee68d54",
@@ -178,7 +178,7 @@
     "network_sha256": "11fea1394d2fcdc1a563b87b4c2928e1edea49555d43c99ecf1cd7d7470d9fd7",
     "fixture_limits": "declared",
     "git_status": "",
-    "git_revision": "d1b564fea576491bb5d303de83bf46b6c002bcbb",
+    "git_revision": "07a3e4ed30125cedc5ee487a509e54a8b4da7a3f",
     "scope": "matched physical/network limits and hardware; fixed-point PF and nonconvex local OPF; no global optimality, dynamic stability or regional conformity claim",
     "objectives": {
         "opf_vv_released": "maximum total POC active injection; Q free, local VV/VW commands released",
