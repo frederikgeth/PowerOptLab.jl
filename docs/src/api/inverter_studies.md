@@ -42,6 +42,7 @@ InverterControlNetworkFixedPointResult
 fixed_point_oracle
 finite_difference_jacobian
 screen_fixed_point_gain
+recommended_relaxation
 inverter_control_scaling_audit
 inverter_control_current_jacobian
 inverter_control_fixed_point_oracle

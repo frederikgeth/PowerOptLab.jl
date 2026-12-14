@@ -277,6 +277,31 @@ function screen_fixed_point_gain(
         1.0 - maximum_real_eigenvalue, alpha_max)
 end
 
+"""
+    recommended_relaxation(screen::FixedPointGainScreen) -> Float64
+
+Relaxation factor `min(1, alpha_max/2)` for the relaxed iteration
+``x⁺ = x + α(G(x) - x)``. For a single real loop eigenvalue ``λ < 1`` this is
+``1/(1-λ)``, which removes that mode in one step; for several or complex
+eigenvalues it is the midpoint of the locally contracting interval
+``(0, alpha_max)``. Capped at 1 so that a contracting Picard map is not
+over-relaxed. Throws when `alpha_max == 0` (some ``Re λ ≥ 1``): no relaxation
+contracts the map locally. A local screen, not a global convergence guarantee.
+"""
+function recommended_relaxation(screen::FixedPointGainScreen)
+    screen.alpha_max > 0 || throw(ArgumentError(
+        "no relaxation contracts this map locally (alpha_max = 0)"))
+    min(1.0, screen.alpha_max/2)
+end
+
+function _resolve_relaxation(relaxation)
+    alpha = relaxation isa FixedPointGainScreen ?
+        recommended_relaxation(relaxation) : Float64(relaxation)
+    isfinite(alpha) && 0 < alpha <= 1 || throw(ArgumentError(
+        "relaxation must lie in (0, 1]"))
+    alpha
+end
+
 function _phasor_state(values)
     vector = _real_state(values, "phasor state")
     length(vector) == 6 || throw(DimensionMismatch(
@@ -998,6 +1023,15 @@ dispatches. The returned plant additionally audits request DC availability and
 cannot publish or report convergence if it violates that bound. Raw MOI status
 remains available separately.
 
+`relaxation` (default 1, plain Picard) is a factor ``α ∈ (0, 1]`` for the
+relaxed sensed-voltage update ``x⁺ = x + α(G(x) - x)``, or a
+[`FixedPointGainScreen`](@ref) from [`inverter_control_loop_gain`](@ref) or
+[`screen_fixed_point_gain`](@ref), in which case
+[`recommended_relaxation`](@ref) chooses ``α`` from its `alpha_max`.
+Convergence is always tested on the unrelaxed defect ``‖G(x) - x‖`` and its
+current counterpart; `voltage_trajectory` records the relaxed iterates and,
+on convergence, the final map output.
+
 The result retains non-publishable final solves and cycling diagnostics. This
 is a quasi-static equilibrium comparison: it is not a dynamic stability or
 response-time simulation.
@@ -1014,10 +1048,12 @@ function solve_inverter_control_network_fixed_point(
         rtol::Real=1e-8,
         cycle_window::Integer=8,
         cycle_tolerance::Real=1e-7,
+        relaxation::Union{Real,FixedPointGainScreen}=1.0,
         s_base::Real=1e6,
         optimizer=Ipopt.Optimizer,
         verbose::Bool=false,
         solver_options=())
+    alpha = _resolve_relaxation(relaxation)
     max_iterations >= 1 || throw(ArgumentError(
         "max_iterations must be >= 1"))
     0 <= atol_voltage && isfinite(atol_voltage) || throw(ArgumentError(
@@ -1095,31 +1131,36 @@ function solve_inverter_control_network_fixed_point(
         residual_voltage = maximum(abs, next_voltage .- voltage)
         residual_current = maximum(abs,
             next_control.phase_current .- exact_control.phase_current)
-        push!(trajectory, _phasor_vector(next_voltage))
+        # Convergence tests the unrelaxed map defect ‖G(x) - x‖, so relaxation
+        # never loosens acceptance; the iterate itself is relaxed.
         if residual_voltage <= Float64(atol_voltage) + Float64(rtol) *
                 max(maximum(abs, voltage), maximum(abs, next_voltage), 1.0) &&
                 residual_current <= Float64(atol_current) + Float64(rtol) *
                 max(maximum(abs, exact_control.phase_current),
                     maximum(abs, next_control.phase_current), 1.0)
+            push!(trajectory, _phasor_vector(next_voltage))
             voltage = next_voltage
             exact_control = next_control
             converged = true
             break
         end
-        next_state = _phasor_vector(next_voltage)
+        relaxed_voltage = alpha == 1 ? next_voltage :
+            (1 - alpha) .* voltage .+ alpha .* next_voltage
+        push!(trajectory, _phasor_vector(relaxed_voltage))
+        next_state = _phasor_vector(relaxed_voltage)
         history_start = max(1, length(history) - cycle_window + 1)
         for index in history_start:length(history)
             if norm(next_state - history[index]) <= Float64(cycle_tolerance)
                 cycled = true
                 cycle_period = length(history) - index + 1
-                voltage = next_voltage
+                voltage = relaxed_voltage
                 exact_control = next_control
                 break
             end
         end
         cycled && break
         push!(history, next_state)
-        voltage = next_voltage
+        voltage = relaxed_voltage
     end
     final_bus = last_bus
     final_plant = last_plant === nothing ? nothing : _replay_availability_plant(last_plant,request.p_available)
@@ -1222,7 +1263,10 @@ Each replay requires passing plant/current SI reports and full-cycle rails.
 Virtual iteration probes do not impose request availability; every returned
 plant is additionally audited against it. `physical_feasibility(result)` returns
 the per-device reports. Check both `converged` and `solve.publishable` before
-using a result as an accepted controller equilibrium.
+using a result as an accepted controller equilibrium. `relaxation` relaxes the
+stacked fleet voltage state exactly as in
+[`solve_inverter_control_network_fixed_point`](@ref); a screen from
+[`controlled_inverter_fleet_loop_gain`](@ref) supplies `alpha_max`.
 """
 function solve_controlled_inverter_fleet_network_fixed_point(
         net::Dict{String,Any}, spec::ControlledInverterFleetSpec;
@@ -1234,11 +1278,13 @@ function solve_controlled_inverter_fleet_network_fixed_point(
         rtol::Real=1e-8,
         cycle_window::Integer=8,
         cycle_tolerance::Real=1e-7,
+        relaxation::Union{Real,FixedPointGainScreen}=1.0,
         s_base::Real=1e6,
         optimizer=Ipopt.Optimizer,
         verbose::Bool=false,
         selection_objective::Symbol=:loss,
         solver_options=())
+    alpha = _resolve_relaxation(relaxation)
     max_iterations >= 1 || throw(ArgumentError(
         "max_iterations must be >= 1"))
     0 <= atol_voltage && isfinite(atol_voltage) || throw(ArgumentError(
@@ -1344,7 +1390,6 @@ function solve_controlled_inverter_fleet_network_fixed_point(
             reduce(vcat, [collect(next_controls[id].phase_current .-
                 exact_controls[id].phase_current) for id in ids]))
         next_state = _fleet_voltage_state(next_voltage_by_id, ids)
-        push!(trajectory, next_state)
         voltage_threshold = Float64(atol_voltage) + Float64(rtol) *
             max(maximum(abs, _fleet_voltage_state(voltage_by_id, ids)),
                 maximum(abs, next_state), 1.0)
@@ -1355,11 +1400,19 @@ function solve_controlled_inverter_fleet_network_fixed_point(
                 for id in ids])), 1.0)
         if residual_voltage <= voltage_threshold &&
                 residual_current <= current_threshold
+            push!(trajectory, next_state)
             voltage_by_id = next_voltage_by_id
             exact_controls = next_controls
             converged = true
             break
         end
+        if alpha != 1
+            next_voltage_by_id = Dict{String,NTuple{3,ComplexF64}}(
+                id => (1 - alpha) .* voltage_by_id[id] .+ alpha .* next_voltage_by_id[id]
+                for id in ids)
+            next_state = _fleet_voltage_state(next_voltage_by_id, ids)
+        end
+        push!(trajectory, next_state)
         history_start = max(1, length(history) - cycle_window + 1)
         for index in history_start:length(history)
             if norm(next_state - history[index]) <= Float64(cycle_tolerance)
@@ -1463,6 +1516,7 @@ function solve_controlled_inverter_fleet_multistart(
         rtol::Real=1e-8,
         cycle_window::Integer=8,
         cycle_tolerance::Real=1e-7,
+        relaxation::Union{Real,FixedPointGainScreen}=1.0,
         s_base::Real=1e6,
         optimizer=Ipopt.Optimizer,
         verbose::Bool=false,
@@ -1495,7 +1549,8 @@ function solve_controlled_inverter_fleet_multistart(
             net, spec; smooth_result=smooth, initial_voltage=initial,
             max_iterations=max_iterations, atol_voltage=atol_voltage,
             atol_current=atol_current, rtol=rtol, cycle_window=cycle_window,
-            cycle_tolerance=cycle_tolerance, s_base=s_base, optimizer=optimizer,
+            cycle_tolerance=cycle_tolerance, relaxation=relaxation,
+            s_base=s_base, optimizer=optimizer,
             verbose=verbose, selection_objective=selection_objective,
             solver_options=solver_options)
         push!(results, result)

@@ -127,3 +127,31 @@ end
         ref=result.plant.p_poc
     end
 end
+
+@testset "DC energy: binding domain safeguards are reported" begin
+    inv=_energy_inv(dv2_max=nothing)
+    g=PowerOptLab._DC_ENERGY_SAFEGUARDS
+    # Jensen: center = mean(v²) ≥ mean(v)² = 1, so center_min cannot bind.
+    @test g.center_min < 1
+    # Push the energy amplitude as far as the stamp allows: the lowest bus
+    # sample reaches its 0.01·v_dc floor before the radius floor binds.
+    m=JuMP.Model(Ipopt.Optimizer);JuMP.set_silent(m)
+    er=JuMP.@variable(m,start=10.);ei=JuMP.@variable(m,start=0.)
+    JuMP.fix(ei,0.)
+    e=PowerOptLab._stamp_dc_energy!(m,inv,er,ei)
+    JuMP.@objective(m,Max,er/inv.v_dc)
+    JuMP.optimize!(m)
+    @test JuMP.is_solved_and_feasible(m)
+    h=(dc_energy=e,pwm_thermal_headroom=nothing,dre=nothing,dim=nothing)
+    @test "voltage_min" in PowerOptLab._dc_energy_active_safeguards(inv,h)
+    # An interior point reports nothing.
+    JuMP.fix(er,1.;force=true);JuMP.@objective(m,Min,0.);JuMP.optimize!(m)
+    @test JuMP.is_solved_and_feasible(m)
+    @test isempty(PowerOptLab._dc_energy_active_safeguards(inv,h))
+    # Solved plants carry the report.
+    r=allocate_inverter_services(_energy_inv(r_filter=.13225,x_filter=1.3225),
+        InverterControlRequest(p_available=5000.,p_rated=6000.,q_scale=6000.);
+        grid_voltage=_energy_bal(230.),reactive_request=-1800.,active_fraction=.7)
+    @test solve_status(r).publishable
+    @test r.allocation.plant.dc_energy_active_safeguards==String[]
+end

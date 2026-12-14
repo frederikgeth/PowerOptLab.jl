@@ -2393,6 +2393,17 @@ function extract_device(controlled::ControlledDevice{<:AdvancedInverter},
         converter_terminal=_extract_converter_terminal(handles.plant,status))
 end
 
+_validate_exact_smooth_tolerance(t)=!isnan(t) && t>=0 || throw(ArgumentError(
+    "exact_smooth_current_tolerance must be >= 0 (Inf leaves it out of the gate)"))
+
+# Opt-in publication gate on the exact-vs-smooth controller current residual. A
+# NaN residual means the solve was already unpublishable; the report is unchanged.
+function _gate_exact_smooth_residual(report,residual,tolerance)
+    isfinite(tolerance) && isfinite(residual) || return report
+    _extend_inverter_feasibility(report,[_inverter_limit_check(
+        "exact_smooth_current_residual",:A,residual,0.,Float64(tolerance))])
+end
+
 """Result of [`solve_controlled_inverter`](@ref)."""
 struct ControlledInverterResult <: AbstractSolveResult
     termination_status::String
@@ -2459,8 +2470,15 @@ remain unchanged.
 law **at the smooth model's own solved operating point**, using the same solved
 plant phasors for both. It therefore bounds the smoothing error of the
 controller algebra, not the distance between the exact-law and smooth-law
-network equilibria; an independent fixed-point oracle is still outstanding
-research work.
+network equilibria; [`solve_inverter_control_network_fixed_point`](@ref) is
+the plant-backed exact-law equilibrium comparison.
+
+`exact_smooth_current_tolerance` (A, default `Inf`) adds that residual to the
+publication gate: a finite value appends an `exact_smooth_current_residual`
+check to the physical report, and a residual above it makes the result
+unpublishable. The default leaves it out of the gate because the smooth law is
+the modeled controller, and its acceptable distance from the nonsmooth law is a
+study choice that scales with the smoothing widths and the device current.
 """
 function solve_controlled_inverter(
         net::Dict{String,Any},
@@ -2471,8 +2489,10 @@ function solve_controlled_inverter(
         optimizer=Ipopt.Optimizer,
         verbose::Bool=false,
         selection_objective::Symbol=:loss,
-        solver_options=(),rail_refinement::Bool=true,initialization::Symbol=:automatic)
+        solver_options=(),rail_refinement::Bool=true,initialization::Symbol=:automatic,
+        exact_smooth_current_tolerance::Real=Inf)
     _validate_inverter_initialization(initialization)
+    _validate_exact_smooth_tolerance(exact_smooth_current_tolerance)
     selection_objective in (:loss, :zero) || throw(ArgumentError(
         "selection_objective must be :loss or :zero"))
     per_unit || throw(ArgumentError(
@@ -2517,17 +2537,20 @@ function solve_controlled_inverter(
     attempt=_inverter_numerical_attempt(m,status,initialization,selection_objective,
         extracted.plant.physical_feasibility.passed)
     attempts=seed.continue_final ? (seed.attempts...,attempt) : seed.attempts
-    plant=merge(extracted.plant,(numerical_attempts=attempts,))
+    report=_gate_exact_smooth_residual(extracted.plant.physical_feasibility,
+        residual,exact_smooth_current_tolerance)
+    plant=merge(extracted.plant,(numerical_attempts=attempts,physical_feasibility=report))
     solved=ControlledInverterResult(string(outcome.termination_status),
                                     plant, extracted.control,
                                     extracted.converter_terminal,
                                     grid_current,
                                     exact_control, residual, result["bus"],
-                                    _physical_solve_status(status,extracted.plant.physical_feasibility))
+                                    _physical_solve_status(status,report))
     if initialization===:automatic && _inverter_numerical_restart(status,solver_options)
         # Rebuild cold: failed primals/duals never become continuation starts.
         retry=solve_controlled_inverter(net,controlled,request;per_unit,s_base,optimizer,verbose,
-            selection_objective,solver_options,rail_refinement,initialization=:consistent)
+            selection_objective,solver_options,rail_refinement,initialization=:consistent,
+            exact_smooth_current_tolerance)
         retry_plant=merge(retry.plant,(numerical_attempts=(attempts...,retry.plant.numerical_attempts...),))
         return ControlledInverterResult(retry.termination_status,retry_plant,retry.control,
             retry.converter_terminal,retry.grid_phase_current,retry.exact_control,

@@ -203,17 +203,21 @@ function _controlled_inverter_result(
         handles::_ControlledHandles,
         status::SolveStatus,
         outcome::SolveOutcome,
-        bus::AbstractDict)
+        bus::AbstractDict;
+        exact_smooth_current_tolerance::Real=Inf)
     extracted = extract_device(controlled, handles, status)
     grid_current = _extract_grid_current(handles.plant, status)
     exact_control = status.publishable ? _exact_control_at_solution(
         controlled, request, extracted, grid_current) : extracted.control
     residual = status.publishable ? maximum(abs,
         exact_control.phase_current .- extracted.control.phase_current) : NaN
+    report = _gate_exact_smooth_residual(extracted.plant.physical_feasibility,
+        residual, exact_smooth_current_tolerance)
     ControlledInverterResult(
-        string(outcome.termination_status), extracted.plant, extracted.control,
+        string(outcome.termination_status),
+        merge(extracted.plant, (physical_feasibility=report,)), extracted.control,
         extracted.converter_terminal, grid_current, exact_control, residual,
-        bus, _physical_solve_status(status,extracted.plant.physical_feasibility))
+        bus, _physical_solve_status(status,report))
 end
 
 function _network_without_replaced_ibrs(result::AbstractDict,
@@ -246,6 +250,10 @@ cost to select dispatchable *unselected* devices; it should only be used when
 that economic objective is part of the intended snapshot. The smooth nonlinear
 formulation currently requires `per_unit=true` and `pwm_strategy=:NONE`.
 
+`exact_smooth_current_tolerance` (A, default `Inf`) gates every device's
+exact-vs-smooth current residual as in [`solve_controlled_inverter`](@ref); one
+device above it makes the fleet result unpublishable.
+
 `result.devices[id]` is authoritative for replaced IBRs. To prevent accidental
 comparison with unused native placeholder currents, selected identifiers are
 removed from `result.network["ibr"]`; that dictionary contains only unselected
@@ -259,8 +267,10 @@ function solve_controlled_inverter_fleet(
         optimizer=Ipopt.Optimizer,
         verbose::Bool=false,
         selection_objective::Symbol=:loss,
-        solver_options=(),rail_refinement::Bool=true,initialization::Symbol=:automatic)
+        solver_options=(),rail_refinement::Bool=true,initialization::Symbol=:automatic,
+        exact_smooth_current_tolerance::Real=Inf)
     _validate_inverter_initialization(initialization)
+    _validate_exact_smooth_tolerance(exact_smooth_current_tolerance)
     selection_objective in (:loss, :zero, :network_cost) || throw(ArgumentError(
         "selection_objective must be :loss, :zero, or :network_cost"))
     per_unit || throw(ArgumentError(
@@ -326,7 +336,7 @@ function solve_controlled_inverter_fleet(
     for id in sort!(collect(keys(spec.devices)))
         devices[id] = _controlled_inverter_result(
             spec.devices[id], spec.requests[id], handles[id], status, outcome,
-            bus)
+            bus; exact_smooth_current_tolerance)
     end
     network = _network_without_replaced_ibrs(
         extracted_network, keys(spec.devices))
@@ -343,7 +353,8 @@ function solve_controlled_inverter_fleet(
         BMOPFTools.opf_build_manifest(ctx), fleet_status)
     if initialization===:automatic && _inverter_numerical_restart(status,solver_options)
         retry=solve_controlled_inverter_fleet(net,spec;per_unit,s_base,optimizer,verbose,
-            selection_objective,solver_options,rail_refinement,initialization=:consistent)
+            selection_objective,solver_options,rail_refinement,initialization=:consistent,
+            exact_smooth_current_tolerance)
         retry.network["numerical_attempts"]=(network["numerical_attempts"]...,retry.network["numerical_attempts"]...)
         return retry
     end

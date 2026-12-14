@@ -46,6 +46,19 @@ rebuilds the physical plant at every exact controller iterate with the selected
 converter- or grid-side current fixed. A non-publishable plant solve is
 retained as an equilibrium failure; it is not converted into a false
 convergence result.
+
+Both plant-backed routines take `relaxation`, which updates the sensed voltage
+as ``x^+ = x + α(F(x)-x)``. Pass a number in ``(0, 1]`` or a loop-gain screen;
+for a screen, `recommended_relaxation` picks ``α = \min(1, α_{max}/2)``. For a
+single real loop eigenvalue ``λ``, that is ``1/(1-λ)``, which removes the mode
+in one step. Convergence is tested on the unrelaxed defect, as in
+`fixed_point_oracle`, and `voltage_trajectory` records the relaxed iterates.
+
+```julia
+screen = inverter_control_loop_gain(controller, measurement, request, ratings, Z)
+result = solve_inverter_control_network_fixed_point(
+    net, controlled, request; relaxation=screen)
+```
 The returned and iterated voltages use the controller's declared sensing
 reference: phase-to-neutral when `neutral` is present, otherwise
 phase-to-ground.
@@ -154,8 +167,10 @@ factor ``α`` for which ``x^+ = x + α(F(x)-x)`` is locally contractive,
 ``\min_i 2\Re(1-λ_i)/|1-λ_i|^2`` (zero when some ``\Re λ_i \ge 1``). The
 relaxed iteration is a better proxy for a filtered or rate-limited firmware
 update than the unrelaxed Picard screen; a spectral radius above one with a
-positive `continuous_time_margin` means that small update steps still converge. These are
-local numerical screens, not certificates for a nonlinear or hybrid controller.
+positive `continuous_time_margin` means that small update steps still converge.
+`recommended_relaxation(screen)` turns `alpha_max` into a step for the
+plant-backed fixed points. These are local numerical screens, not certificates
+for a nonlinear or hybrid controller.
 
 For a four-leg controller adapter, the state is six real rectangular
 coordinates in declared a-b-c order:

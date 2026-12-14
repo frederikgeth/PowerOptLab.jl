@@ -139,6 +139,14 @@ full primitive/LCL filter and independently audited against hardware, source,
 volt-watt and current-command limits. Publication also requires convergence of
 the voltage/current map and successful local allocation stages.
 
+For three-leg sequence control the equilibrium audit checks the requested
+service as well as the delivered one. The control law is reevaluated at the
+equilibrium sensed voltage, and the allocation must have been solved for that
+Q request and I₂ request (`equilibrium_Q_request`, `equilibrium_I2_request`).
+Delivered Q must lie in the request's ray (`equilibrium_Q_ray`, within-request
+mode) and must equal the Q reached by the first, Q-tracking stage
+(`equilibrium_Q_priority`), so the P and I₂ stages did not trade Q away.
+
 Native zero-equality rows are checked in SI with physical tolerances independent
 of the power base. This residual audit evaluates registered model rows; it is
 not an independent circuit implementation or an independent audit of all native
@@ -377,7 +385,12 @@ DPWM, THIPWM, and strategy-dependent neutral-inductor validation.
 
 The `exact_smooth_current_residual` evaluates both control laws at the smooth
 model's solved operating point. It measures controller-algebra smoothing error
-at that point, rather than the difference between two network equilibria.
+at that point, rather than the difference between two network equilibria. It
+is outside the publication gate by default, because the smooth law is the
+modeled controller and an acceptable smoothing error is a study choice. Pass
+`exact_smooth_current_tolerance` (A) to `solve_controlled_inverter` or
+`solve_controlled_inverter_fleet` to gate it; the report then carries an
+`exact_smooth_current_residual` check.
 
 A separate calculation is available through
 [`solve_inverter_control_network_fixed_point`](@ref) and
@@ -389,7 +402,11 @@ inverters. The default initial voltage comes from the smooth controlled solve;
 other initial voltages can be supplied.
 
 The routines return voltage and current residuals, convergence and cycling
-information, and the status of the final plant solve. The
+information, and the status of the final plant solve. A steep local law on a
+weak feeder can give a loop eigenvalue below −1, where plain Picard iteration
+oscillates with growing amplitude. The `relaxation` keyword then relaxes the
+sensed-voltage update; `test/fixed_point_relaxation_tests.jl` covers such a
+case, which diverges unrelaxed and converges at ``α = 0.4``. The
 [closed-loop comparison guide](closed_loop_evidence.md) describes these results,
 network sensitivities and comparisons across initial states. Regression tests
 in `test/closed_loop_evidence_tests.jl` cover single-inverter and fleet cases,

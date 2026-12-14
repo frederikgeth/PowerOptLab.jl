@@ -144,7 +144,8 @@ end
 
 # Integrate exact centered-PWM events, not sampled gate states or harmonics.
 # AC is the lossless inductive carrier response. DC uses frozen leg currents.
-# Neither result is a complete coupled switched-circuit solution.
+# Neither result is a complete coupled switched-circuit solution. Used as the
+# event-level oracle in scripts/australian_pv/prepare_engineering_domain.jl.
 function _carrier_event_ripple(duties,bus,leg_current,geometry,period,capacitance)
     length(duties)==length(leg_current)==size(geometry.gate_map,2) ||
         throw(DimensionMismatch("carrier leg dimensions differ"))

@@ -63,12 +63,23 @@ function dc_link_energy_diagnostics(inv;converter_voltage,converter_current)
         capacitor_lf_rms_A=sqrt(state.capacitor_lf_sq)))
 end
 
+# Domain safeguards of the nonlinear energy stamp. They keep square roots and
+# the energy radius away from zero at infeasible interior-point trial points;
+# they are not device ratings. Voltages are per unit of v_dc, the energy
+# center and radius per unit of v_dc². The sampled cycle mean forces
+# center = mean(v²) ≥ mean(v)² = 1, so `center_min` never binds. The others can,
+# and `_dc_energy_active_safeguards` reports a solution that sits on one: the
+# solution is then optimal only within this narrower domain.
+const _DC_ENERGY_SAFEGUARDS=(center_min=.5,center_max=3.,voltage_min=.01,
+    radius_min=.01,pwm_ripple_max=.99)
+
 function _stamp_dc_energy!(m,inv,er,ei;switching_reserve=0.)
-    v=inv.v_dc;n=64
-    center=JuMP.@variable(m,lower_bound=.5,upper_bound=3.,start=1.,base_name="dc_energy_center_$(inv.id)")
-    radius=JuMP.@variable(m,lower_bound=.01,start=1.,base_name="dc_energy_radius_$(inv.id)")
+    v=inv.v_dc;n=64;g=_DC_ENERGY_SAFEGUARDS
+    center=JuMP.@variable(m,lower_bound=g.center_min,upper_bound=g.center_max,start=1.,base_name="dc_energy_center_$(inv.id)")
+    radius=JuMP.@variable(m,lower_bound=g.radius_min,start=1.,base_name="dc_energy_radius_$(inv.id)")
     JuMP.@constraint(m,radius^2==center^2-4*(er^2+ei^2)/v^2)
-    samples=JuMP.@variable(m,[1:n],lower_bound=.01,start=1.,base_name="dc_voltage_$(inv.id)")
+    samples=JuMP.@variable(m,[1:n],lower_bound=g.voltage_min,start=1.,base_name="dc_voltage_$(inv.id)")
+    lifts=Any[samples...]
     for k in 1:n
         th=2pi*(k-1)/n
         JuMP.@constraint(m,samples[k]^2==center+2/v*(er*cos(2th)-ei*sin(2th)))
@@ -88,13 +99,14 @@ function _stamp_dc_energy!(m,inv,er,ei;switching_reserve=0.)
     end
     low=high=nothing
     if inv.pwm_strategy!==:NONE
-        low=JuMP.@variable(m,lower_bound=.01,start=1.,base_name="dc_pwm_lower_$(inv.id)")
-        high=JuMP.@variable(m,lower_bound=.01,start=1.,base_name="dc_pwm_upper_$(inv.id)")
+        low=JuMP.@variable(m,lower_bound=g.voltage_min,start=1.,base_name="dc_pwm_lower_$(inv.id)")
+        high=JuMP.@variable(m,lower_bound=g.voltage_min,start=1.,base_name="dc_pwm_upper_$(inv.id)")
+        push!(lifts,low,high)
         padding=sqrt(er^2+ei^2+_PWM_ALLOCATION_BUS_EPS^2)
         JuMP.@constraint(m,low^2==center-2padding/v)
         JuMP.@constraint(m,high^2==center+2padding/v)
         if inv.pwm_dc_voltage_envelope
-            JuMP.@constraint(m,low-switching_reserve/v>=.01)
+            JuMP.@constraint(m,low-switching_reserve/v>=g.voltage_min)
             low=low-switching_reserve/v;high=high+switching_reserve/v
             # Use the positive voltage lifts directly. Squared small energy
             # gaps become nearly dependent at symmetric, tight voltage bands.
@@ -106,7 +118,7 @@ function _stamp_dc_energy!(m,inv,er,ei;switching_reserve=0.)
         end
     end
     (center=center,radius=radius,er=er,ei=ei,real2=real2,imag2=imag2,pwm_min=low,pwm_max=high,
-        switching_reserve=switching_reserve)
+        switching_reserve=switching_reserve,lifts=lifts)
 end
 
 function _stamp_dc_energy_rail!(m,inv,ur,ui,energy,theta)
@@ -114,7 +126,8 @@ function _stamp_dc_energy_rail!(m,inv,ur,ui,energy,theta)
     if inv.pwm_dc_voltage_envelope
         # A positive lift avoids square-root domain failures at infeasible NLP
         # trial points. These rows also apply to adaptive separating cuts.
-        bus=JuMP.@variable(m,lower_bound=.01,start=1.,base_name="dc_carrier_rail_$(inv.id)")
+        bus=JuMP.@variable(m,lower_bound=_DC_ENERGY_SAFEGUARDS.voltage_min,start=1.,base_name="dc_carrier_rail_$(inv.id)")
+        push!(energy.lifts,bus)
         JuMP.@constraint(m,bus^2==energy.center+
             2/inv.v_dc*(energy.er*cos(2theta)-energy.ei*sin(2theta)))
         rail=inv.m_max*(bus-energy.switching_reserve/inv.v_dc)
@@ -221,4 +234,26 @@ function _dc_carrier_rail_margin(inv,u,state,reserve;atol=1e-6)
     (lower_V=minimum(r.bound.lower for r in results),upper_V=results[index].bound.upper,
         angle_rad=results[index].bound.angle,branch=results[index].name,
         converged=all(r.bound.converged for r in results),evaluations=sum(r.bound.evaluations for r in results))
+end
+
+# Names of the `_DC_ENERGY_SAFEGUARDS` the solved point sits on (relative
+# tolerance `rtol`). Empty for the linearized model without a PWM ripple domain.
+function _dc_energy_active_safeguards(inv,h;rtol=1e-6)
+    active=String[];g=_DC_ENERGY_SAFEGUARDS
+    at(x,b)=abs(x-b)<=rtol*max(1.,abs(b))
+    e=h.dc_energy
+    if e!==nothing
+        center=JuMP.value(e.center)
+        at(center,g.center_min) && push!(active,"center_min")
+        at(center,g.center_max) && push!(active,"center_max")
+        at(JuMP.value(e.radius),g.radius_min) && push!(active,"radius_min")
+        any(at(JuMP.value(x),g.voltage_min) for x in e.lifts) && push!(active,"voltage_min")
+        e.pwm_min!==nothing && inv.pwm_dc_voltage_envelope &&
+            at(JuMP.value(e.pwm_min),g.voltage_min) && push!(active,"voltage_min")
+    end
+    if h.pwm_thermal_headroom!==nothing && h.dre!==nothing
+        ratio=hypot(JuMP.value(h.dre),JuMP.value(h.dim))/inv.v_dc
+        at(ratio,g.pwm_ripple_max) && push!(active,"pwm_ripple_max")
+    end
+    unique!(active)
 end
