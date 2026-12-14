@@ -4,7 +4,6 @@
 
 using Test
 using LinearAlgebra
-using Printf
 using PowerOptLab
 using BMOPFTools: parse_bmopf, solve_pf
 
@@ -65,8 +64,23 @@ end
 using .SEDocNumbers: two_section, one_section, four_wire, VB, VC, state, meter,
     rectangular, diagnose, magnitude_pair
 
-fmt(x, d) = @sprintf("%.*f", d, x)
-sci(x) = @sprintf("%.2e", x)
+# Fixed and scientific formatting as printed on the pages, without Printf
+# (not a test dependency). Values rounding to zero print without a sign.
+function fmt(x, d)
+    n = round(Int, abs(x) * 10^d)
+    sign = (n != 0 && x < 0) ? "-" : ""
+    whole, frac = divrem(n, 10^d)
+    d == 0 ? "$sign$whole" : "$sign$whole." * lpad(frac, d, '0')
+end
+function sci(x, d=2)
+    x == 0 && return fmt(0.0, d) * "e+00"
+    e = floor(Int, log10(abs(x)))
+    m = round(x / 10.0^e; digits=d)
+    abs(m) >= 10 && (m /= 10; e += 1)
+    fmt(m, d) * "e" * (e < 0 ? "-" : "+") * lpad(abs(e), 2, '0')
+end
+# Three significant figures in plain notation, for numbers from 1 to 999.
+sig3(x) = fmt(x, max(0, 2 - floor(Int, log10(abs(round(x; sigdigits=3))))))
 
 @testset "Docs numbers: observability page" begin
     # Redundancy is not observability.
@@ -192,9 +206,9 @@ end
         d = observability_diagnostics(s, p, x)
         @test fmt(abs(angle(V) - phi), 4) == gap
         @test sci(d.min_singular) == smin
-        @test @sprintf("%.3g", d.condition_number) == cond
+        @test sig3(d.condition_number) == cond
         J = [-imag(V)/abs(V)^2 real(V)/abs(V)^2]
-        @test @sprintf("%.1e", sqrt(derived_covariance(s, p, x, J)[1, 1])) == sd
+        @test sci(sqrt(derived_covariance(s, p, x, J)[1, 1]), 1) == sd
     end
     s, p, x = magnitude_pair(40.0 + 0.0im)
     @test observability_diagnostics(s, p, x).unobservable_dimension == 1
