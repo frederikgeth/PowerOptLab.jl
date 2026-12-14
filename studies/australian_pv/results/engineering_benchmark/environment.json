@@ -1,5 +1,5 @@
 {
-    "Manifest_sha256": "16d715278750b58fa1faa32f7d8c5037536176545aad04429dbf387f15beb7c9",
+    "Manifest_sha256": "06357538076cd696d8c49c0d9e3458eaa44a5d9f3b4026c5499818a5a5940e60",
     "operating_limits": {
         "dc_max_V": 765,
         "dc_min_V": 735,
@@ -43,9 +43,9 @@
         "scripts/australian_pv/prepare.jl": "7d7596dc22eca47c17bdc831ba5db56bfffbe75159eec4065fd4275c4f589fe8",
         "src/algorithms/pade.jl": "c0d89a18564a94f08b11098689371b705f313ffd9aecc71e3537422d2b772c29",
         "src/components/generator_data.jl": "3caa922fc4941205fef9e17f48b8cb8b5d834d84f155509cbc84ce77deea6af8",
-        "src/algorithms/operability_continuation.jl": "a27fc6f1a7d6741858e3f38482a165f5628e72944d5c3ab26018861fc0f245e5",
+        "src/algorithms/operability_continuation.jl": "dfbd1590e17a919f105cad1a7f8bd4278c0c91952929f5050436195ba793159c",
         "src/contracts.jl": "9d09adcd53e2e27fa4eedcd7976d95c391f2eb5b3bd3861d3ad054a23de7c95b",
-        "src/problems/operability.jl": "7b7f12cff1e1feb2948befbbc333d91c0d30d46ac3c39fefd0ee20a25146d04e",
+        "src/problems/operability.jl": "0c7912033fb6e31b69c4671f2ae8a86e94c640c57e4ca6ba845a6243c196858d",
         "src/problems/state_estimation_support.jl": "79778517f9268ef65b7fb1313a2511272ec17fe2ec9ad67ee4badb144d897264",
         "src/algorithms/helm.jl": "6b3c421ba4651041922f31798cb8dda665e100c318d73e32c3547cfab3cad48b",
         "scripts/australian_pv/engineering_records.jl": "0feb626aa06cf1e0ee42b9d1f05b8e2e46d2a82685951338c3d529060728f96a",
@@ -177,8 +177,8 @@
     "cpu": "Apple M4 Max",
     "network_sha256": "11fea1394d2fcdc1a563b87b4c2928e1edea49555d43c99ecf1cd7d7470d9fd7",
     "fixture_limits": "declared",
-    "git_status": " D studies/australian_pv/results/engineering_benchmark/agreement.json\n D studies/australian_pv/results/engineering_benchmark/cases.csv\n D studies/australian_pv/results/engineering_benchmark/devices.csv\n D studies/australian_pv/results/engineering_benchmark/environment.json\n D studies/australian_pv/results/engineering_benchmark/rated_capability.csv\n D studies/australian_pv/results/engineering_benchmark/summary.json\n D studies/australian_pv/results/engineering_benchmark_legacy_fixture/cases.csv\n D studies/australian_pv/results/engineering_boundary_emt/comparison.csv\n D studies/australian_pv/results/engineering_domain_summary.csv\n",
-    "git_revision": "3ab378fe30f7612cded816bc4eaf6d051df2202e",
+    "git_status": "",
+    "git_revision": "d1b564fea576491bb5d303de83bf46b6c002bcbb",
     "scope": "matched physical/network limits and hardware; fixed-point PF and nonconvex local OPF; no global optimality, dynamic stability or regional conformity claim",
     "objectives": {
         "opf_vv_released": "maximum total POC active injection; Q free, local VV/VW commands released",
