@@ -1,21 +1,21 @@
 # Likelihood, loss, and priors
 
-With measurement rows only, both estimators in this package implement the
-**constrained maximum-likelihood estimate for independent Gaussian additive
-errors**. They do not use squares merely because squares are convenient. This
-statement is conditional on the probability model, however; adding a genuine
-state prior changes the statistical interpretation to maximum a posteriori
-(MAP), and using the same objective under a misspecified likelihood is better
-described as weighted nonlinear least squares or quasi-likelihood.
+This page is for readers who need to state what an estimate means
+statistically, or who want to use an error model other than the Gaussian.
+With measurement rows only, both estimators compute the constrained
+maximum-likelihood estimate for independent, zero-mean Gaussian errors. With a
+state prior, the estimate is maximum a posteriori (MAP). When the errors are
+not Gaussian, the same objective is a weighted nonlinear least-squares fit, and
+its covariance and residual tests need separate justification.
 
-The distinction is not pedantic. It determines what ``\sigma`` means, what the
-objective is allowed to be, what the residuals can be tested against, and which
-of the two engines can represent a given error model at all.
+The probability model decides what ``\sigma`` means, which objectives are
+allowed, what the residuals can be tested against, and which estimator can
+represent a given error model.
 
-## Weighted least squares is a corollary, not a definition
+## Weighted least squares as maximum likelihood
 
 Given measurements ``z_j`` with independent errors distributed as ``f_j``, the
-most likely state maximises the likelihood, or equivalently minimises the
+most likely state maximizes the likelihood, or equivalently minimizes the
 negative log-likelihood:
 
 ```math
@@ -29,26 +29,25 @@ Substitute a zero-mean Gaussian, ``f_j = \mathcal N(0, \sigma_j^2)``:
 -\log f_j(r_j) = \frac{r_j^2}{2\sigma_j^2} + \log\bigl(\sigma_j\sqrt{2\pi}\bigr)
 ```
 
-The additive term does not depend on ``x``, so it drops, and what remains is
+The additive term does not depend on ``x``. Dropping it leaves
 
 ```math
 \min_x \sum_j \frac{\bigl(z_j - h_j(x)\bigr)^2}{\sigma_j^2}
 ```
 
-— weighted least squares. Thus WLS is the exact MLE under the independent
-Gaussian additive-error model above. That does not make WLS invalid whenever
-errors are non-Gaussian: under weaker moment assumptions it can still be used as
-a generalized/quasi-least-squares estimator, but its finite-sample likelihood,
-covariance, and residual-test interpretations no longer follow automatically.
+which is weighted least squares (WLS). WLS is therefore the maximum-likelihood
+estimate under independent Gaussian additive errors. Under weaker moment
+assumptions WLS remains a usable estimator, but its likelihood, covariance and
+residual-test interpretations do not follow automatically.
 When a Gaussian model *is* asserted, the weight ``1/\sigma_j^2`` is an inverse
 variance rather than a preference score.
 
-This is why the [shared assumptions](index.md#What-both-of-them-assume) put the
+This is why the [shared assumptions](index.md#Assumptions-behind-every-estimate) put the
 error model first. Under the Gaussian model, `sigma` specifies the likelihood variance. In a
 least-squares fit without that distributional assumption, it specifies the
 measurement weighting.
 
-## What each distribution turns into
+## Error distributions and their objectives
 
 | Error distribution | ``-\log f`` (up to constants) | Objective form | Classical name |
 |---|---|---|---|
@@ -61,19 +60,21 @@ measurement weighting.
 
 The first two rows are additive residual models. Positive- or bounded-support
 families are usually models for the pseudo-measured quantity itself, not for a
-zero-centred additive residual; writing every row as ``f(z-h(x))`` would be the
-wrong model for them. Reading the first two rows the other way round: an
-``\ell_2`` likelihood fit asserts Gaussian residuals, while an ``\ell_1``
-likelihood fit asserts Laplace residuals. Neither is a neutral choice of norm.
+zero-centered additive residual; writing every row as ``f(z-h(x))`` would be the
+wrong model for them. Read in reverse, the first two rows say that an
+``\ell_2`` fit, interpreted as a likelihood, asserts Gaussian residuals and an
+``\ell_1`` fit asserts Laplace residuals. Neither is a neutral choice of norm.
+Mixture models of load pseudo-measurements are studied by Singh, Pal and Jabr
+(2010); non-Gaussian estimation in power systems more broadly by Mínguez,
+Conejo and Hadi (2008).
 
-## What the contract on distributions actually is
+## Requirements on an error model
 
-It is tempting to say the only requirement is "a maximum-likelihood estimate
-exists". That is close to right for a general nonlinear-programming
-formulation, and **not** right for this package's second estimator. The two
-engines have genuinely different contracts.
+For a general nonlinear-programming formulation the main requirement is that
+a maximum-likelihood estimate exists and the solver can reach it. The compiled
+estimator's algorithms add a stronger requirement.
 
-### For an NLP formulation (the JuMP/Ipopt path)
+### In a general NLP formulation
 
 The objective is whatever expression you write, so the requirements are those
 of the solver and of the estimator being well posed:
@@ -87,46 +88,45 @@ of the solver and of the estimator being well posed:
    through an exact reformulation — see the next section.
 3. **Attainment.** The minimum must exist. Likelihoods that are unbounded above
    (mixtures with a free variance collapsing onto a point) have no MLE to find.
-4. **Log-concavity is optional but valuable for optimisation.** It makes
-   ``-\log f`` convex *in the modelled random variable* and would give a convex
+4. **Log-concavity helps optimization but is not required.** It makes
+   ``-\log f`` convex *in the modeled random variable* and would give a convex
    objective if the measurement map and feasible set were convex. It does not
    imply robustness: the Gaussian is log-concave, yet its linear score gives
    least squares an unbounded influence function.
 
-So: smooth on the represented domain, with a finite attained optimum.
-Log-concavity improves objective geometry; bounded influence and resistance to
-contamination are separate statistical properties.
+In short: smooth on the represented domain, with a finite attained optimum.
+Log-concavity improves the objective's geometry; bounded influence and
+resistance to contamination are separate statistical properties (Huber and
+Ronchetti, 2009).
 
-### For the Gauss–Newton / Hachtel engine
+### In the Gauss–Newton and Hachtel solvers
 
-Much stricter, and this is structural rather than a missing feature.
 [`solve_compiled_state_estimator`](@ref) and
-[`solve_sparse_state_estimator`](@ref) minimise ``\tfrac12\lVert r(x)\rVert_2^2``.
+[`solve_sparse_state_estimator`](@ref) minimize ``\tfrac12\lVert r(x)\rVert_2^2``.
 The Gauss–Newton step, the null-space composite step, the Hachtel augmented
-system and the ``(H^\top H)^{-1}`` covariance **all** exploit the sum-of-squares
-structure — that is what makes ``J^\top J`` a Hessian approximation at all.
+system and the ``(H^\top H)^{-1}`` covariance all use the sum-of-squares
+structure: it is what makes ``H^\top H`` a Hessian approximation.
 
-A sum of squared *standardised measurement residuals* is the Gaussian negative
-log-likelihood. The implemented engine and its covariance are therefore
-Gaussian-only. That is an implementation boundary, not a theorem that
-Gauss--Newton ideas can never support robust losses: Huber or Student objectives
-can use iteratively reweighted/generalised Gauss--Newton steps, but the weights,
-globalisation, convergence tests, and covariance interpretation would all need
-to change. Laplace requires a nonsmooth or reformulated step; general density
-models require still broader objective support.
+A sum of squared *standardized measurement residuals* is the Gaussian negative
+log-likelihood, so the implemented solvers and their covariance are
+Gaussian. This is a limit of the implementation, not of Gauss–Newton methods:
+Huber or Student objectives can use iteratively reweighted or generalized
+Gauss–Newton steps, but the weights, globalization, stopping tests and
+covariance would need new definitions. A Laplace model needs a nonsmooth or
+reformulated step.
 
-That is the sharpest architectural difference between the two estimators, and
-it cuts the opposite way to most of the [comparison](comparison.md): the
-compiled estimator wins on exact constraints, four-wire modelling, covariance
-and time series, while the JuMP path is presently the easier place to experiment
-with general error models.
+This is the one axis on which the [comparison](comparison.md) favors the
+legacy estimator: the compiled estimator has exact device laws, branch
+telemetry, covariance and time series, while a JuMP model is the easier place
+to experiment with other error models.
 
-## WLAV exactly, by reformulation
+## Exact WLAV by reformulation
 
-The absolute-value objective is not differentiable at zero, which is usually
-where the discussion stops. It should not: ``\ell_1`` has an **exact** smooth
-reformulation, so an NLP-based estimator can deliver the Laplace MLE without
-approximating anything.
+The absolute value is not differentiable at zero, but the ``\ell_1``
+objective has an exact smooth reformulation, so an NLP-based estimator can
+compute the Laplace MLE without approximation. Weighted least absolute value
+(WLAV) estimation has a long history in power systems; Celik and Abur (1992)
+give a robust WLAV estimator.
 
 Introduce one epigraph variable per residual:
 
@@ -138,20 +138,19 @@ Introduce one epigraph variable per residual:
 
 At the optimum ``t_j = \lvert r_j\rvert``, because nothing else pushes ``t_j``
 down. The equivalent split-variable form, ``r_j = u_j - v_j`` with
-``u_j, v_j \ge 0`` minimising ``\sum (u_j+v_j)/b_j``, is the same trick.
+``u_j, v_j \ge 0`` minimizing ``\sum (u_j+v_j)/b_j``, is the same trick.
 
 The reformulation adds linear constraints and linear objective terms, while the
 sole nonlinear expression remains ``r_j(x)``. It is exact, but it is not
 computationally free: it adds one variable and two inequalities per residual,
-enlarges the interior-point system, and can change convergence behaviour. That
-overhead should be benchmarked rather than inferred from algebra alone. It is
-nevertheless a natural next experiment for the JuMP-based estimator.
+enlarges the interior-point system, and can change convergence behavior. That
+cost has not been measured here. Neither estimator implements it.
 
 Huber also has exact auxiliary-variable formulations. More general convex losses
 need a solver-compatible representation of their epigraph; piecewise smoothness
 alone does not guarantee a finite smooth NLP formulation.
 
-## Priors change the estimand
+## Priors and maximum a posteriori estimates
 
 A likelihood describes data conditional on a state, ``p(z\mid x)``. A state
 prior describes ``p(x)``. Combining them gives
@@ -165,26 +164,23 @@ not an MLE. A `StatePrior` row can instead be interpreted as an additional
 pseudo-measurement of the state; then it belongs to an augmented likelihood,
 but its independence from the meter rows must be defensible.
 
-The previous-snapshot option is deliberately modest. It inserts the previous
-point estimate with a user-chosen movement sigma; it does not propagate the
-previous covariance, specify a process model, or account for correlation caused
-by reusing earlier measurements. It is useful temporal regularisation, not a
-Kalman filter or a complete sequential Bayesian estimator. Covariance reported
-after adding such rows is conditional on that modelling choice.
+The time-series option inserts the previous point estimate, on the entries
+that the previous snapshot identified, with a user-chosen movement standard
+deviation. It does not propagate the previous covariance, specify a process
+model, or account for correlation caused by reusing earlier measurements. It
+is temporal regularization, not a Kalman filter or a forecasting-aided
+estimator in the sense of Do Coutto Filho and de Souza (2009). Covariance
+reported after adding such rows is conditional on that modeling choice.
 
-## What this package does today
+## Error models in each estimator
 
-Be clear about the gap between architecture and implementation:
-
-| | error model implemented today | architecture admits |
+| | Error model implemented | Possible extension |
 |---|---|---|
-| [`solve_state_estimation`](@ref) (JuMP/Ipopt) | Gaussian only — the hook writes a hard-coded quadratic objective | general solver-compatible ``-\log f`` models; WLAV/Huber through reformulation |
-| compiled constrained NLLS | Gaussian only | robust/general likelihoods require changes to the step, globalisation and uncertainty calculation |
+| [`solve_state_estimation`](@ref) (JuMP and Ipopt) | Gaussian; the objective is a fixed quadratic | any solver-compatible ``-\log f``; WLAV and Huber through reformulation |
+| compiled estimator | Gaussian | robust losses through reweighted Gauss–Newton steps, with new stopping tests and covariance |
 
-Neither estimator currently offers a non-Gaussian option. For the JuMP path
-that is a missing feature with a clear route; for the compiled path it is a
-property of the method. Both are recorded on the
-[open questions](state_of_the_art.md#Open-questions).
+Neither estimator offers a non-Gaussian option. Both extensions are listed
+under [open questions](state_of_the_art.md#Open-questions).
 
 ## Related work: Vanin et al. (2023)
 
@@ -195,63 +191,73 @@ State Estimation*, IEEE Trans. Instrumentation and Measurement, 72:9002911,
 2023, implemented in the open-source
 [PowerModelsDistributionStateEstimation.jl](https://github.com/Electa-Git/PowerModelsDistributionStateEstimation.jl).
 
-It takes exactly the position argued above — SE is MLE, WLS and WLAV are its
-Gaussian and Laplacian special cases — and builds an "optimization-first"
-unbalanced DSSE in JuMP that admits any smooth pdf, reporting that the tool
+It takes the position argued above (state estimation as MLE, with WLS and WLAV
+as its Gaussian and Laplace cases) and builds an unbalanced distribution
+system state estimator in JuMP that admits any smooth pdf, reporting that the tool
 supports Laplacian, Beta, Gamma, Weibull, Gaussian, LogNormal, GMM and
-polynomial log-pdf fits. It also corroborates two choices made here
-independently: zero injections enter as equality constraints rather than
-high-weight pseudo-measurements, and the estimator is posed over an extended
-OPF-like variable space rather than as a reduced normal-equation system.
+polynomial log-pdf fits. It shares two choices made here: zero injections are
+equality constraints rather than high-weight pseudo-measurements (citing
+Clements, Woodzell and Burchett, 1990), and the estimator is posed over an
+OPF-like variable space rather than as a reduced normal-equation system. The
+same authors' constrained framework (Vanin et al., 2022) adds operational
+constraints to the estimator.
 
-It is the right paper to read next. A few things are worth weighing before
-adopting its conclusions wholesale:
+Four points are worth weighing before adopting its conclusions:
 
-* **The headline accuracy gain is narrower than the abstract suggests.** For
+* **The accuracy gain is concentrated in one case.** For
   the Beta pseudo-measurements the authors describe as realistic for Belgian
   residential demand (Cases I and II), the paper says the differences between
   the exact model and its Gaussian approximation are "minimal", with the
   approximation showing mainly a few more outliers. The large gain appears in
   Case III, whose polynomial pdf was chosen for being strongly non-Gaussian. So
-  the demonstrated result is closer to "approximating a badly non-Gaussian
-  density by a Gaussian hurts" than to "exact modelling helps in practice".
-* **It assumes the pdf is known, and does not test what happens when it is
-  not.** The entire benefit comes from using the correct density, and the
+  the demonstrated result is that approximating a strongly non-Gaussian
+  density by a Gaussian loses accuracy, rather than that exact modeling helps
+  for realistic residential densities.
+* **It assumes the pdf is known.** The entire benefit comes from using the correct density, and the
   authors concede that both estimators "work better when the provided pdfs are
   correct and known in advance". In deployment the pseudo-measurement density
-  is itself estimated from limited, non-stationary data. The missing experiment
-  is sensitivity to pdf misspecification — plausibly the dominant error term,
-  and possibly larger than the Gaussian-approximation error being removed.
+  is itself estimated from limited, non-stationary data. Sensitivity to pdf
+  misspecification is not tested; it could be larger than the
+  Gaussian-approximation error being removed.
 * **Bounded supports need explicit domain handling.** A Beta density is zero
   outside ``[x^{\min}, x^{\max}]``. The corresponding state or pseudo-measurement
   variable must remain inside that support; inconsistent physics or other data
   can therefore make the model infeasible. A Gaussian approximation has no hard
   support boundary, although that is not by itself evidence that it is the
   better statistical model.
-* **The PV correlation constraint is very strong.** Correlated irradiance is
-  handled by ``x_i = x_j`` — a *hard equality* asserting identical irradiance
+* **The PV correlation constraint is strong.** Correlated irradiance is
+  handled by ``x_i = x_j``, a hard equality asserting identical irradiance
   across the selected users. The numerical study separately assumes equal PV
   capacities, while noting that unequal capacities can scale the common
-  irradiance. The defensible criticism is therefore narrower: strong spatial
-  correlation is not exact equality, and a joint stochastic model would expose
-  rather than suppress imperfect correlation.
-* **Nonconvexity compounds.** The formulation keeps exact nonconvex ACR power
-  flow and can add objectives that are themselves nonconvex; a GMM can also be
-  multimodal. Ipopt returns a local stationary point. The paper reports no
-  multistart or uniqueness check, and its own remark that log-concave pdfs
-  would permit convex methods *if the power flow were convex* concedes the
-  point.
-* **It is explicitly not robust estimation.** The authors are careful about
-  this: the aim is accuracy under known statistics, not resistance to gross
-  errors. Bad data therefore remains unhandled, exactly as it does here.
+  irradiance. Strong spatial correlation is not exact equality; a joint
+  stochastic model would expose imperfect correlation instead of suppressing it.
+* **Nonconvexity adds up.** The formulation keeps the nonconvex
+  rectangular power flow and can add nonconvex objectives; a GMM can also be
+  multimodal. Ipopt returns a local stationary point, and the paper reports no
+  multistart or uniqueness check. Its remark that log-concave pdfs would
+  permit convex methods if the power flow were convex makes the same point.
 
-Their acknowledgement that the fixed reference-angle assignment "might
-introduce estimation errors in unbalanced networks", with pointers to virtual
-and improved angular references, connects directly to the gauge-freedom
-discussion in [observability](observability.md#Four-wire-observability-and-gauge-freedoms).
+The paper targets accuracy under known error statistics and does not address
+gross errors, so bad data remains unhandled there as it does here. Robust
+alternatives include Merrill and Schweppe (1971), Mili et al. (1996) and Zhao,
+Mili and Pires (2018).
 
 ## References
 
+* Clements, K. A., Woodzell, G. W. and Burchett, R. C., "A new method for
+  solving equality-constrained power system static-state estimation", *IEEE
+  Trans. Power Systems*, 5(4):1260–1266, Nov. 1990. DOI: 10.1109/59.99377.
+* Huber, P. J. and Ronchetti, E. M., *Robust Statistics*, 2nd ed., Wiley,
+  2009. DOI: 10.1002/9780470434697.
+* Celik, M. K. and Abur, A., "A robust WLAV state estimator using
+  transformations", *IEEE Trans. Power Systems*, 7(1):106–113, Feb. 1992.
+  DOI: 10.1109/59.141693.
+* Mili, L., Cheniae, M. G., Vichare, N. S. and Rousseeuw, P. J., "Robust state
+  estimation based on projection statistics", *IEEE Trans. Power Systems*,
+  11(2):1118–1127, May 1996. DOI: 10.1109/59.496203.
+* Do Coutto Filho, M. B. and de Souza, J. C. S., "Forecasting-aided state
+  estimation — Part I: Panorama", *IEEE Trans. Power Systems*,
+  24(4):1667–1677, Nov. 2009. DOI: 10.1109/TPWRS.2009.2030295.
 * Vanin, M., Van Acker, T., D'hulst, R. and Van Hertem, D., "Exact modeling of
   non-Gaussian measurement uncertainty in distribution system state
   estimation", *IEEE Trans. Instrumentation and Measurement*, 72:9002911, 2023.
@@ -266,11 +272,11 @@ discussion in [observability](observability.md#Four-wire-observability-and-gauge
   Birkhäuser Boston, pp. 141–156, 2008. DOI: 10.1007/978-0-8176-4626-4_10.
 * Merrill, H. M. and Schweppe, F. C., "Bad data suppression in power system
   static state estimation", *IEEE Trans. Power Apparatus and Systems*,
-  PAS-90(6):2718–2725, 1971. DOI: 10.1109/TPAS.1971.292925.
+  PAS-90(6):2718–2725, Nov. 1971. DOI: 10.1109/TPAS.1971.292925.
 * Zhao, J., Mili, L. and Pires, R. C., "Statistical and numerical robust state
   estimator for heavily loaded power systems", *IEEE Trans. Power Systems*,
-  33(6):6904–6914, 2018. DOI: 10.1109/TPWRS.2018.2849325.
+  33(6):6904–6914, Nov. 2018. DOI: 10.1109/TPWRS.2018.2849325.
 * Singh, R., Pal, B. C. and Jabr, R. A., "Distribution system state estimation
   through Gaussian mixture model of the load as pseudo-measurement", *IET
-  Generation, Transmission & Distribution*, 4(1):50–59, 2010.
+  Generation, Transmission & Distribution*, 4(1):50–59, Jan. 2010.
   DOI: 10.1049/iet-gtd.2009.0167.

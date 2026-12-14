@@ -1,9 +1,11 @@
 # Measurement and electrical compatibility
 
-The compiled estimator has a useful separation between topology, exact equations,
-measurement functions and numerical solvers. It remains a research prototype:
-its tests establish agreement on specific cases, not complete equipment coverage
-or production readiness. Prefer this API for new work.
+This page is the reference for what the compiled estimator accepts: the
+measurement types, how unknown customer injections become states, which
+transformers and grounding arrangements are supported, and how the three
+solvers share one compiled model. It is written for users porting telemetry or
+network data into the estimator. Test evidence for each item is on
+[Verification](verification.md).
 
 ## One model, three solvers
 
@@ -16,7 +18,7 @@ The explicit solver names are preferred when comparing algorithms. All three
 consume the same residuals, exact constraints, first derivatives, source phasors,
 customer identities and priors. They report the same `objective = sum(abs2,r)`
 and `dof = residual_count - observable_dimension - nuisance_dimension`.
-Internally they may minimize half that sum; the public statistic is always J.
+Internally they minimize half that sum; the reported statistic is J.
 
 Ipopt receives sparse derivative patterns compiled from dependencies and the
 Gauss–Newton curvature `H' * H`. This approximation omits residual and nonlinear
@@ -33,7 +35,7 @@ affine network/device coefficients plus independent nonlinear branch-current
 incidences. Sparse QR verifies those coefficient identities near roundoff. A
 bounded, synchronized cache reuses the proof when only readings, uncertainties
 or priors change; physical source/device changes require a fresh proof. It does not
-drop a physical equation just because its Jacobian is zero at the starting
+drop a physical equation because its Jacobian is zero at the starting
 point. Original equations remain in `evaluation.constraints` and every final
 physical feasibility and rank check. `solve_diagnostics` reports both equation
 counts and the physical row indices sent to the optimizer. Feasibility scaling
@@ -50,10 +52,10 @@ device breaks the identity. Unknown element groups fail closed. Any finite elect
 physical return equation. This conservative reduction leaves other element
 families to the numerical coefficient checks above.
 
-The original `solve_state_estimation(net, measurements)` remains a separate
-native-engine compatibility API. It accepts `Measurement` only, requires paired
-customer P/Q coverage or explicit zero injection, and does not accept the newer
-measurement types or exact-device objects. Its source neutral must be explicitly
+The legacy `solve_state_estimation(net, measurements)` is a separate
+estimator. It accepts `Measurement` only, requires paired customer P/Q coverage
+or explicit zero injection, and does not accept the other measurement types or
+exact-device objects. Its source neutral must be explicitly
 grounded: otherwise the native engine would introduce an implicit earth bond.
 The native current-variable model supports overlapping delta/wye paths and
 merged customers with distinct returns. Only conflicting returns for the same
@@ -155,8 +157,7 @@ legs and the center conductor. An n-winding port is its winding-list index.
 
 The open-delta shared phase has an ideal copper bond **in addition to** the finite
 winding primitive. Compilation identifies its two nodes exactly, matching the
-native engine. The bond is assembled upstream in BMOPFTools; PowerOptLab no
-longer inserts synthetic switches or maintains a separate admittance patch. Shared-phase
+native engine. The bond is assembled in BMOPFTools. Shared-phase
 port current includes an ideal-wire reaction and cannot be obtained from the
 winding primitive alone, so its element telemetry is rejected. Meter adjacent
 finite branches instead. N-winding telemetry is also rejected where different
@@ -191,110 +192,3 @@ Compiled source phasors fix only the listed conductor-to-earth voltages. A
 floating phase-to-neutral voltage source with unknown common-mode voltage is a
 different model and is not implemented. Soil potentials, frequency-dependent
 electrodes and separate ideal-bond reaction-current states are also absent.
-
-## What the consistency tests establish
-
-`test/state_estimation_consistency_tests.jl` adds references that do not simply
-generate an answer from the estimator's own Ybus:
-
-| Test | Independent evidence |
-|---|---|
-| Four-wire linear WLS | Series Ohm's law and electrode KCL give a closed-form constrained optimum and covariance |
-| Representation changes | Renaming buses, reversing a line, permuting conductors/readings, and consistent voltage/current rescaling preserve the statistical problem |
-| Noisy nonlinear fits | Native SI and per-unit WLS agree with all three shared solvers on the same readings and tolerances |
-| Floating exact devices | Hand-constructed constant-current, constant-power and ZIP equilibria expose redundant KCL; inconsistent constants must remain nonpublishable |
-| Gauge freedom | Solvers agree on identified voltage differences, objective and derived covariance; individual conductor voltages need not agree |
-| Three-winding transformer | An independent OpenDSS deck supplies voltages and winding-port currents/powers for a grounded single-phase WYE/WYE/WYE case; excitation and artificial anti-float shunts are disabled explicitly |
-| Mixed winding connections and grounding | Independent hidden-emf/star-leakage equations cover WYE/DELTA/WYE, DELTA/WYE/DELTA and WYE/WYE/DELTA, both DELTA rotations, two winding reference orders, unbalanced loads and floating/solid/complex-electrode grounding; OpenDSS terminal equations independently check every phase and neutral port current, with zero and nonzero excitation |
-| Loaded 5/20/40-bus four-wire feeders | Independent series Ohm's law and electrode KCL generate unbalanced operating points; noiseless fits assert all four backends against conductor-voltage truth below 1e-8 V; noisy P/Q/magnitude fits compare states, J and degrees of freedom, and shared solvers check whitened truth error using the constrained covariance pseudoinverse |
-| Nonlinear statistical calibration | 500 StableRNG draws with unequal variances, repeated readings and merged customers check E[J] against dof and mean whitened voltage error against the local chi-square prediction; explicit and profiled formulations agree |
-| Fully fixed source voltages | Conflicting noisy voltage readings retain J=13 and 2 residual degrees of freedom in native WLS and all three shared solvers; zero fitted states do not imply zero residual dof |
-| Floating winding rank and covariance | A completely uninformative projected Jacobian must not turn roundoff into observability; all shared solvers and the native rank diagnostic preserve gauges, reject absolute-voltage covariance, and retain weak genuine reference information |
-
-The existing OpenDSS component/feeder matrix covers the other finite transformer
-families. These tests do not establish all configurations of each family or
-global uniqueness of a nonlinear fit. A common bug can survive agreement among
-solvers sharing one evaluator; independent circuit equations and external
-simulations are essential.
-
-Use the same initial state, residual weights, injection paths, priors and
-stopping tolerances when comparing algorithms. The nonlinear comparison uses
-`optimality_tolerance=1e-6` explicitly, which is also the default of the dense,
-sparse and shared Ipopt solvers. A request far below the round-off floor of the
-residual no longer returns a nonpublishable stall when the model predicts no
-resolvable improvement; the solvers report convergence at that floor. Do not loosen a test merely to hide a physical
-constraint error.
-
-For underobserved problems, compare predicted measurements and identifiable
-derived quantities, not arbitrary gauge choices. The tests verify that an
-independent stochastic prior resolves the gauge while preserving the uncertainty
-of measured voltage differences. An absolute voltage covariance that depends
-on an unresolved gauge must be rejected.
-
-Projection roundoff is assessed against the original measurement Jacobian as
-well as the reduced map. This matters when exact device laws fix every
-differential voltage and only unobserved common-mode directions remain:
-`H*Z` is then zero mathematically, but its numerical entries need not be zero.
-The same rank convention governs shared solver statuses, diagnostics,
-unobservable directions and covariance. A quantity fixed by exact equations
-has zero local covariance. A weak real reference or prior remains information
-when it exceeds the projection's numerical resolution.
-
-The mixed-winding statistical comparisons use explicit absolute-voltage
-readings when comparing native SI/per-unit WLS with the shared solvers. Those
-readings supply stochastic gauge information; no implicit neutral bond is
-added. Separate floating-circuit tests omit that information and compare only
-identified quantities. External component checks specify excitation explicitly, disable
-OpenDSS anti-float shunts and evaluate terminal equations at specified voltages,
-so an external solver's arbitrary gauge choice does not become ground truth.
-
-`ConstantCurrentDevice` defaults to a fixed earth-frame phasor. Set
-`angle_reference=:voltage` for fixed magnitude and power factor relative to the
-connection voltage. Its angle is undefined at zero voltage unless the coefficient
-is zero. `ZIPDevice` retains a fixed-phasor current term; compose exact models
-when a voltage-following current term is required.
-
-Remaining quality work includes nonlinear core/saturation models, further
-transformer configurations, broader uncertainty-coverage studies, realistic sparse
-telemetry and dropout sequences, and multi-start/conditioning benchmarks. A
-missing physical state or equipment equation needs a model extension; additional
-unit tests cannot manufacture that support.
-
-## Priorities for further work
-
-1. An augmented voltage/current formulation for ideal transformers, bond/source
-   reaction telemetry, and floating phase-to-neutral source laws.
-2. Correlated measurement covariance, robust losses and statistically calibrated
-   bad-data detection/identification. Raw standardized residuals alone do not
-   identify bad data.
-3. Timestamp alignment, missing-channel management and explicit temporal process
-   models. Sequential warm starts and priors are not a Kalman filter.
-4. Joint parameter/topology hypotheses, meter bias calibration and reproducible
-   multistart studies. Local rank and convergence do not prove global uniqueness.
-5. Sparse rank/covariance factorizations, symbolic reuse and large-feeder
-   benchmarks, followed by an import/export contract for meter identity, units,
-   direction, references and covariance provenance.
-
-Always inspect `structure.preflight`, `solve_status(result).publishable` and
-`observability_diagnostics`. A converged but underobserved result is feasible;
-it does not identify every voltage direction. A regularized continuation stage
-is not a publishable solution of the physical device law.
-
-## Statistical interpretation and numerical limits
-
-J includes measurement and independent prior residuals; diagnostics also report
-the two components separately. In the optional voltage profile, fitted customer
-powers are nuisance parameters and are subtracted from dof. In the current
-formulation their estimated directions already enter `rank(HZ)`, so they must
-not be subtracted twice. A chi-square interpretation is local/asymptotic and
-requires the stated independent Gaussian errors, correct physical model and
-properly counted independent prior information. Reusing correlated past data
-as an independent prior invalidates that interpretation.
-
-The 500-draw regression covers one low-noise nonlinear circuit, not general
-calibration or bad-data processing. Final rank/covariance diagnostics still use
-dense SVD. Sparse derivatives and cached equation reduction do not establish
-large-network scalability. Native WLS current-observability diagnostics additionally
-compile twice and use dense Jacobians/null-space SVDs and `pinv(A)` to eliminate
-current directions. The demonstrated feeder range is 5–40 downstream
-buses.

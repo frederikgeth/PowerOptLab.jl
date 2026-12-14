@@ -2,19 +2,21 @@
 
 > **Kind:** Problem specification · **Maturity:** prototype · **Direction:** inverse · **Temporal:** single-snapshot
 
-This page documents the original JuMP/Ipopt WLS prototype.  For the compiled
-four-wire constrained-NLLS estimator, exact device equations, branch telemetry,
-and time series, use [Constrained NLLS state estimation](constrained_state_estimation.md).
-See [Choosing a formulation](../estimation/comparison.md) for the head-to-head.
+This page is the reference for [`solve_state_estimation`](@ref), the JuMP and
+Ipopt weighted-least-squares (WLS) estimator. Read it if you want an estimator
+whose model you can extend in JuMP. For branch measurements, exact device laws,
+covariance or time series, use the
+[compiled constrained estimator](constrained_state_estimation.md);
+[Choosing an estimator](../estimation/comparison.md) compares the two.
 
-[`solve_state_estimation`](@ref) is a *different problem specification* over the
-same network physics: given noisy measurements of an energised network, find the
-bus voltage state that best fits them in a weighted-least-squares (WLS) sense. It
-is the maximum-likelihood estimate under independent, zero-mean, Gaussian
-measurement errors with a diagonal covariance (weight ``1/\sigma_i^2``).
+Given noisy measurements of an energized network, the estimator finds the
+terminal voltages that minimize ``\sum_i (z_i - h_i(x))^2/\sigma_i^2``. This is
+the maximum-likelihood estimate under independent, zero-mean Gaussian
+measurement errors with standard deviations ``\sigma_i``
+([Schweppe and Wildes, 1970](#Literature)).
 
-It reuses the BMOPFTools device model but with three changes, all expressed
-through the public seams:
+The estimator reuses the BMOPFTools device model with three changes, all made
+through public hooks:
 
 1. **No operational bounds.** The estimation network is a *physics-only* model —
    buses, lines, transformers, shunts, and a voltage source. It carries no loads,
@@ -25,7 +27,7 @@ through the public seams:
 3. **A residual objective instead of generation cost.** The hook sets the WLS
    objective ``\sum_i (z_i - h_i(\text{state}))^2 / \sigma_i^2``.
 
-## The estimation network is a contract
+## The estimation network
 
 An operational net biases the estimate: a retained load adds its fixed injection
 *on top of* the estimated one, and a retained voltage/thermal limit constrains
@@ -79,18 +81,15 @@ supported `kind`):
 
 All five use a reference terminal per measurement (`reference`,
 defaulting to the solve's `neutral`): a smart-meter reading is phase-to-neutral
-for voltage *and* power. Pass `reference=nothing` to reference a terminal to
-ground, or an explicit terminal name for a bespoke return path. This resolves the
-earlier inconsistency where `:vmag` was terminal-to-ground while `:pinj`/`:qinj`
-were phase-to-neutral — masked only because the test feeders perfectly ground
-every neutral.
+for voltage and power. Pass `reference=nothing` to reference a terminal to
+ground, or an explicit terminal name for another return path.
 
 Injection-current warm starts use the complex phase-to-reference voltage start,
 including its angle and any neutral displacement: ``I_0=\overline{S_0/V_0}``.
 Voltage and power bases are applied in the model's units, so the same physical
 start is used in SI and per-unit solves.
 
-## Observability — convergence is not uniqueness
+## Observability
 
 The WLS fit is **nonconvex**: the squared `P`/`Q` residuals are quartic and the
 voltage-magnitude equality is nonconvex, so Ipopt returns a *local* stationary
@@ -122,12 +121,10 @@ the smallest reduced singular value and condition number, and
     one. See [current-magnitude measurements](../estimation/current_magnitude.md)
     for two states that both fit the same data exactly.
 
-Earlier versions enumerated declared `zero_injection` nodes instead of the null
-space, which dropped the KCL rows of an explicitly modelled neutral and of any
-non-grounded return terminal. A four-wire feeder with a bonded neutral was then
-reported unobservable even though the estimate was correct. The current
-diagnostic derives the tangent space from all exact KCL combinations and keeps
-their numerical rank separate from the whitened measurement rows.
+The diagnostic derives the tangent space from all exact KCL combinations, so
+the KCL rows of explicitly modeled neutrals and ungrounded return terminals
+count. Its rank threshold uses round-off floors only; the compiled diagnostics
+add a relative threshold (see [observability](../estimation/observability.md#Numerical-and-topological-observability)).
 
 Source boundaries, measurement locations, and returned voltages are resolved
 through the Ybus alias index. Terminals merged by ideal switches or negligible
@@ -150,20 +147,19 @@ the compiled API, which leaves undeclared currents free; see the
 [compatibility guide](../estimation/compatibility.md).
 
 !!! warning "Local optimum"
-    Like the IVQ battery solve, this is a
-    nonconvex problem solved to a local stationary point. For a promotion-grade
-    estimator, add multistart or an appropriate global-validation strategy,
-    and check `observability.observable` and `solve_status(se).publishable` before trusting a
+    This is a nonconvex problem solved to a local stationary point. The
+    package does not provide multistart or global validation. Check `observability.observable` and `solve_status(se).publishable` before trusting a
     result. Switching local algorithms does not establish global uniqueness.
 
 ## Residuals
 
-`residuals[i].standardized = residual/σ` is the **σ-normalised raw residual** — a
-scale-free residual, *not* the classical leverage-adjusted normalised residual
+`residuals[i].residual` is `measured − estimated`. The compiled estimator uses
+the opposite sign. `residuals[i].standardized = residual/σ` is the **σ-normalized raw residual** — a
+scale-free residual, *not* the classical leverage-adjusted normalized residual
 ``r^N_i = r_i/\sqrt{\Omega_{ii}}`` (with ``\Omega`` the residual covariance)
 used for bad-data identification. A separate global objective test has an
-approximate χ² law under the linearised Gaussian model. Neither that test nor
-largest-normalised-residual processing is implemented.
+approximate χ² law under the linearized Gaussian model. Neither that test nor
+largest-normalized-residual processing is implemented.
 
 ## Worked example
 
@@ -206,18 +202,18 @@ se.observability            # (observable, n_states, rank, redundancy, nuisance_
 se.objective                # optimal weighted-residual sum
 ```
 
-Here the six measurements exceed the four voltage components, and — because they
-are placed so the state is observable (`se.observability.observable == true`,
-`redundancy == 2`) — the fused estimate filters measurement noise. Redundancy
+Here the six measurements exceed the four voltage components, and they are
+placed so the state is observable (`se.observability.observable == true`,
+`redundancy == 2`), so the estimate averages measurement noise. Redundancy
 alone is not observability: *placement* and Jacobian rank decide whether the
 state is determined.
 
-## Not yet supported
+## Not supported
 
-Branch-flow / branch-current / current-phasor / source measurements (voltage
-phasors are supported through `:vr` and `:vi`); bad-data
-detection and identification (χ², largest-`rᴺ`); multistart / global search.
-Both estimators keep ungrounded neutrals as explicit voltage states. This
+Branch-flow, branch-current, current-phasor and source measurements (voltage
+phasors are supported through `:vr` and `:vi`); bad-data detection and
+identification; multistart or global search. Non-source ungrounded neutrals are
+explicit voltage states. This
 formulation states zero injection per phase against a return terminal, so
 `zero_injection` expands a bare bus id over its *phase* terminals only.
 The [constrained NLLS estimator](constrained_state_estimation.md) additionally
@@ -228,29 +224,34 @@ Measurements whose return terminal does not exist on their bus are rejected up
 front, naming whether the terminal came from the solve's `neutral` default or
 from the measurement's own `reference`.
 
+Transformer preflight delegates leakage referral, tap scaling and
+singular-mode checks to BMOPFTools. A refusal is reported as
+`:invalid_transformer` with its element path, through `SEUnsupportedNetwork`.
+Ideal and bordered transformers are outside the estimator domain; finite
+referred impedances are accepted.
+
 ## Literature
 
-- Schweppe & Wildes, *Power system static-state estimation, Part I* (1970) — the
-  foundational exact WLS model.
-- Baran & Kelley, *State estimation for real-time monitoring of distribution
-  systems* (1994) — node-voltage DSSE with power/voltage/current measurements.
-- Monticelli & Garcia, *Reliable bad data processing for real-time state
-  estimation* (1983) — classical normalised-residual bad-data processing.
-- Dehghanpour et al., *A survey on state estimation techniques and challenges in
-  smart distribution systems* (2019) — pseudo-measurements, observability,
-  topology, and meter placement in modern DSSE.
+- Schweppe, F. C., and Wildes, J. (1970). Power system static-state estimation,
+  Part I: Exact model. *IEEE Transactions on Power Apparatus and Systems*,
+  PAS-89(1), 120–125.
+  [doi:10.1109/TPAS.1970.292678](https://doi.org/10.1109/TPAS.1970.292678)
+- Handschin, E., Schweppe, F. C., Kohlas, J., and Fiechter, A. (1975). Bad data
+  analysis for power system state estimation. *IEEE Transactions on Power
+  Apparatus and Systems*, PAS-94(2), 329–337.
+  [doi:10.1109/T-PAS.1975.31858](https://doi.org/10.1109/T-PAS.1975.31858)
+- Monticelli, A., and Garcia, A. (1983). Reliable bad data processing for
+  real-time state estimation. *IEEE Transactions on Power Apparatus and
+  Systems*, PAS-102(5), 1126–1139.
+  [doi:10.1109/TPAS.1983.318053](https://doi.org/10.1109/TPAS.1983.318053)
+- Baran, M. E., and Kelley, A. W. (1994). State estimation for real-time
+  monitoring of distribution systems. *IEEE Transactions on Power Systems*,
+  9(3), 1601–1609. [doi:10.1109/59.336098](https://doi.org/10.1109/59.336098)
+- Dehghanpour, K., Wang, Z., Wang, J., Yuan, Y., and Bu, F. (2019). A survey on
+  state estimation techniques and challenges in smart distribution systems.
+  *IEEE Transactions on Smart Grid*, 10(2), 2312–2322.
+  [doi:10.1109/TSG.2018.2870600](https://doi.org/10.1109/TSG.2018.2870600)
 
-See the API reference for [`Measurement`](@ref), [`solve_state_estimation`](@ref),
-and [`StateEstimationResult`](@ref).
-
-## API reference
-
-The [state estimation API](../api/state_estimation.md) lists the public types, functions and result fields
-for this guide.
-
-Transformer preflight delegates effective leakage referral, tap scaling and
-singular-mode checks to BMOPFTools public primitive APIs. A primitive refusal is
-reported as `:invalid_transformer` with its element path, including in the legacy
-solver via `SEUnsupportedNetwork`. This replaces the former raw-ohm
-`:ideal_transformer` heuristic; ideal and bordered transformers remain outside
-the estimator domain, while valid finite referred impedances are accepted.
+The [state estimation API](../api/state_estimation.md) lists
+[`Measurement`](@ref), [`solve_state_estimation`](@ref) and
+[`StateEstimationResult`](@ref).

@@ -2,29 +2,32 @@
 
 > **Kind:** Problem specification (compiled) · **Maturity:** prototype · **Direction:** inverse · **Temporal:** single snapshot or sequential time series
 
-This is the new four-wire estimator.  It solves the equality-constrained
-nonlinear least-squares problem
+This page is the reference for the compiled four-wire state estimator:
+[`compile_state_estimator`](@ref), [`SEParameters`](@ref) and the three solvers
+that share them. It covers which networks and measurements the estimator
+accepts, how it represents them, and what each result field means. The
+mathematics is on [The estimation problem](../estimation/formulation.md), the
+algorithms on [Solvers and convergence](../estimation/solvers.md), and the test
+evidence on [Verification](../estimation/verification.md).
+
+The estimator solves the equality-constrained nonlinear least-squares problem
 
 ```math
 \min_x \frac12\lVert r(x)\rVert_2^2 \qquad \text{subject to}\qquad c(x)=0.
 ```
 
-It also offers a classic Ipopt backend over the same compiled evaluator.
-Every solver reports the conventional statistic `J=sum(abs2,r)` and degrees of
-freedom through `solve_diagnostics`; the factor one half above is only an internal
-optimization convention.
-The original [native WLS formulation](state_estimation.md) remains separate; see
-[Choosing a formulation](../estimation/comparison.md) for the head-to-head.
-Use this API when the distinction between **uncertain information** and a
-**genuinely exact electrical equation** matters, or when branch telemetry,
-exact nonlinear devices, or selective covariance are required. Both estimators
-retain explicitly modelled ungrounded neutral voltages.
+Here ``r`` is the whitened measurement residual and ``c`` collects exact
+equations. Every solver reports the chi-square statistic ``J=\lVert r\rVert^2``
+and its degrees of freedom through `solve_diagnostics`; the factor one half is
+an optimization convention. The [legacy WLS estimator](state_estimation.md) is
+a separate implementation; [Choosing an estimator](../estimation/comparison.md)
+compares them.
 
 !!! warning "Prototype scope"
-    The dense, sparse and shared Ipopt solvers are reference/prototype implementations.  The
-    sparse Hachtel step and 5–40-bus feeder comparisons are available, but broader scaling studies, bad-data
-    processing, topology hypotheses, ideal-transformer current states, and sparse
-    rank/covariance backends remain future work.
+    The solvers are tested on synthetic feeders of 5 to 40 buses and on
+    component transformer decks. Bad-data processing, topology hypotheses,
+    ideal-transformer current states and sparse rank and covariance are not
+    implemented.
 
 ## Electrical support preflight and initialization
 
@@ -110,60 +113,7 @@ uncertain measurement with an appropriate covariance, rather than an exact
 zero-injection constraint. A successful preflight does not turn nominal load
 data into pseudomeasurements.
 
-## Transformer and regulator validation
-
-`test/state_estimation_network_tests.jl` exercises both compiled solvers on
-single-phase (including a 1.03 primary tap), wye–delta, delta–wye and center-tap transformers, single-phase and
-open-delta fixed regulators, and **SE-IEEE13-finite**. The component fixtures and
-OpenDSS decks are versioned under `test/`; their provenance and modifications
-are recorded alongside the decks.
-
-SE-IEEE13-finite is a deliberately modified IEEE 13-node network: finite winding
-resistance of 0.5% per winding, regulator XHL of 1%, transformer XHL of 2%, fixed
-unequal phase taps, constant-power loads, omitted line shunts, and a source at
-bus 650. It includes mixed phases, delta loads, mutual line coupling and a
-4.16 kV / 480 V voltage transition. It is **not** a reproduction of the original
-IEEE operating case. The open-delta component includes physical 1 kΩ
-phase-to-earth shunts; compilation also preserves its ideal shared-phase copper bond.
-
-OpenDSS supplies conductor voltages. Injection readings are constructed from
-specified load currents and those voltages, independently of the estimator's
-Ybus evaluator. Actual OpenDSS source-terminal voltages are used as the fixed
-boundary, avoiding an artificial disagreement from source impedance. Tests use
-redundant rectangular-voltage and active/reactive injection readings, exact
-zero-injection equations, and reproducible Gaussian perturbations. Both solvers
-start from the load-free initializer. They must converge uniquely, satisfy the
-exact equations, agree with each other, and yield finite selected covariance.
-
-Voltage-component errors are divided by the corresponding oracle phasor
-magnitude (100 V floor), rather than by an imaginary component near zero. The
-regression bounds are 0.2% for clean data and 0.6% for the noisy realization.
-Voltage standard deviations are 0.2% of that phasor scale; power standard
-deviations are 1% of apparent injection (10 W/var floor). Noise is one standard
-deviation with seed 349. The estimator stationarity tolerance is `1e-6` in its
-residual-equivalent norm; exact-current constraints retain the default solver
-tolerance. JuMP objective agreement is checked at `atol=rtol=1e-5`, and fitted
-state components agree within 0.01 V. These tolerances are regression acceptance
-criteria, not confidence bounds.
-
-A separate JuMP/Ipopt WLS formulation differentiates scalar measurement
-equations independently and checks the fitted state and objective. This is an
-independent optimization check, **not** an independent admittance model: it
-shares the compiled electrical matrices. OpenDSS provides the separate
-physical-model comparison. Noisy fits need not interpolate every reading.
-
-This is a regression matrix, not a Monte Carlo uncertainty-calibration study
-or a proof of coverage for general distribution networks. It uses generous
-redundant instrumentation; sparse field telemetry, correlated load forecasts,
-bad data, unknown taps, switching hypotheses, automatic regulator controls,
-ideal transformers and large-feeder runtime/memory scaling need separate
-validation. Finite transformer-port telemetry has a separate compatibility
-regression suite, including all three shared solvers.
-
-Run the complete reproducible matrix with `julia --project -e 'using Pkg;
-Pkg.test()'`; OpenDSSDirect is a declared test dependency.
-
-## Modelling decisions
+## Modeling decisions
 
 ### Three kinds of information
 
@@ -175,9 +125,9 @@ The formulation deliberately keeps three categories separate.
 | Exact equation | `c(x)=0` | true zero injection, exact device law |
 | Stochastic information | whitened residual `r(x)` | meters, forecasts, nominal loads, state priors |
 
-A small meter variance does **not** make a reading exact.  Exact constraints
-reduce the feasible tangent space and can make a model inconsistent; use them
-only for physics known without uncertainty.
+A small meter variance does not make a reading exact. Exact constraints reduce
+the feasible tangent space and can make a model inconsistent; use them only for
+physics known without uncertainty.
 
 ### State, grounding, and references
 
@@ -185,16 +135,17 @@ The state is rectangular conductor-to-ground voltage,
 `[real(V_free); imag(V_free)]`.  A source terminal with an imposed phasor is
 eliminated into the fixed-voltage parameter vector.  Perfectly grounded BMOPF
 terminals are earth (`V=0`); an ungrounded neutral remains an explicit state.
-Thus a global phasor reference is not silently confused with a neutral ground.
-Floating/common-mode freedoms appear in the tangent-space observability result.
+A global phasor reference is therefore kept apart from a neutral ground, and
+floating or common-mode freedoms appear in the tangent-space observability
+result.
 
 !!! note "`zero_injection` covers the neutral here"
     Four-wire KCL is stated per conductor against earth, so a bare bus id in
     `zero_injection` expands over **all** of the bus's non-grounded terminals,
     its neutral included: nothing attached to a bus means nothing injected into
     any of its conductors.  The [WLS estimator](state_estimation.md) states zero
-    injection per phase against a return terminal and deliberately expands over
-    phase terminals only.  Passing `(bus, terminal)` tuples is explicit either
+    injection per phase against a return terminal and expands over phase
+    terminals only.  Passing `(bus, terminal)` tuples is explicit either
     way.
 
 An unknown customer path cannot touch a declared zero-injection conductor,
@@ -285,55 +236,14 @@ with non-negligible residuals; it is not a formal second-order certificate.
     can each earn it while fitting the same data exactly — see
     [current-magnitude measurements](../estimation/current_magnitude.md).
 
-### Step acceptance and convergence
+### Stopping tests and tolerances
 
-`penalty` is the initial merit weight. Both solvers increase it when a step's
-predicted objective cost would overwhelm its predicted feasibility improvement.
-The merit penalty uses `max(norm(c) - ctol, 0)`, where `ctol` is the same
-absolute/relative feasibility threshold used for convergence. Predicted and
-actual reductions use this identical numerical deadband: roundoff in an
-already feasible KCL equation cannot veto a final objective improvement.
-Convergence still requires both feasibility and stationarity; a small step or
-merit change alone is insufficient. Objective reductions use difference-of-squares
-identities to reduce cancellation near a nonzero-residual optimum.
-The history records the changing penalty and separates measurement from prior
-objectives, so merit values can be interpreted with their associated weight.
-The dense solver uses SVD least-squares steps for rank-deficient systems; the
-sparse system uses a negative primal diagonal so eliminating the residual block
-adds positive damping to the reduced least-squares operator. These safeguards
-do not constitute a general global-convergence or infeasibility certificate.
-
-### Convergence tolerances are scale relative
-
-`norm(c)` is a difference of ``YV`` products, so the smallest value it can
-reach in double precision scales with the network's SI current magnitude — near
-``5\times10^3`` A on a 230 V feeder with 20 S conductors, near ``3\times10^9``
-A on a 132 kV feeder with short 20 kS segments.  Feasibility is therefore tested
-against `max(constraint_tolerance, constraint_rtol * current_scale)`: the
-absolute request acts as a floor, so small networks behave exactly as before,
-while a high-voltage network is no longer asked for a precision that double
-precision cannot deliver.  Stationarity is divided by `max(1, norm(H, Inf))`, so
-`optimality_tolerance` (default `1e-6` for all three solvers) reads in units of
-the whitened residual rather than in whatever units ``\partial h/\partial x``
-happens to carry.
-
-The dense and sparse solvers accept a second, scale-free stationarity test: the
-Gauss--Newton change of the whitened residual on the feasible tangent space,
-divided by `max(1, norm(r))`. This is the cosine of the angle between the
-residual and the range of the reduced Jacobian, and it is floored at
-``\sqrt{8\varepsilon}`` because a smaller predicted reduction cannot be resolved
-in double precision. With noisy data the residual is not zero at the optimum, and
-round-off in ``YV`` then limits how small the gradient can be made. If the trust
-region collapses at a feasible point where the model predicts a relative
-objective reduction below ``\sqrt{\varepsilon}``, the solvers report convergence
-rather than `:trust_region_stalled`; a genuine stall, with a larger predicted
-reduction that cannot be realised, keeps the failure status.
-
-Both solvers require finite, non-negative feasibility, stationarity, and rank
-tolerances. Trust-region radii and the merit penalty must be finite and
-positive; sparse damping must be finite and non-negative. In particular,
-`constraint_tolerance=Inf` is rejected rather than turning every initial point
-into a feasible estimate. Zero absolute or relative tolerances are allowed.
+[Solvers and convergence](../estimation/solvers.md#Stopping-tests) defines the
+feasibility and stationarity tests, the step acceptance rule and the trust-region
+stall rule. All tolerances must be finite and non-negative; trust-region radii
+and the merit penalty must be finite and positive; sparse damping must be finite
+and non-negative. `constraint_tolerance=Inf` is rejected. Zero absolute or
+relative tolerances are allowed.
 
 ## Measurements
 
@@ -411,7 +321,7 @@ of that component alone do not constrain the node total: the unmeasured
 customer can absorb the remaining power. Neither a missing channel nor an
 unmeasured declared connection implies zero injection. To represent a meter
 of the entire node total, declare one aggregate injection identity and supply
-its aggregate readings rather than labelling a customer reading as a total.
+its aggregate readings rather than labeling a customer reading as a total.
 
 `evaluation.constraints` and the sparse solver's multipliers list explicit
 zero-injection/device conductor equations first, followed by the return-current
@@ -422,7 +332,7 @@ Magnitude derivatives are undefined at zero.  Set
 instrument's meaningful resolution is appropriate. It applies to `:vmag`;
 branch and net-injection `:imag` use `current_epsilon` in amperes.  Note that a smoothed magnitude row evaluated at
 exactly zero is *differentiable but information-free* — its gradient there is
-zero — so zero gradient is not evidence of minimisation. If the requested magnitude
+zero — so zero gradient is not evidence of minimization. If the requested magnitude
 is larger than the smoothed prediction, the point can be a local maximum and
 the solver reports `:stationary_not_minimum`.  See [current-magnitude measurements](../estimation/current_magnitude.md).
 
@@ -440,8 +350,7 @@ BranchMeasurement(kind=:pflow, line="l1", side=:to, terminal="1",
 
 Supported kinds are `:ire`, `:iim`, `:imag`, `:pflow`, and `:qflow`.  They use
 BMOPFTools' public `line_yprim` primitive, so linecode truncation and shunt
-stamping match the passive network model exactly.  This requires the
-BMOPFTools release containing `line_yprim` (introduced by PR #348).
+stamping match the passive network model exactly.
 Current telemetry on a grounded neutral conductor remains meaningful and is
 supported. Its earth-referenced active/reactive power is identically zero,
 because that conductor's voltage is fixed at zero.
@@ -493,12 +402,12 @@ angle_reference=:voltage)` instead holds magnitude and power factor relative to
 the connection voltage. The current term of `ZIPDevice` is always a fixed
 phasor. `ZIPDevice` implements the
 explicit law `conj(S/V) + I + YV`, rather than every conventional ZIP-load
-parameterisation.
+parameterization.
 
 Available models are [`ConstantPowerDevice`](@ref),
 [`ConstantCurrentDevice`](@ref), and [`ZIPDevice`](@ref).  The physical
 constant-power law (`α>0`, nonzero power) rejects trial states below
-`voltage_min_model`.  Continuation starts with a regularised internal law,
+`voltage_min_model`.  Continuation starts with a regularized internal law,
 ``\overline{S}V/(|V|^2+v_{reg}^2)``, and **must finish at `α=1`** before
 accepting a physical result. `regularization_voltage` defaults to the largest
 nominal conductor voltage, which makes the first stage a lightly loaded model;
@@ -527,10 +436,13 @@ relevant test.  [`unobservable_directions`](@ref) generates local directions
 only on request.
 
 Use [`selected_state_covariance`](@ref) or [`derived_covariance`](@ref) for
-requested covariance blocks/derived quantities.  They throw when the tangent
+requested covariance blocks and derived quantities. They throw when the
 requested quantity depends on an unobservable tangent direction. A locally
 identifiable quantity can have finite first-order covariance even when other
-state directions remain unobserved. This does not establish global identifiability.
+state directions remain unobserved; this does not establish global
+identifiability. The covariance includes every prior row configured on the
+parameters, so a quantity identified only through a prior reports the prior's
+uncertainty, not information from the meters.
 
 The sparse result exposes `constraint_multipliers` in the same order as
 `evaluation.constraints`.  Large, physically scaled multipliers are a useful
@@ -550,36 +462,45 @@ series = solve_time_series_state_estimator(structure, [p1, p2], x0;
 ```
 
 The prior from snapshot `t-1` is a whitened residual, not a hard voltage
-constraint.  The driver warm-starts each snapshot, stops on the first failed
-one, and returns `:time_series_stalled` without publishing later estimates.
+constraint. It covers only the state entries that snapshot `t-1` identified:
+when that snapshot is `:converged_underobserved`, entries with a component
+larger than ``\sqrt{\texttt{rank\_rtol}}`` along an unobservable direction get
+no prior, so an unobserved starting guess does not become confident
+information. `series.priors[t]` is the prior used for snapshot `t` (`nothing`
+when none); pass it to `set_state_prior!` to reproduce that snapshot's
+diagnostics and covariance, because the driver restores the caller's prior on
+return.
+
+The driver warm-starts each snapshot, stops on the first failed one, and
+returns `:time_series_stalled` without publishing later estimates.
 `solve_diagnostics(series).requested_snapshots` retains the original request
 count, while `length(series.snapshots)` includes only attempted solves and
 `completed_snapshots` counts successful ones.
 
-A prior the caller configured on an `SEParameters` is **preserved**.  When
+A prior the caller configured on an `SEParameters` is preserved. When
 `previous_state_sigma` is supplied the previous-state prior is layered on top of
 it rather than replacing it. Algebraically, duplicated indices add independent
 quadratic rows. That is statistically justified only if the information sources
 can be treated as independent; a previous estimate usually reuses earlier meter
 data and therefore should not be described as a second independent meter.
 
-This driver is temporal regularisation, not a state-space filter: it does not
+This driver is temporal regularization, not a state-space filter: it does not
 propagate the previous covariance, specify process noise, or account for
 cross-time correlation. Choose `previous_state_sigma` as an explicit movement
 assumption and do not interpret the resulting local covariance as a complete
 filtered posterior.
 
-## Current limitations
+## Limitations
 
 - Diagonal measurement covariance only; no correlated whitening yet.
 - Finite line, transformer-port and shunt telemetry and custom voltage functions
   are supported. Uncertain source-phasor and reference-angle error models remain
   pending; ideal-device reaction currents need additional equipment equations.
 - No robust bad-data test, automated bad-constraint ranking, topology-error
-  hypothesis search, or full filter globalisation.
-- Jacobians use sparse triplets and cached transposed operators for row access.
-  Sparse rank/uncertainty methods and cached symbolic factorisations are not yet
-  production-scale implementations. Native WLS current-observability diagnostics
+  hypothesis search, or filter globalization.
+- Jacobians are sparse (`SparseMatrixCSC`; use `collect(Float64, H)` before a
+  dense-only routine such as `svdvals`). Rank, covariance and curvature use
+  dense decompositions, and symbolic factorizations are not reused. Native WLS current-observability diagnostics
   compile the current model twice and use dense Jacobians, null-space SVDs and
   `pinv(A)` to eliminate current directions; this diagnostic can dominate runtime
   and memory on large networks.
@@ -587,68 +508,7 @@ filtered posterior.
 See [`SEStructure`](@ref), [`SEParameters`](@ref), and the solver/result types
 in the API reference for the full callable interface.
 
-## Validation and computational scope
-
-Run the focused suite with
-`julia --project=. -e 'using Test, PowerOptLab; include("test/constrained_state_estimation_tests.jl"); include("test/state_estimation_regression_tests.jl"); include("test/state_estimation_quality_tests.jl"); include("test/state_estimation_injection_tests.jl")'`.
-It includes loaded four-wire finite-difference checks with complex and mutual
-impedance, both line ends, an independent analytic noisy reactive-power optimum,
-conflicting exact constraints, square rank deficiency, negative-curvature
-rejection, identifiable covariance, and seeded Monte Carlo variance of a linear
-estimate. These checks complement the existing power-flow recovery tests;
-they do not establish robustness on operational feeders. The separate review
-suite adds independent 5/20/40-bus four-wire circuits and a seeded 500-draw
-nonlinear covariance/J calibration; these remain finite synthetic studies.
-The regression suite also checks merged source/measurement aliases, noisy
-customer injections with exact neutral return, shared and earth returns, both
-shared solvers against native JuMP/Ipopt, and angle-aware current starts in SI and
-per-unit units.
-The quality suite exercises immutable snapshot identities, exact device
-topology and finite-value validation, named grounded returns, explicit zero
-source neutrals, solver-option validation, and the distinction between
-regularised continuation stages and physical estimates.
-The injection suite checks summed merged-customer powers with unequal
-uncertainties, repeated and missing channels, aggregate-equivalent voltage
-covariance, return-reference order independence, persistent connection
-declarations, grounded-neutral line telemetry, and time-series request counts.
-
-Run `julia --project=. scripts/benchmark_compiled_state_estimation.jl` to
-reproduce sparse-chain allocation and timing measurements. With Julia 1.12.6,
-12 BLAS threads, and compilation excluded, the September 2026 check gave:
-
-| States | Residual evaluation allocated | Residual Jacobian allocated |
-|---:|---:|---:|
-| 100 | 28 kB | 115 kB |
-| 400 | 105 kB | 457 kB |
-| 1,600 | 420 kB | 1,969 kB |
-
-The previous implementation allocated about 21 MB and 91 MB respectively at
-1,600 states. Sparse assembly removes that quadratic allocation in this case.
-The complete sparse solve still performs dense rank/null-space diagnostics: an
-already exact 1,600-state warm start allocated about 196 MB. No real-time or
-large-feeder performance claim follows from these synthetic measurements.
-
-Remaining validation priorities are operational feeder oracles, broader noise
-and measurement-dropout Monte Carlo studies, bad-data and model-error experiments,
-and end-to-end time-series benchmarks. Remaining implementation priorities
-include correlated whitening, robust and leverage-adjusted bad-data processing,
-ideal-transformer and bond-reaction current states, multistart, symbolic
-factorisation reuse, reusable numerical workspaces, and sparse rank/covariance.
-
-### Compatibility notes
-
-`residual_jacobian` and `constraint_jacobian` now return `SparseMatrixCSC`.
-Use `collect(Float64, H)` when calling a dense-only routine such as `svdvals`.
-Covariance calls may now succeed for identifiable quantities on a partially
-observed state. Failure to reach feasibility at the iteration limit is
-`:constraint_not_satisfied`, not a claim that the mathematical problem is
-infeasible. Invalid initial device domains and detected negative curvature have
-explicit non-publishable statuses described above.
-
-## API reference
-
-The [state estimation API](../api/state_estimation.md) lists the public types, functions and result fields
-for this guide.
+## Backend options
 
 For backend-specific time-series options use, for example,
 `solver_kwargs=(dense=(initial_radius=0.5,),ipopt=(max_iterations=100,))`.
@@ -656,6 +516,10 @@ Options unsupported by the selected backend raise an explanatory `ArgumentError`
 including `damping` for `:dense` and `normal_fraction` for `:sparse`.
 Shared keyword arguments must be meaningful for the selected backend; Ipopt
 rejects trust-region-only options with an explanatory `ArgumentError`.
-See [compatibility and validation](../estimation/compatibility.md) for explicit
-current layouts, missing-conductor semantics, statistical calibration and the
-Gauss–Newton Ipopt approximation.
+See [measurement and electrical compatibility](../estimation/compatibility.md)
+for explicit current layouts and missing-conductor semantics.
+
+## API reference
+
+The [state estimation API](../api/state_estimation.md) lists the public types,
+functions and result fields.

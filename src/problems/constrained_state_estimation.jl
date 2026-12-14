@@ -1376,19 +1376,22 @@ end
 # relative term takes over once round-off in `Y*V` alone exceeds it.
 _se_constraint_tolerance(atol, rtol, scale) = max(Float64(atol), Float64(rtol) * scale)
 
-# Stationarity measured in units of the whitened residual.
-#
-# `H' * r` carries one factor of the measurement Jacobian's magnitude, and `H`
-# is `(dh/dx)/sigma` — so with a 1 W standard deviation on a 20 kW injection its
-# entries run to tens, and the smallest gradient reachable in double precision
-# scales with them. Dividing by `norm(H, Inf)` leaves a quantity with the units
-# of `r` itself, so `optimality_tolerance` reads as "how small a residual-
-# equivalent gradient counts as stationary" on every network rather than only on
-# ones whose SI magnitudes happen to be near one.
-function _se_stationarity(H, g)
-    hscale = max(1.0, norm(H, Inf))
-    norm(g, Inf) / hscale
+# First-order stationarity on the feasible tangent space, in whitened-residual
+# units. With `B = H*Z`, `B*(B\r)` is the Gauss--Newton change of the residual
+# that a feasible step could still make, and `norm(B*(B\r))^2/2` is the
+# objective reduction it predicts. Dividing by `max(1, norm(r))` gives the
+# cosine of the angle between `r` and the range of `B` once the residual is
+# large. The measure is invariant to the choice of tangent basis and is not
+# loosened by one very precise measurement row: a test on `norm(Z'H'r)` divided
+# by a global Jacobian norm stopped at non-optimal points whenever standard
+# deviations spanned several orders of magnitude.
+function _se_stationarity(H, Z, r; rtol=sqrt(eps(Float64)))
+    size(Z, 2) == 0 && return 0.0
+    B = H * Z
+    _se_orthogonality(B * _se_least_squares(B, r; rtol), r)
 end
+_se_stationary(H, Z, r, tol; rtol=sqrt(eps(Float64))) =
+    _se_stationarity(H, Z, r; rtol) <= _se_orthogonality_tolerance(tol)
 
 # Jacobian assembly can legitimately hit an undefined magnitude derivative: a
 # `:vmag` row at exactly zero volts, or an `:imag` row on a line carrying
@@ -1561,10 +1564,11 @@ Hachtel-system implementation for larger networks.
 
 # Keywords
 - `max_iterations=100`.
-- `optimality_tolerance=1e-6` — first-order stationarity, in whitened-residual
-  units. Either the reduced gradient divided by `max(1, norm(H, Inf))`, or the
-  Gauss--Newton residual change divided by `max(1, norm(r))`, must fall below
-  it. The second test is floored at `sqrt(8eps)`. A trust region that collapses
+- `optimality_tolerance=1e-6` — first-order stationarity. The Gauss--Newton
+  change of the whitened residual on the feasible tangent space, divided by
+  `max(1, norm(r))`, must fall below it; the threshold is floored at
+  `sqrt(8eps)`. The test does not depend on the tangent basis or on how
+  standard deviations differ between rows. A trust region that collapses
   at a feasible point where the model predicts a relative objective reduction
   below `sqrt(eps)` is also reported as converged: the residual evaluation has
   reached its round-off noise.
@@ -1629,7 +1633,7 @@ function _solve_compiled_state_estimator(s::SEStructure, p::SEParameters,
         # Continuation stages and externally supplied warm starts can already
         # satisfy both tests.  Do not manufacture a zero predicted-reduction
         # failure merely because there is no step left to take.
-        gred0 = size(Z, 2) == 0 ? 0.0 : _se_stationarity(H, Z' * (H' * r))
+        stationary0 = _se_stationary(H, Z, r, optimality_tolerance; rtol=rank_rtol)
         converged() = begin
             observable, _ = _se_rank_nullspace(H * Z; rtol=rank_rtol, reference_scale=norm(H))
             status = observable == size(Z, 2) ? :converged_unique : :converged_underobserved
@@ -1637,7 +1641,7 @@ function _solve_compiled_state_estimator(s::SEStructure, p::SEParameters,
             ConstrainedStateEstimationResult(status, x, e, iteration - 1, rankC,
                                              size(Z, 2), observable, history)
         end
-        norm(c) <= ctol && gred0 <= optimality_tolerance && return converged()
+        norm(c) <= ctol && stationary0 && return converged()
         n = _se_scaled_normal_step(C, c, scale, normal_fraction * radius; rank_rtol)
 
         # The tangential component is an exact linearised-null-space step.  Its
@@ -1661,7 +1665,12 @@ function _solve_compiled_state_estimator(s::SEStructure, p::SEParameters,
         feasibility_gain = _se_violation(c, ctol) - _se_violation(model_c, ctol)
         model_change = H * step
         objective_gain = -dot(r, model_change) - 0.5 * sum(abs2, model_change)
-        if feasibility_gain > max(ctol * 0.01, eps(Float64) * norm(c))
+        # Raise the penalty whenever a step that improves feasibility would
+        # otherwise be predicted to worsen the merit function. Without the
+        # second condition a violation just above `ctol` (gain below the
+        # deadband) left every step non-descending and the radius collapsed.
+        if feasibility_gain > max(ctol * 0.01, eps(Float64) * norm(c)) ||
+           (feasibility_gain > 0 && objective_gain + μ * feasibility_gain <= 0)
             μ = max(μ, 2 * max(0.0, -objective_gain) / feasibility_gain + 1.0)
         end
         predicted = objective_gain + μ * feasibility_gain
@@ -1726,8 +1735,8 @@ function _solve_compiled_state_estimator(s::SEStructure, p::SEParameters,
             end
             Hnow, Cnow = jacnow
             rankC, Znow = _se_rank_nullspace(Cnow; rtol=rank_rtol)
-            gred = size(Znow, 2) == 0 ? 0.0 : _se_stationarity(Hnow, Znow' * (Hnow' * e.residual))
-            if norm(e.constraints) <= ctol && gred <= optimality_tolerance
+            if norm(e.constraints) <= ctol &&
+               _se_stationary(Hnow, Znow, e.residual, optimality_tolerance; rtol=rank_rtol)
                 observable, _ = _se_rank_nullspace(Hnow * Znow; rtol=rank_rtol, reference_scale=norm(Hnow))
                 status = observable == size(Znow, 2) ? :converged_unique : :converged_underobserved
                 status = _se_checked_status(s, p, x, e, Hnow, Cnow, Znow, status; rank_rtol)
@@ -1960,9 +1969,7 @@ function _solve_sparse_state_estimator(s::SEStructure, p::SEParameters,
         # its runtime.
         λ = λtrial
         stall = norm(c) <= ctol ? _se_orthogonality(H * step, r) : Inf
-        if norm(c) <= ctol &&
-           (_se_stationarity(H, H' * r - C' * λ) <= optimality_tolerance ||
-            stall <= _se_orthogonality_tolerance(optimality_tolerance))
+        if norm(c) <= ctol && stall <= _se_orthogonality_tolerance(optimality_tolerance)
             rankC, Z = _se_rank_nullspace(C; rtol=rank_rtol)
             observable, _ = _se_rank_nullspace(H * Z; rtol=rank_rtol, reference_scale=norm(H))
             tangent = size(Z, 2)
@@ -1980,7 +1987,12 @@ function _solve_sparse_state_estimator(s::SEStructure, p::SEParameters,
         feasibility_gain = _se_violation(c, ctol) - _se_violation(model_c, ctol)
         model_change = H * step
         objective_gain = -dot(r, model_change) - 0.5 * sum(abs2, model_change)
-        if feasibility_gain > max(ctol * 0.01, eps(Float64) * norm(c))
+        # Raise the penalty whenever a step that improves feasibility would
+        # otherwise be predicted to worsen the merit function. Without the
+        # second condition a violation just above `ctol` (gain below the
+        # deadband) left every step non-descending and the radius collapsed.
+        if feasibility_gain > max(ctol * 0.01, eps(Float64) * norm(c)) ||
+           (feasibility_gain > 0 && objective_gain + μ * feasibility_gain <= 0)
             μ = max(μ, 2 * max(0.0, -objective_gain) / feasibility_gain + 1.0)
         end
         predicted = objective_gain + μ * feasibility_gain
@@ -2140,6 +2152,12 @@ Gauss--Newton covariance under the diagonal covariance model.  It throws for a
 quantity that depends on an unobservable tangent direction. Identifiable
 quantities retain finite local covariance even when other state directions are
 unobservable; this is a first-order statement, not global identifiability.
+
+The information matrix includes every prior row configured on `parameters`
+(see [`set_state_prior!`](@ref)). A quantity identified only through a prior
+therefore reports the prior's uncertainty, not information from the meters.
+`rank_rtol` is the relative singular-value threshold used to decide which
+tangent directions are unobservable.
 """
 function selected_state_covariance(s::SEStructure, p::SEParameters,
                                    x::AbstractVector{<:Real}, indices::AbstractVector{<:Integer};
@@ -2157,20 +2175,34 @@ end
     derived_covariance(structure, parameters, x, jacobian)
 
 Return the local covariance of selected derived quantities.  `jacobian` has one
-row per requested quantity and one column per state variable.
+row per requested quantity and one column per state variable. The covariance
+model, prior handling and `rank_rtol` keyword are those of
+[`selected_state_covariance`](@ref).
 """
 derived_covariance(s::SEStructure, p::SEParameters, x::AbstractVector{<:Real}, jacobian::AbstractMatrix{<:Real}; kwargs...) =
     _derived_covariance(s, p, x, jacobian; kwargs...)
 
 # ── time-series estimation ──────────────────────────────────────────────────
 
-"""Outcome of sequential estimation over one unchanged compiled topology."""
+"""
+    TimeSeriesStateEstimationResult
+
+Outcome of [`solve_time_series_state_estimator`](@ref) over one unchanged
+compiled topology. `status` is `:converged` or `:time_series_stalled`;
+`snapshots` holds every attempted per-snapshot result; `completed_snapshots`
+and `requested_snapshots` count successful and requested solves; `priors[t]`
+is the [`StatePrior`](@ref) that snapshot `t` was solved with, or `nothing`.
+"""
 struct TimeSeriesStateEstimationResult <: AbstractSolveResult
     status::Symbol
     snapshots::Vector{Any}
     completed_snapshots::Int
     requested_snapshots::Int
+    priors::Vector{Union{Nothing,StatePrior}}
 end
+TimeSeriesStateEstimationResult(status, snapshots, completed, requested) =
+    TimeSeriesStateEstimationResult(status, snapshots, completed, requested,
+                                    Union{Nothing,StatePrior}[])
 
 function solve_status(result::TimeSeriesStateEstimationResult)
     ok = result.status == :converged
@@ -2181,11 +2213,23 @@ solve_diagnostics(result::TimeSeriesStateEstimationResult) =
     (completed_snapshots=result.completed_snapshots,
      requested_snapshots=result.requested_snapshots)
 
-function _se_previous_state_prior(x, sigma)
+function _se_previous_state_prior(x, sigma; identified=trues(length(x)))
     n = length(x)
     sigmas = sigma isa Real ? fill(Float64(sigma), n) : Float64.(sigma)
     length(sigmas) == n || throw(ArgumentError("previous_state_sigma must be scalar or have one value per state"))
-    StatePrior(collect(1:n), Float64.(x), sigmas)
+    keep = findall(identified)
+    isempty(keep) && return nothing
+    StatePrior(keep, Float64.(x[keep]), sigmas[keep])
+end
+
+# State entries that the previous snapshot identified locally. An entry with a
+# component along an unobservable direction carries the initial guess, not
+# information, so it must not become the mean of a confident prior.
+function _se_identified_entries(s, p, result; rank_rtol=sqrt(eps(Float64)))
+    n = length(result.state)
+    result.status === :converged_underobserved || return trues(n)
+    U = unobservable_directions(s, p, result.state; rank_rtol)
+    [norm(U[j, :]) <= sqrt(rank_rtol) for j in 1:n]
 end
 
 # Snapshot the prior a caller built into an `SEParameters`, so the time-series
@@ -2226,12 +2270,20 @@ per-snapshot result and stops at the first non-converged snapshot, reporting
 Use `solver_kwargs=(dense=(...), sparse=(...), ipopt=(...))` for backend-specific
 settings; shared `kwargs` must apply to the selected solver.
 
-A previous-state prior covers every state entry, so from the second snapshot on
-`:converged_unique` and `observable_dimension` describe measurements **and**
-prior together. Call `observability_diagnostics(...; include_prior=false)` to
-learn what the measurements identify on their own. `previous_state_sigma` is a
-caller-chosen process uncertainty; the previous posterior covariance is not
-propagated, so this is a random-walk smoother rather than a filter.
+The previous-state prior covers every state entry that the preceding snapshot
+identified locally. Entries with a component along an unobservable direction
+of that snapshot are left out, because their value is the initial guess rather
+than information. From the second snapshot on, `:converged_unique` and
+`observable_dimension` describe measurements and prior together.
+
+The driver restores each caller's own prior before returning, so a later call
+to `observability_diagnostics` or `selected_state_covariance` on the same
+`SEParameters` sees only the caller's prior. `result.priors[t]` holds the prior
+that snapshot `t` was solved with (`nothing` when there was none); pass it to
+[`set_state_prior!`](@ref) to reproduce that snapshot's diagnostics and
+covariance. `previous_state_sigma` is a caller-chosen movement assumption; the
+previous covariance is not propagated and there is no process model or
+backward pass, so this is temporal regularization, not a filter or smoother.
 """
 function solve_time_series_state_estimator(s::SEStructure,
                                             parameters::AbstractVector{<:SEParameters},
@@ -2260,6 +2312,8 @@ function solve_time_series_state_estimator(s::SEStructure,
         "solver=$solver does not support options $invalid; put backend-specific options in solver_kwargs=(dense=(...), sparse=(...), ipopt=(...))"))
     x = Float64.(x0)
     snapshots = Any[]
+    used_priors = Union{Nothing,StatePrior}[]
+    identified = trues(length(x))
     # Capture caller priors BEFORE any snapshot runs, and restore them on the way
     # out. The driver has to write its previous-state prior into each
     # `SEParameters` to solve with it, but that row is driver-owned scratch, not
@@ -2277,19 +2331,26 @@ function solve_time_series_state_estimator(s::SEStructure,
                 set_state_prior!(p, caller_priors[t])
             else
                 set_state_prior!(p, _se_merge_priors(caller_priors[t],
-                                                     _se_previous_state_prior(x, previous_state_sigma)))
+                    _se_previous_state_prior(x, previous_state_sigma; identified)))
             end
+            push!(used_priors, _se_capture_prior(p))
             result = solve_one(s, p, x; options...)
             push!(snapshots, result)
             if !(result.status in (:converged_unique, :converged_underobserved))
-                return TimeSeriesStateEstimationResult(:time_series_stalled, snapshots, t - 1, length(parameters))
+                return TimeSeriesStateEstimationResult(:time_series_stalled, snapshots, t - 1,
+                                                       length(parameters), used_priors)
             end
             x = result.state
+            if !isnothing(previous_state_sigma) && t < length(parameters)
+                identified = _se_identified_entries(s, p, result;
+                    rank_rtol=get(options, :rank_rtol, sqrt(eps(Float64))))
+            end
         end
     finally
         restore!()
     end
-    TimeSeriesStateEstimationResult(:converged, snapshots, length(snapshots), length(parameters))
+    TimeSeriesStateEstimationResult(:converged, snapshots, length(snapshots), length(parameters),
+                                    used_priors)
 end
 
 """
