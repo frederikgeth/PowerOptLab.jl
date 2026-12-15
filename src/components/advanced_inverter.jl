@@ -1093,6 +1093,34 @@ function _single_phase_voltage_cap(inv)
     return inv.modulation_max * inv.v_dc * utilisation
 end
 
+# A finite single-phase DC capacitor droops at 2ω. With constant source power the
+# bridge's 2ω power S̃ = ΣU·I (RMS phasors, unconjugated) gives the bus voltage
+# v(θ) = V_dc + Re(D e^{j2θ}), D = -S̃·k/V_dc with k = 1/(j2ωC). An ideal bridge
+# synthesises only |u(θ)| ≤ s·m·v(θ), with s = 1 (full) or 1/2 (half bridge).
+# Without `c_dc` the bus is stiff and the scalar RMS cap above is exact.
+_single_phase_droop_active(inv) =
+    _single_phase_voltage_cap(inv) !== nothing && inv.c_dc !== nothing
+_single_phase_rail_scale(inv) =
+    inv.modulation_max * (inv.single_phase_bridge === :half_bridge ? 0.5 : 1.0)
+_single_phase_bus_ripple(inv, s2) = -s2 * _dc_ripple_factor(inv) / inv.v_dc
+
+# One separating sample θ of the drooped single-phase rail, both signs, every
+# phase terminal. `vrint`/`viint` and the ripple components are model units.
+function _add_single_phase_droop_cut!(m, inv, vrint, viint, ripple_re, ripple_im,
+                                      vb, sb, theta)
+    kr, ki = reim(_dc_ripple_factor(inv))
+    v = inv.v_dc
+    s2r = ripple_re * sb; s2i = ripple_im * sb
+    dre = -(kr * s2r - ki * s2i) / v
+    dim = -(ki * s2r + kr * s2i) / v
+    scale = _single_phase_rail_scale(inv)
+    c1, s1 = cos(theta), sin(theta); c2, s2 = cos(2theta), sin(2theta)
+    for k in eachindex(vrint), sg in (-1.0, 1.0)
+        JuMP.@constraint(m, sg * sqrt(2) * (vrint[k] * c1 - viint[k] * s1) * vb / v <=
+                            scale * (1 + (dre * c2 - dim * s2) / v))
+    end
+end
+
 _split_midpoint_2w_ratio(inv) = inv.topology == :SPLIT_DC ?
     (c -> (c[1] - c[2])/(2(c[1] + c[2])))(_split_capacitances(inv)) : 0.0
 
@@ -1632,6 +1660,7 @@ struct InverterResult <: AbstractSolveResult
     i_neutral_total_rms::Float64
     switching_margin::Float64
     filter_resonance_hz::Float64
+    dc_energy_active_safeguards::Vector{String}
     bus::Dict{String,Any}
     solve::SolveStatus
     physical::InverterFeasibilityReport
@@ -1681,7 +1710,8 @@ solve_diagnostics(result::InverterResult) =
      physical_failed_checks=[c.name for c in result.physical.checks if !c.passed],
      continuous_rail_margin_lower_V=result.physical.rail.lower_V,
      continuous_rail_margin_upper_V=result.physical.rail.upper_V,
-     filter_resonance_hz=result.filter_resonance_hz)
+     filter_resonance_hz=result.filter_resonance_hz,
+     dc_energy_active_safeguards=result.dc_energy_active_safeguards)
 
 # Handles the hook publishes for post-solve reporting. Power/current/voltage
 # expressions are in MODEL units; `sb`/`vb`/`ib` convert them back to SI.
@@ -1745,8 +1775,13 @@ end
 # Add a separating sample of the same averaged switching hull. The independent
 # numerical oracle above selects the angle; no current/PQ objective is changed.
 function _add_inverter_rail_cut!(ctx,inv,h,theta)
-    inv.topology in _THREE_PHASE_TOPOLOGIES || return
     m=_opf_model(ctx)
+    if inv.topology===:SINGLE_PHASE
+        _single_phase_droop_active(inv) && _add_single_phase_droop_cut!(m,inv,
+            h.vrint,h.viint,h.ripple_re,h.ripple_im,h.vb,h.sb,theta)
+        return
+    end
+    inv.topology in _THREE_PHASE_TOPOLOGIES || return
     ure=h.vrint.*h.vb; uim=h.viint.*h.vb
     nr=h.nre===nothing ? 0. : h.nre; ni=h.nim===nothing ? 0. : h.nim
     mean=h.nmean===nothing ? 0. : h.nmean
@@ -1790,7 +1825,7 @@ function _optimize_inverter_rails!(ctx,plants;enabled=true,max_refinements=12)
         (!enabled || !status.publishable || refinement==max_refinements) && return
         violations=Tuple{Any,Any,Float64}[]
         for (inv,h) in plants
-            inv.topology in _THREE_PHASE_TOPOLOGIES || continue
+            inv.topology in _THREE_PHASE_TOPOLOGIES || _single_phase_droop_active(inv) || continue
             report=inverter_physical_feasibility(inv,h,status)
             if report.rail.converged && report.rail.lower_V < -InverterFeasibilityTolerances().voltage_V
                 push!(violations,(inv,h,report.rail.angle_rad))
@@ -2124,6 +2159,14 @@ function _stamp_inverter!(ctx, inv::AdvancedInverter;
     # phasor. Its magnitude is a sinusoidal amplitude; capacitor thermal loading
     # below converts that amplitude to RMS with the explicit 1/sqrt(2) factor.
     rip_re, rip_im = _ripple_components(vrint, viint, cri, cii)
+    if _single_phase_droop_active(inv)
+        # Samples over half a cycle; both signs cover the other half. The
+        # adaptive rail refinement adds separating angles between samples.
+        for j in 0:inv.n_samples-1
+            _add_single_phase_droop_cut!(m, inv, vrint, viint, rip_re, rip_im,
+                                         vb, sb, pi * j / inv.n_samples)
+        end
+    end
 
     # Optional grid-side shunt susceptance at the POC (phase-to-neutral). Its
     # reactive injection is part of the total grid-side POC exchange.
@@ -2380,7 +2423,7 @@ function _stamp_inverter!(ctx, inv::AdvancedInverter;
         if pwm_thermal_headroom!==nothing
             _validate_allocation_pwm(inv,pwm_thermal_headroom)
             # A physical positive-bus domain is part of the embedded model.
-            JuMP.@constraint(m,(dre^2+dim^2)/(inv.v_dc^2)<=.99^2)
+            JuMP.@constraint(m,(dre^2+dim^2)/(inv.v_dc^2)<=_DC_ENERGY_SAFEGUARDS.pwm_ripple_max^2)
             extra=_allocation_pwm_variance(inv,UreSI,UimSI,
                 [cri[k]*ib for k in 1:3],[cii[k]*ib for k in 1:3],
                 dre,dim,Pconv*sb,S2re_SI,S2im_SI;headroom=pwm_thermal_headroom,
@@ -2592,6 +2635,7 @@ function extract_device(inverter::AdvancedInverter, h::_InvHandles,
         i_cap_thermal_upper=ictu, i_cap_thermal_lower=ictl,
         switching_margin=switching_margin,
         filter_resonance_hz=_filter_resonance_hz(inverter),
+        dc_energy_active_safeguards=solved ? _dc_energy_active_safeguards(inverter,h) : String[],
     )
 end
 
@@ -2753,6 +2797,7 @@ function _solve_advanced_inverter_once(net::Dict{String,Any}, inverter::Advanced
                           neutral_total,
                           device_result.switching_margin,
                           device_result.filter_resonance_hz,
+                          device_result.dc_energy_active_safeguards,
                           result["bus"],
                           _physical_solve_status(SolveStatus(outcome),device_result.physical_feasibility),
                           device_result.physical_feasibility)

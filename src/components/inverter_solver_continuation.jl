@@ -65,6 +65,9 @@ function _restore_inverter_start!(m,start)
     end
 end
 
+# Used by the Australian-PV coordinated-engineering evidence pipeline
+# (scripts/australian_pv/coordinated_engineering.jl and the mixed-controller
+# tutorial), not by the package solvers.
 function _inverter_solver_continuation!(m,groups,weights;solve_stage!,accepted)
     !isempty(weights) && iszero(last(weights)) ||
         throw(ArgumentError("final continuation weight must be zero"))

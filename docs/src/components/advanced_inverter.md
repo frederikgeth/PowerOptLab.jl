@@ -66,7 +66,19 @@ filter is zero.
     `modulation_max·v_dc/(2√2)` for `:half_bridge`. These are linear-modulation
     limits of an ideal bridge, without dead time or device drops. With several
     phase terminals only `:half_bridge` is accepted, because full bridges on
-    one DC link cannot share a neutral. For one sinusoidal phase `|V I| = |S|`; consequently
+    one DC link cannot share a neutral.
+
+    Declaring `c_dc` as well makes the cap account for 2ω bus droop. With
+    constant source power, the bridge's 2ω power ``S̃ = ΣU I`` gives the bus
+    ``v(θ) = V_{dc} + \Re(D e^{j2θ})`` with ``D = jS̃/(2ωC V_{dc})``, and the
+    bridge is limited instantaneously to ``|u(θ)| ≤ s·m·v(θ)`` (``s = 1`` full,
+    ``1/2`` half bridge). The stamp samples `n_samples` angles over half a cycle
+    and the rail refinement adds the worst angle found by the audit's
+    full-cycle enclosure (check `single_phase_dc_droop_modulation`). At unity
+    power factor the droop is zero at the voltage peak, so it binds mainly with
+    reactive power or a small capacitor. The half-bridge form uses the total-bus
+    droop only; the fundamental midpoint swing of a half bridge is not modeled.
+    Without `c_dc` the bus is stiff. For one sinusoidal phase `|V I| = |S|`; consequently
     `p_ripple_max` is only an oscillating-power amplitude bound and largely
     duplicates an apparent-power cap. It does not calculate capacitor voltage or
     RMS current without `v_dc`, `c_dc`, and a DC-source model.
@@ -593,6 +605,15 @@ uses total low-frequency capacitor RMS. Optional `v_dc_min` and `v_dc_max`
 bound the complete low-frequency voltage waveform. Full-cycle modulation is
 checked in squared energy coordinates. Finite small-signal DC sources and
 split banks require separate dynamics and are rejected by this option.
+
+The nonlinear stamp keeps its lifted square roots in a safe domain with fixed
+safeguards, in per unit of `v_dc` (voltages) or `v_dc²` (energy): energy center
+in [0.5, 3], sampled and PWM bus voltages ≥ 0.01, energy radius ≥ 0.01, and,
+with embedded PWM thermal allocation, 2ω ripple ≤ 0.99. These are not device
+ratings. The sampled mean constraint forces the center to at least 1, so its
+lower bound never binds. A solution on any other safeguard is optimal only in
+the narrower domain; `dc_energy_active_safeguards` in the plant result and in
+`solve_diagnostics` names those that bind, and is empty in normal operation.
 `dc_link_energy_diagnostics` independently reconstructs these quantities from
 converter phasors. See the [energy derivation](../ibr/foundations.md).
 

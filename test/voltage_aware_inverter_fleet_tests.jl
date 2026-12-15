@@ -150,3 +150,26 @@ end
     @test_throws ArgumentError solve_voltage_aware_inverter_fleet(net,spec;operating_modes=Dict("other"=>:energized))
     @test_throws ArgumentError solve_voltage_aware_inverter_fleet(net,spec;initial_currents=Dict("pv"=>(1.0+0im,0.0im,0.0im)))
 end
+
+@testset "Voltage-aware feeder coupling: equilibrium audit covers the requested service" begin
+    net,spec=_coupled_test_case()
+    r=solve_voltage_aware_inverter_fleet(net,spec)
+    @test solve_status(r).publishable
+    names=[c.name for c in physical_feasibility(r)["pv"].checks]
+    @test all(n in names for n in ("equilibrium_Q_request","equilibrium_I2_request",
+        "equilibrium_Q_ray","equilibrium_Q_priority"))
+    @test all(c.passed for c in physical_feasibility(r)["pv"].checks)
+    controlled=spec.devices["pv"];sensed=PowerOptLab._network_phase_state(r.network["bus"],controlled)
+    audit(allocation)=PowerOptLab._voltage_aware_coupling_report(r.replayed["pv"],controlled,
+        spec.requests["pv"],allocation,sensed,:within_request)
+    T=PowerOptLab.InverterServiceAllocationResult;a=r.devices["pv"]
+    with(field,value)=T((n===field ? value : getfield(a,n) for n in fieldnames(T))...)
+    @test audit(a).passed
+    # An allocation solved for a stale, larger Q request still delivers a Q
+    # inside the current request's ray, so a ray check alone accepts it.
+    stale=audit(with(:reactive_request_var,a.reactive_request_var-300.))
+    @test !stale.passed
+    @test [c.name for c in stale.checks if !c.passed]==["equilibrium_Q_request"]
+    stale_i2=audit(with(:negative_sequence_request_A,a.negative_sequence_request_A+.5))
+    @test "equilibrium_I2_request" in [c.name for c in stale_i2.checks if !c.passed]
+end

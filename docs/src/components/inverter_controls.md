@@ -673,6 +673,9 @@ objective semantics, tidy extraction, and verification obligations.
 - `grid_phase_current`: actual post-filter grid-current phasors;
 - `exact_control`: the exact law reevaluated at the solved phasor;
 - `exact_smooth_current_residual`: maximum phase-current command difference;
+  outside the publication gate unless `exact_smooth_current_tolerance` (A) is
+  passed to the solver, which adds it as an `exact_smooth_current_residual`
+  check;
 - `bus` and `solve`: the network result and structured solve status.
 
 Result extraction reads the stamped JuMP graph directly. `exact_control`

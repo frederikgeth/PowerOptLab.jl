@@ -150,9 +150,20 @@ function _voltage_aware_coupling_report(point,controlled,request,allocation,sens
     for (label,value,reference) in (("P",point.p_poc,real(local_power)),("Q",point.q_poc,imag(local_power)))
         push!(checks,_inverter_limit_check("equilibrium_$label",:VA,abs(value-reference),0.,0.))
     end
-    _,u1,_=_phasor_sequences(sensed)
+    _,u1,u2=_phasor_sequences(sensed)
     fraction,q,_,_=_positive_exact(c.positive,u1,abs.(sensed),request)
+    _,_,i2,_=_unbalance_exact(c.unbalance,u1,u2,0.0im)
+    # The allocation must have been asked for the service the control law gives
+    # at the equilibrium sensed voltage, not only deliver a Q inside some ray.
+    push!(checks,_inverter_limit_check("equilibrium_Q_request",:VA,abs(allocation.reactive_request_var-q),0.,0.))
+    push!(checks,_inverter_limit_check("equilibrium_I2_request",:A,abs(allocation.negative_sequence_request_A-i2),0.,0.))
     mode===:within_request && push!(checks,_inverter_limit_check("equilibrium_Q_ray",:VA,point.q_poc,min(0.,q),max(0.,q)))
+    # Q priority: Q may fall short of the request only when the Q stage could not
+    # deliver more. The P and I2 stages must not trade Q away.
+    tracked=last(first(allocation.stages)); tv=tracked.plant.poc_phase_voltage
+    tracked_q=imag(sum(tv.*conj.(tracked.grid_phase_current))+im*inv.b_filter_shunt*sum(abs2,tv))
+    push!(checks,_inverter_limit_check("equilibrium_Q_priority",:VA,abs(point.q_poc-tracked_q),0.,
+        _PWM_SERVICE_PRESERVATION_VA))
     power=_volt_watt_basis(c.positive)===:rated ? point.p_poc :
         (1-fraction)*point.p_poc+fraction*point.p_dc
     ceiling=fraction*(_volt_watt_basis(c.positive)===:rated ? _rated_power(request) :

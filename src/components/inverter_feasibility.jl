@@ -142,8 +142,11 @@ function continuous_rail_margin(inv,voltage,ripple=0im;
             throw(ArgumentError("combined rail check requires the current-dependent switching voltage reserve"))
         return _dc_energy_rail_margin(inv,voltage,energy;switching_voltage=something(switching_voltage,0.),atol)
     end
-    inv.topology===:SINGLE_PHASE && return (lower_V=Inf,upper_V=Inf,angle_rad=NaN,
-        branch="not_applicable",converged=true,evaluations=0)
+    if inv.topology===:SINGLE_PHASE
+        _single_phase_droop_active(inv) && return _single_phase_droop_margin(inv,voltage,ripple;atol)
+        return (lower_V=Inf,upper_V=Inf,angle_rad=NaN,
+            branch="not_applicable",converged=true,evaluations=0)
+    end
     length(voltage)==3 || throw(DimensionMismatch("rail check requires three phasors"))
     rows=Tuple{String,NTuple{5,Float64}}[]
     m=inv.m_max; dr,di=reim(ripple)
@@ -337,10 +340,13 @@ function inverter_physical_feasibility(inv; converter_voltage,converter_current,
         unit=name in (:dc_ripple,:midpoint_ripple,:midpoint_mean) ? :V : :VA
         zero("reported_$(name)_residual",unit,getproperty(reported,name)-getproperty(derived,name))
     end
-    rail=continuous_rail_margin(inv,u,d;midpoint=midpoint,midpoint_mean=mean,
+    droop=inv.topology===:SINGLE_PHASE && _single_phase_droop_active(inv)
+    rail=continuous_rail_margin(inv,u,droop ? _single_phase_bus_ripple(inv,ripple) : d;midpoint=midpoint,midpoint_mean=mean,
         bus_fundamental=bus,atol=t.rail_enclosure_V,energy,switching_voltage=carrier_voltage)
     if inv.topology!==:SINGLE_PHASE
         check("continuous_rail_headroom",:V,rail.lower_V,0.,Inf)
+    elseif droop
+        check("single_phase_dc_droop_modulation",:V,rail.lower_V,0.,Inf)
     end
     InverterFeasibilityReport(true,all(c.passed for c in checks)&&rail.converged,checks,rail)
 end
@@ -351,4 +357,26 @@ function _physical_solve_status(status::SolveStatus,report::InverterFeasibilityR
     accepted=report.checked && report.passed
     SolveStatus(status.termination_status,status.primal_status,status.has_primal,
         status.feasible,status.optimal,status.publishable && accepted)
+end
+
+# Full-cycle minimum of s·m·v(θ) - √2|Re(U e^{jθ})| for each single-phase bridge
+# on a drooping DC bus. v(θ+π)=v(θ) and u(θ+π)=-u(θ), so the signed branch over
+# one cycle covers both voltage signs. A bus that would cross zero under the
+# linear ripple model is outside the model's domain and fails.
+function _single_phase_droop_margin(inv,u,d;atol=1e-6)
+    s=_single_phase_rail_scale(inv);v=inv.v_dc;B,C=real(d),-imag(d);H=hypot(B,C)
+    v>H || return (lower_V=-Inf,upper_V=-Inf,angle_rad=NaN,
+        branch="single_phase_bus_collapse",converged=true,evaluations=0)
+    results=[]
+    for (k,z) in enumerate(u)
+        value(t)=s*(v+B*cos(2t)+C*sin(2t))-sqrt(2)*real(z*cis(t))
+        gradient(t)=s*(-2B*sin(2t)+2C*cos(2t))+sqrt(2)*(real(z)*sin(t)+imag(z)*cos(t))
+        curvature=4s*H+sqrt(2)*abs(z)
+        pad=128eps(Float64)*max(1.,s*(v+H)+sqrt(2)*abs(z))
+        push!(results,(name="phase_$k",bound=_smooth_periodic_minimum(value,gradient,curvature,pad;atol)))
+    end
+    index=argmin([r.bound.upper for r in results])
+    (lower_V=minimum(r.bound.lower for r in results),upper_V=results[index].bound.upper,
+        angle_rad=results[index].bound.angle,branch=results[index].name,
+        converged=all(r.bound.converged for r in results),evaluations=sum(r.bound.evaluations for r in results))
 end
