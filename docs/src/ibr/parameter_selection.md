@@ -1,7 +1,7 @@
 # [Choosing inverter and controller parameters](@id ibr-parameter-selection)
 
 Every number passed to [`AdvancedInverter`](@ref) or a
-[`SequenceController`](@ref) is a modelling claim about hardware or firmware.
+[`SequenceController`](@ref) is a modeling claim about hardware or firmware.
 This page explains how to choose each one so that a reader can audit it. Each
 parameter has one of three kinds of justification:
 
@@ -10,11 +10,10 @@ parameter has one of three kinds of justification:
 2. **sourced** from a cited design reference or standard; or
 3. **assumed**, which then needs a sensitivity sweep in the study.
 
-Bibliography entries marked † in [IBR references](@ref ibr-references) have not
-been checked against live sources, and standard clauses have not been read
-from the licensed text. Values attributed only to those entries remain
-*to be verified* before publication; public primary-source checks are identified
-explicitly below.
+The bibliographic metadata in [IBR references](@ref ibr-references) has been
+checked, but standard clauses have not been read from the licensed text. Values
+attributed only to a standard remain *to be verified* before publication;
+public primary-source checks are identified explicitly below.
 
 ## Work in per unit of each device's rating
 
@@ -35,8 +34,8 @@ inverters different physics and different control effort.
 ## Output filter
 
 The filter sets the internal-voltage drop, the converter-side carrier ripple and
-the LCL resonance. Liserre, Blaabjerg and Hansen give the usual design
-constraints (reference 14):
+the LCL resonance. Liserre, Blaabjerg and Hansen (2005) give the usual design
+constraints:
 
 - total series inductance at most about 0.1 pu, which bounds the fundamental
   voltage drop and hence the DC voltage needed;
@@ -52,7 +51,7 @@ closed-form ripple estimate. `filter_resonance_hz` reports the undamped LCL
 estimate.
 
 For a reduced single-arm study, ``X_f=0.05``–``0.10`` pu with
-``X/R\approx10``–``30`` is a defensible **assumption**: inductor resistance at
+``X/R\approx10``–``30`` is a defensible assumption: inductor resistance at
 line frequency is small, but not zero. For the 6 kVA example, 5% is
 ``X_f=1.32`` Ω (4.2 mH). A value an order of magnitude smaller makes the
 internal voltage essentially equal to the POC voltage and removes the filter
@@ -73,7 +72,7 @@ Size ``|U|`` at the highest supply voltage the inverter must operate at plus the
 filter drop at rated current. At 253 V (230 V +10%), a conservative filter-drop
 magnitude allowance gives ``|U|\approx266`` V for the 5% example. With ``m=0.96``
 that requires ``V_{dc}\ge679`` V for a
-three-leg bridge and ``784`` V for a split link (**derived**). Unbalance increases
+three-leg bridge and ``784`` V for a split link (derived). Unbalance increases
 the largest line-to-line or phase voltage; `switching_margin` reports the
 remaining headroom. Use the bus voltage of the actual product when it is known,
 and treat the model's limit as a check rather than a design.
@@ -89,8 +88,8 @@ C\ge\frac{|\widetilde S|}{2\omega V_{dc}\,\Delta V_{2}},\qquad
 I_{2\omega,rms}=\frac{|\widetilde S|}{\sqrt2V_{dc}},
 ```
 
-for an open line-frequency DC source (**derived**; the source-branch
-generalisation is in the foundations page). The controller choice dominates
+for an open line-frequency DC source (derived; the source-branch
+generalization is in the foundations page). The controller choice dominates
 this requirement. Take the 6 kVA example at 1% voltage unbalance with
 ``V_{dc}=750`` V and a 1% (7.5 V peak) ripple allowance:
 
@@ -101,7 +100,7 @@ this requirement. Take the 6 kVA example at 1% voltage unbalance with
 
 A three-phase product sized for balanced operation therefore cannot be assumed
 to tolerate a negative-sequence law. Studies should either
-(a) use a **sourced** capacitance and ripple rating for a named product class and
+(a) use a sourced capacitance and ripple rating for a named product class and
 declare `dv2_max` and `i_cap_max`, or (b) treat capacitance as the hardware
 counterfactual and sweep it (see [Fleet and hardware studies](network_control_studies.md)). A
 capacitance chosen so large that `dv2` never binds removes the trade-off this
@@ -109,7 +108,7 @@ model is built to expose; if that is deliberate, say so. Switching ripple,
 hold-up energy and control requirements add further lower bounds that the 2ω
 formula does not cover.
 
-**Size `i_cap_max` for switching ripple, not only 2ω.** With centred PWM
+**Size `i_cap_max` for switching ripple, not only 2ω.** With centered PWM
 enabled, the carrier-frequency capacitor current dominates. For a two-level
 three-phase bridge at unity power factor and modulation index ``M``, Kolar and
 Round (2006) give
@@ -128,7 +127,7 @@ need the same check, since the conservative carrier envelope adds to
 `i_max` is the per-leg semiconductor (or inductor) rating, distinct from
 ``I_r=S/(3V_n)``. To deliver rated apparent power at the lowest operating
 voltage ``V_{min}``, it must satisfy ``i_{max}\ge S/(3V_{min})``. At 207 V this is
-``1.11I_r`` (**derived**). A headroom of 10–20% is a common **assumption**;
+``1.11I_r`` (derived). A headroom of 10–20% is a common assumption;
 anything above the supply-voltage requirement is current available for
 negative-sequence support. With `SequencePriorityLimiter(priority=:power)` a
 phase can always carry at least ``I_{max}-|I_1|`` of negative-sequence current.
@@ -138,7 +137,7 @@ phase can always carry at least ``I_{max}-|I_1|`` of negative-sequence current.
 Fit `p_loss_fixed`, `a_loss` and `c_loss` to a datasheet efficiency curve at
 several load points (for example 10, 20, 30, 50, 75 and 100% of rating) by least
 squares on ``P_{loss}=P_0+a\sum|I|+c\sum|I|^2``. Report the fit residual.
-Losses now enter the DC-availability limit, so a lossless plant overstates
+Losses enter the DC-availability limit, so a lossless plant overstates
 delivered energy by the full converter loss. Capacitor ESR (`esr_dc*`) and its
 frequency weights come from the capacitor datasheet.
 
@@ -160,7 +159,7 @@ licensed standard. Other regional profiles differ.
 A rated basis caps the curve ordinate at availability. A Volt-watt curve
 applied to *available* power, or with an earlier or lower knee, curtails more
 than the standard at partial irradiance. Such curves are legitimate
-sensitivity cases but should not be labelled as the standard.
+sensitivity cases but should not be labeled as the standard.
 
 For quantitative softplus corner deviations and width refinement, see the
 [Australia A corner example](@ref australia-a-curve-corners).

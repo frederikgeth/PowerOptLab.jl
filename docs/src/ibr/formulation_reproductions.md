@@ -1,11 +1,11 @@
-# Reproducing forward operation with optimisation
+# Reproducing forward operation with optimization
 
 Start with the [P–Q tutorial](../tutorials/inverter_constraints_and_control.md)
 for the meaning of a feasible region, an operating relationship and an objective.
 
 The [formulation comparison table](../components/inverter_operating_constraints.md)
 separates hardware feasibility from controller decisions. These cases test when
-optimisation can reproduce the forward algebraic model. Run them with
+optimization can reproduce the forward algebraic model. Run them with
 `julia --project=. scripts/formulations/ibr_reproductions.jl`.
 
 ## Independent feeder equilibria
@@ -14,7 +14,7 @@ Three balanced feeders have source voltages of 215, 230 and 259 V and 0.05 Ω
 phase resistance. The inverter has nonzero filter impedance and fixed losses.
 Both formulations use the same smooth average-voltage curves, source budget,
 sensing reference and balanced converter-current allocation. Hardware limits
-are inactive; the 259 V case has an active volt-watt ceiling. Maximising export
+are inactive; the 259 V case has an active volt-watt ceiling. Maximizing export
 then reproduces the forward dispatch to the declared approximation tolerance.
 
 ```@example ibr_reproductions
@@ -31,9 +31,9 @@ end
 ```
 
 These are different solved feeder equilibria, not a replay at one model's
-voltage. Small differences remain because the forward path regularises the
+voltage. Small differences remain because the forward path regularizes the
 power-to-current conversion (here `power_voltage_floor=1e-3` V) and uses smooth
-conservative selectors/backoff. The optimisation retains the curve equalities
+conservative selectors/backoff. The optimization retains the curve equalities
 and inequalities directly. This test is conditional, not a theorem for
 arbitrary unbalanced networks, current targets or binding hardware constraints.
 
@@ -41,13 +41,13 @@ arbitrary unbalanced networks, current targets or binding hardware constraints.
 
 A lossless 6 kVA three-leg plant has ``I_{max}=1.1(6000)/(3\cdot230)`` A.
 At fixed 230 and 207 V POC voltage, its raw request is 6000 W + j2640 var.
-The optimisation **adds** the controller's ray restriction
-``I_{phase}=t I_{phase,raw}``, ``0\le t\le1``, then maximises ``t`` under the
+The optimization adds the controller's ray restriction
+``I_{phase}=t I_{phase,raw}``, ``0\le t\le1``, then maximizes ``t`` under the
 physical capability inequalities. This additional relationship reproduces the
 proportional limiter; it is not an implication of a current inequality.
 
 An independent lossless oracle is
-``t=\min(1,S_{max}/|S_{raw}|,3VI_{max}/|S_{raw}|)``. The optimiser agrees with
+``t=\min(1,S_{max}/|S_{raw}|,3VI_{max}/|S_{raw}|)``. The optimizer agrees with
 this scale to ``10^{-7}``; the forward model agrees within 0.4 W and 0.2 var,
 including its conservative smoothing/backoff.
 
@@ -63,7 +63,7 @@ end
 
 By contrast, `VoltVarWattConstraints` retains Q=2640 var and curtails more P
 under current saturation. The [207 V comparison](@ref inverter-saturation-comparison)
-and its regression intentionally preserve that difference. Maximising P alone
+and its regression intentionally preserve that difference. Maximizing P alone
 does not reproduce a proportional limiter.
 
 ## Sequence-priority allocation at a fixed measurement
@@ -72,8 +72,8 @@ The final cases have ``U_1=230`` V, ``U_2=10e^{j0.2}`` V, no zero sequence,
 and a 6 A conductor limit. A purely reactive negative-sequence admittance
 requests approximately 3 A, alongside a 3000 W positive-sequence request.
 For both `priority=:power` and `:balance`, the reserved sequence alone fits
-inside the conductor rating. Optimisation holds that sequence fixed and
-maximises the other sequence's scale. It agrees with both `evaluate_exact`
+inside the conductor rating. Optimization holds that sequence fixed and
+maximizes the other sequence's scale. It agrees with both `evaluate_exact`
 and an independent phase-by-phase quadratic disk intersection.
 
 ```@example ibr_reproductions
@@ -123,7 +123,7 @@ can coexist with approximately 2103 var of POC injection. This is not a
 reactive-tracking error at the declared current target.
 
 For the converter-target reproduction, the example stamps the general free-Q
-policy, adds the command's Q relationship at the matching location and maximises
+policy, adds the command's Q relationship at the matching location and maximizes
 POC export. The converter's *internal-terminal* Q is a third quantity because
 its voltage includes filter drops. The tests independently verify all three
 power definitions, feeder KVL and the capacitor relation
@@ -153,7 +153,7 @@ selection is conditional on the same source budget and inactive other limits.
 
 The remaining cases deliberately exercise three different situations:
 
-| Case | Forward model | Optimisation model | Independent explanation |
+| Case | Forward model | Optimization model | Independent explanation |
 |:--|:--|:--|:--|
 | Unbalanced 207 V feeder with a binding conductor limit | Var-priority apparent-power allocation followed by current backoff reduces P and Q | Strict POC Q=2640 var, maximum P retains Q and curtails more P | Different operating relationships on the same physical plant |
 | Requested Q=7200 var on a lossless 6000 VA plant | Limiter backs off the request | Strict Q service is infeasible | ``|S|\ge|Q|=7200>6000`` VA |
@@ -182,7 +182,7 @@ The last case fixes POC phasors to isolate the circuit obstruction, adding a
 ``0=0+I_{0,shunt}``, a contradiction. This is an analytical obstruction,
 not a conclusion inferred only from a local solver status.
 
-Switching the allocation to balanced **converter** current restores a path:
+Switching the allocation to balanced converter current restores a path:
 the grid arm carries ``I_{0,grid}=-Y_{mid}U_0/(1+Y_{mid}Z_{grid})``. The paired
 solve and test verify that complex current. This changes the operating
 assumption while retaining the physical plant. It does not make every

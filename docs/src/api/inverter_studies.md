@@ -1,0 +1,62 @@
+# Fleet, study and closed-loop API
+
+These functions run controlled-inverter fleets on a network, organize study
+campaigns over cases and hardware points, and test closed-loop equilibria.
+[Network-scale control studies](@ref ibr-network-control-studies) explains the
+fleet and campaign workflow; [closed-loop evidence](../ibr/closed_loop_evidence.md)
+explains the fixed-point and loop-gain diagnostics.
+
+## Fleets and study campaigns
+
+```@docs
+ControlledInverterFleetSpec
+ControlledInverterFleetResult
+solve_controlled_inverter_fleet
+controlled_inverter_rows
+controlled_inverter_phase_rows
+InverterControlStudyCase
+InverterControlStudyCaseResult
+InverterControlStudyResult
+run_inverter_control_study
+inverter_control_study_case_rows
+inverter_control_study_device_rows
+inverter_control_study_phase_rows
+inverter_control_study_summary_rows
+inverter_control_paired_rows
+inverter_control_paired_summary_rows
+InverterHardwareSweepPoint
+resize_controlled_inverter_fleet
+validate_inverter_control_campaign
+expand_inverter_hardware_cases
+inverter_control_hardware_requirement_rows
+```
+
+## Closed-loop evidence
+
+```@docs
+FixedPointIterationResult
+FixedPointGainScreen
+InverterControlScalingAudit
+InverterControlFixedPointResult
+InverterControlNetworkFixedPointResult
+fixed_point_oracle
+finite_difference_jacobian
+screen_fixed_point_gain
+inverter_control_scaling_audit
+inverter_control_current_jacobian
+inverter_control_fixed_point_oracle
+solve_inverter_control_network_fixed_point
+ControlledInverterFleetNetworkFixedPointResult
+solve_controlled_inverter_fleet_network_fixed_point
+controlled_inverter_network_fixed_point_rows
+ControlledInverterFleetMultiStartResult
+solve_controlled_inverter_fleet_multistart
+controlled_inverter_fleet_multistart_rows
+InverterControlNetworkSensitivityResult
+inverter_control_network_voltage_sensitivity
+ControlledInverterFleetNetworkSensitivityResult
+controlled_inverter_fleet_network_voltage_sensitivity
+controlled_inverter_fleet_network_sensitivity_rows
+controlled_inverter_fleet_loop_gain
+inverter_control_loop_gain
+```

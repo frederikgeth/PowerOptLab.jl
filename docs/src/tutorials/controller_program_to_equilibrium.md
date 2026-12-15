@@ -16,7 +16,7 @@ Keep three indices separate throughout:
 | ``t`` | A physical time period or sample | The physical model's clock |
 | No index | An operating point satisfying simultaneous relationships | Nothing advances; we solve for consistency |
 
-Work through **predict → run → explain** in each exercise. All Julia helpers
+Work through predict → run → explain in each exercise. All Julia helpers
 are in `scripts/formulations/equilibrium_workbook.jl`; they are teaching utilities,
 not package APIs. Run the whole workbook with
 `julia --project=. scripts/formulations/equilibrium_workbook.jl`.
@@ -29,7 +29,7 @@ circuit-aware follow-up.
 ## Exercise 1: find the feedback hidden in the program
 
 Let delivered active power be ``p`` and measured voltage be ``v``, both in
-normalised units. A source has one unit of available power. The toy network and
+normalized units. A source has one unit of available power. The toy network and
 voltage-watt controller are
 
 ```math
@@ -70,7 +70,7 @@ Now translate each line by its mathematical role:
 |:--|:--|:--|
 | `v = 1 + 0.1p` | Network equation | Voltage and delivered power must agree |
 | `raw = 1 - 12(v - 1)` | Controller calculation | The same solved voltage enters the law |
-| `command = clamp(raw, 0, 1)` | Operating relationship | Clipping values **and branch conditions** |
+| `command = clamp(raw, 0, 1)` | Operating relationship | Clipping values and branch conditions |
 | `p = command` | Controller equilibrium condition | Delivered power equals the command at that voltage |
 | `for n ...` | Numerical solution method in this example | It need not become a physical time axis |
 | Available power = 1 | Source capability | ``0\le p\le1`` still applies |
@@ -145,14 +145,14 @@ controller = wb_solve(parameters)
 [(branch=c.branch, consistent=c.solved) for c in controller.candidates]
 ```
 
-At a clipping knot, neighbouring closed guards overlap but give the same
+At a clipping knot, neighboring closed guards overlap but give the same
 command. The helper deduplicates identical operating points. This small
 enumeration is a transparent teaching oracle. Larger models need an encoding
 chosen for the problem: guarded discrete choices, complementarity, or a
 declared smooth approximation can have different computational properties.
 A smooth approximation changes the encoded law near a corner; audit its error.
 
-## Exercise 3: a ceiling gives the optimiser additional freedom
+## Exercise 3: a ceiling gives the optimizer additional freedom
 
 Replace ``p=C(v)`` by ``0\le p\le C(v)``. Keep the network equation. This
 permits the operator to curtail below the controller's command.
@@ -195,7 +195,7 @@ operator_voltage = wb_solve(parameters; relationship=:capability,
  dispatch=operator_voltage.selected)
 ```
 
-The operator's point is feasible for the **changed operating relationship**.
+The operator's point is feasible for the changed operating relationship.
 An extra voltage inequality did not modify the original controller's command.
 This is the same distinction behind strict volt-var tracking, proportional
 current backoff and free-Q dispatch in the inverter examples.
@@ -232,7 +232,7 @@ relaxed = wb_iteration(parameters; relaxation=.5, steps=20)
 Open the [offline feedback explorer](../assets/learning/equilibrium-feedback.html).
 Start with gain b=1.2 and relaxation α=0.5. Increase α to 1, then reduce the
 gain below 1. Observe separately the location of the intersection and the
-behaviour of the numerical trace. The explorer requires no network connection.
+behavior of the numerical trace. The explorer requires no network connection.
 
 **Predict:** does the cycling numerical trace prove that the physical inverter
 is unstable?
@@ -240,7 +240,7 @@ is unstable?
 We have not declared physical dynamics yet. Different dynamics can share this
 equilibrium:
 
-| Declared physical model | Local behaviour for this example |
+| Declared physical model | Local behavior for this example |
 |:--|:--|
 | Sampled recurrence ``p_{t+1}=F(p_t)`` | Multiplier −1.2: the equilibrium is unstable |
 | Continuous response ``\tau\dot p=F(p)-p``, ``\tau>0`` | Local decay rate ``-2.2/\tau``: the equilibrium is locally stable |
@@ -267,7 +267,7 @@ equilibrium ``v_t=1+0.03p_t``. Physical energy conservation is
 E_{t+1}=E_t-\Delta t_t p_t,\qquad 0\le E_t\le2.
 ```
 
-Maximise revenue ``\sum_t price_t p_t\Delta t_t``. Prices are known to the
+Maximize revenue ``\sum_t price_t p_t\Delta t_t``. Prices are known to the
 planner: this is a perfect-foresight scheduling assumption. The ideal battery
 has no efficiency loss, degradation or detailed electrical model here.
 
@@ -283,7 +283,7 @@ battery = wb_battery_schedule()
  sequential_replay_kWh=battery.replay_energy, revenue=battery.revenue)
 ```
 
-The optimiser chooses all periods together. A sequential replay of that chosen
+The optimizer chooses all periods together. A sequential replay of that chosen
 schedule produces the same energies: ``[1,2,1,1]`` kWh. Conservation, power and
 energy bounds, and the terminal requirement enforce the physical history.
 The objective uses future prices to choose a plan; it does not remove causality
@@ -303,7 +303,7 @@ restricted = wb_battery_schedule(voltage_max=1.015)
 
 ### Preserve a controller's remembered mode
 
-Consider a curtailment mode that turns **on at or above 1.02**, turns **off at
+Consider a curtailment mode that turns on at or above 1.02, turns **off at
 or below 0.98**, and otherwise retains its previous mode. Equality at either
 threshold triggers its stated transition. At voltage 1.00, the mode depends
 on history.
@@ -320,15 +320,15 @@ from_on = wb_hysteresis(measurements; initial=true)
 ![Physical battery time and a hysteresis loop with two remembered modes at one voltage](../assets/learning/physical-time-and-hysteresis.svg)
 
 Writing a static choice between on and off in the hysteresis band allows an
-optimiser to select a mode, rather than retain the known previous one. To
+optimizer to select a mode, rather than retain the known previous one. To
 preserve the controller, include the initial mode and its transition law
 ``m_t=H(v_t,m_{t-1})``. If switching instants or thresholds matter, specify the
 sampling and tie convention too. Strict comparisons at thresholds require care
-in continuous optimisation encodings; finite measurement resolution or an
-explicit boundary convention is a modelling choice, not a hidden tolerance.
+in continuous optimization encodings; finite measurement resolution or an
+explicit boundary convention is a modeling choice, not a hidden tolerance.
 
 The workbook evaluates this memory update sequentially to expose the issue.
-It does not supply a general mixed-integer hysteresis optimiser. For actual
+It does not supply a general mixed-integer hysteresis optimizer. For actual
 equipment scheduling, use the package's [battery model](../components/ivq_battery.md)
 and its supported electrical and temporal assumptions.
 
@@ -376,8 +376,8 @@ demonstrates that distinction with the actual circuit model.
 
 ## Apply the translation to your own program
 
-Take one loop and label each statement as **physics**, **operating law**,
-**physical memory**, **numerical method**, or **selection objective**. Then:
+Take one loop and label each statement as physics, operating law,
+**physical memory**, numerical method, or selection objective. Then:
 
 - State the inputs, unknowns, sign conventions and physical time assumptions.
 - Retain branch guards and distinguish requested from delivered quantities.
@@ -386,7 +386,7 @@ Take one loop and label each statement as **physics**, **operating law**,
 - Verify a small case analytically, replay its program, and test both agreement
   and a deliberate difference before using a large feeder.
 
-The [formulation comparison table](../components/inverter_operating_constraints.md#Simulation-and-optimisation-formulations)
+The [formulation comparison table](../components/inverter_operating_constraints.md#Simulation-and-optimization-formulations)
 helps map those choices to the supported inverter models. The workbook's
 simultaneous equations describe consistency; the operating relationships and
 objective determine how much dispatch freedom remains.

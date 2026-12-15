@@ -113,8 +113,9 @@ end
     fixed_point_oracle(map, initial; kwargs...) -> FixedPointIterationResult
 
 Iterate `x ↦ map(x)` with optional under-relaxation. The callable must accept a
-finite real vector and return a vector of the same length. Convergence uses
-the update residual with an absolute-plus-relative tolerance. A repeated state
+finite real vector and return a vector of the same length. Convergence tests
+the unrelaxed fixed-point defect `‖map(x) - x‖` against an absolute-plus-relative
+tolerance, so under-relaxation does not loosen the acceptance test. A repeated state
 within `cycle_tolerance` is reported as a detected cycle when convergence has
 not already been reached.
 
@@ -165,8 +166,10 @@ function fixed_point_oracle(
         next = _real_state(
             (1 - relaxation_value).*x + relaxation_value.*mapped,
             "fixed-point iterate")
-        residual = norm(next - x)
-        threshold = atol_value + rtol_value * max(norm(x), norm(next), 1.0)
+        # Test the fixed-point defect ‖G(x) - x‖, not the relaxed step
+        # α‖G(x) - x‖, which would accept a defect up to `atol/α`.
+        residual = norm(mapped - x)
+        threshold = atol_value + rtol_value * max(norm(x), norm(mapped), 1.0)
         iterations = iteration
         push!(history, (iteration, copy(next)))
         store_trajectory && push!(states, copy(next))

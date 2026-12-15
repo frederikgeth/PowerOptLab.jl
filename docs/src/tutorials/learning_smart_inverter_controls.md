@@ -8,7 +8,7 @@ For complete network studies, start with the
 [phase-aware control guide](../components/inverter_controls.md). The target laws are
 constant power factor, Volt-VAr, and Volt-Watt.
 
-The central rule is simple: a deployed controller is a **local policy**, not a
+The central rule is simple: a deployed controller is a local policy, not a
 free OPF decision. It observes signals at its point of connection (POC), applies
 a prescribed response, and thereby changes the voltages it will observe next.
 An OPF can be a useful benchmark or teacher, but its setpoints often depend on
@@ -26,8 +26,8 @@ Keep these three tasks separate:
 
 | Task | Target | Deployable result? |
 | --- | --- | --- |
-| Behavioural identification | Measured inverter P/Q from local voltage | Yes, if the data describe the installed controller |
-| Policy design | A parameterised local policy optimised over scenarios | Potentially, after safety validation |
+| Behavioral identification | Measured inverter P/Q from local voltage | Yes, if the data describe the installed controller |
+| Policy design | A parameterized local policy optimized over scenarios | Potentially, after safety validation |
 | OPF imitation | Centralized optimal setpoints | Usually no; targets may use non-local information |
 
 ## Choose a deployable policy class first
@@ -65,7 +65,7 @@ Volt-Watt curtailment cannot be distinguished from low irradiance.
 
 Split training and test data by day, weather event, feeder state, or customer
 cluster. Randomly splitting adjacent timestamps leaks the same voltage trajectory
-into both sets and greatly overstates generalisation.
+into both sets and greatly overstates generalization.
 
 ## Fit constrained, interpretable curves
 
@@ -168,11 +168,11 @@ controller with that topology.
 2. Declare deployment-time measurements and actuation signals.
 3. Fit a constrained, grid-code-compliant policy with event-wise data splits.
 4. Replay the exact profile in the nonlinear feeder model.
-5. Validate simultaneous closed-loop behaviour on held-out, stressed, and
+5. Validate simultaneous closed-loop behavior on held-out, stressed, and
    unbalanced cases where relevant.
 6. Report the centralized OPF only as a benchmark unless its information and
    communications are actually deployable.
 
-This separation between learned data behaviour, network feasibility, and local
+This separation between learned data behavior, network feasibility, and local
 device information is what turns an attractive fitted curve into a credible
 smart-inverter control study.

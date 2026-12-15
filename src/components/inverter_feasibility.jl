@@ -153,11 +153,12 @@ function continuous_rail_margin(inv,voltage,ripple=0im;
             push!(rows,("line_$(a)_$(b)_$(sg)",
                 (m*inv.v_dc,-sg*sqrt(2)*real(v),sg*sqrt(2)*imag(v),m*dr,-m*di)))
         end
-        if inv.topology===:FOUR_LEG
+        if _has_phase_rail_rows(inv)
+            h=_phase_rail_fraction(inv)
             for k in 1:3,sg in (-1.,1.)
                 v=voltage[k]
                 push!(rows,("phase_$(k)_$(sg)",
-                    (m*inv.v_dc,-sg*sqrt(2)*real(v),sg*sqrt(2)*imag(v),m*dr,-m*di)))
+                    (h*m*inv.v_dc,-sg*sqrt(2)*real(v),sg*sqrt(2)*imag(v),h*m*dr,-h*m*di)))
             end
         end
     elseif inv.topology===:SPLIT_DC
@@ -270,7 +271,8 @@ function inverter_physical_feasibility(inv; converter_voltage,converter_current,
     loss=inv.p_loss_fixed+inv.a_loss*sum(abs,loss_currents)+inv.c_loss*sum(abs2,loss_currents)
     caploss=0.; d=0im; midpoint=0im; bus=0im; mean=0.;energy=nothing;carrier_voltage=0.
     if inv.topology!==:SINGLE_PHASE
-        d=-ripple*_dc_ripple_factor(inv)/inv.v_dc
+        excitation=ripple+_split_midpoint_excitation(inv,sum(ic))
+        d=-excitation*_dc_ripple_factor(inv)/inv.v_dc
         if inv.dc_energy_model===:nonlinear
             energy=_dc_energy_state(inv,ripple)
             d=energy.voltage_2omega

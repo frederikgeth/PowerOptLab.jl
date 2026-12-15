@@ -7,7 +7,7 @@ bytes were packed from. The Git tree keeps only compact review files.
 
 | Manifest | Status | Contents |
 |---|---|---|
-| `current.json` (= `current-2a5ecf4.json`) | Current | Matched benchmark with the declared 7 A / 23 A fixture (15 points, PF/OPF agreement), legacy-fixture sensitivity, 60 matched EMT references, regenerated carrier-domain and DC-boundary validations |
+| `current.json` (= `current-7988d0bb.json`) | Current | Matched benchmark with the declared 7 A / 23 A fixture (15 points, PF/OPF agreement), legacy-fixture sensitivity, 60 matched EMT references, regenerated carrier-domain and DC-boundary validations |
 
 ## Restore current records
 

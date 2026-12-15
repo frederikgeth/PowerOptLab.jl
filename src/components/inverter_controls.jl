@@ -556,13 +556,19 @@ end
 and capacitor ESR loss. It is not lossless POC power or upstream PV/DC–DC input.
 Source-path mean and harmonic dissipation outside that boundary is excluded;
 see [`dc_source_line_frequency_diagnostics`](@ref).
+
+`p_rated` is the Volt-watt rating for `volt_watt_basis=:rated`. When it is
+omitted, `p_rated_declared` is `false` and a rated-basis policy throws an
+`ArgumentError`, since the placeholder value `p_available` would make the rated
+ceiling equal to the available one.
 """
 struct InverterControlRequest
     p_available::Float64
     p_rated::Float64
     q_scale::Float64
+    p_rated_declared::Bool
     function InverterControlRequest(p_available::Real, p_rated::Real,
-                                    q_scale::Real)
+                                    q_scale::Real, p_rated_declared::Bool=true)
         p = Float64(p_available)
         pr = Float64(p_rated)
         q = Float64(q_scale)
@@ -572,16 +578,28 @@ struct InverterControlRequest
             "p_rated must be finite and positive"))
         isfinite(q) && q >= 0 || throw(ArgumentError(
             "q_scale must be finite and non-negative"))
-        new(p, pr, q)
+        new(p, pr, q, p_rated_declared)
     end
 end
 
 InverterControlRequest(p_available::Real, q_scale::Real) =
-    InverterControlRequest(p_available, max(Float64(p_available), eps()), q_scale)
+    InverterControlRequest(p_available, max(Float64(p_available), eps()), q_scale, false)
 
 function InverterControlRequest(; p_available::Real,
-        p_rated::Real=max(Float64(p_available), eps()), q_scale::Real)
-    InverterControlRequest(p_available, p_rated, q_scale)
+        p_rated::Union{Nothing,Real}=nothing, q_scale::Real)
+    p_rated === nothing ?
+        InverterControlRequest(p_available, q_scale) :
+        InverterControlRequest(p_available, p_rated, q_scale)
+end
+
+# Rated power for a `volt_watt_basis=:rated` ceiling. Without a declared rating
+# the placeholder equals `p_available`, which would silently turn the rated
+# basis into the available basis, so the rated basis requires a declaration.
+function _rated_power(request::InverterControlRequest)
+    request.p_rated_declared || throw(ArgumentError(
+        "volt_watt_basis=:rated needs InverterControlRequest(p_rated=...); " *
+        "without it the rated ceiling would equal p_available"))
+    return request.p_rated
 end
 
 """
@@ -743,7 +761,7 @@ function _active_power_exact(policy::AbstractPositiveSequencePolicy,
     available = request.p_available - dc_power_offset
     return _volt_watt_basis(policy) === :available ?
         available - (1-fraction)*max(available, 0.0) :
-        min(request.p_rated*fraction, available)
+        min(_rated_power(request)*fraction, available)
 end
 
 function _active_power_numeric_smooth(policy::AbstractPositiveSequencePolicy,
@@ -752,7 +770,7 @@ function _active_power_numeric_smooth(policy::AbstractPositiveSequencePolicy,
     available = request.p_available - dc_power_offset
     return _volt_watt_basis(policy) === :available ?
         available - (1-fraction)*_smooth_positive(available, epsilon) :
-        _smooth_min(request.p_rated*fraction, available, epsilon)
+        _smooth_min(_rated_power(request)*fraction, available, epsilon)
 end
 
 function _validated_dc_power_offset(offset::Real)
@@ -796,6 +814,30 @@ end
 function _volt_var_branch_scales(policy::WorstPhaseVoltVarWatt)
     values = policy.volt_var.values
     return max(maximum(values), eps()), max(-minimum(values), eps())
+end
+
+# Split a non-increasing Volt-var curve into its injection (``max(f,0)``) and
+# absorption (``min(f,0)``) parts as piecewise-linear laws of their own. A zero
+# crossing inside a segment becomes a breakpoint, so each part is exactly the
+# clipped curve and inherits the curve's smoothing and its error bound. In
+# particular both parts are zero across the deadband, which a smooth selector
+# ``max_ε(f,0)`` is not: it returns ``ε/2`` at ``f=0``.
+function _volt_var_branch_law(law::PiecewiseLinearLaw, sign::Int)
+    xs = collect(Float64, law.breakpoints)
+    ys = collect(Float64, law.values)
+    bx = Float64[xs[1]]
+    by = Float64[ys[1]]
+    for k in 1:length(xs)-1
+        y0, y1 = ys[k], ys[k+1]
+        if y0*y1 < 0
+            push!(bx, xs[k] + (xs[k+1]-xs[k])*y0/(y0-y1))
+            push!(by, 0.0)
+        end
+        push!(bx, xs[k+1])
+        push!(by, y1)
+    end
+    clipped = sign > 0 ? max.(by, 0.0) : min.(by, 0.0)
+    return PiecewiseLinearLaw(bx, clipped; formulation=law.formulation)
 end
 
 # Continuous dominant-severity blend. The transition width epsilon*rho scales
@@ -916,12 +958,8 @@ function _worst_phase_numeric_smooth(policy::WorstPhaseVoltVarWatt,
     q_fraction = if policy.volt_var === nothing
         0.0
     else
-        qlo = _smooth_positive(
-            _pwl_numeric_smooth(policy.volt_var, vmin),
-            policy.conflict_epsilon)
-        qhi = _smooth_negative(
-            _pwl_numeric_smooth(policy.volt_var, vmax),
-            policy.conflict_epsilon)
+        qlo = _pwl_numeric_smooth(_volt_var_branch_law(policy.volt_var, 1), vmin)
+        qhi = _pwl_numeric_smooth(_volt_var_branch_law(policy.volt_var, -1), vmax)
         policy.conflict_policy === :low_voltage ? qlo :
         policy.conflict_policy === :high_voltage ? qhi :
         policy.conflict_policy === :dominant ?
@@ -1554,12 +1592,8 @@ function _worst_phase_smooth(ctx, policy::WorstPhaseVoltVarWatt,
     q_fraction = if policy.volt_var === nothing
         0.0
     else
-        qlo = _smooth_positive_expression!(
-            m, _pwl_smooth(ctx, policy.volt_var, vmin, vb),
-            policy.conflict_epsilon; start=1.0)
-        qhi = _smooth_negative_expression!(
-            m, _pwl_smooth(ctx, policy.volt_var, vmax, vb),
-            policy.conflict_epsilon; start=1.0)
+        qlo = _pwl_smooth(ctx, _volt_var_branch_law(policy.volt_var, 1), vmin, vb)
+        qhi = _pwl_smooth(ctx, _volt_var_branch_law(policy.volt_var, -1), vmax, vb)
         policy.conflict_policy === :low_voltage ? qlo :
         policy.conflict_policy === :high_voltage ? qhi :
         policy.conflict_policy === :dominant ? _smooth_dominant_expression!(
@@ -1957,7 +1991,7 @@ function stamp_smooth_control!(ctx, controller::SequenceController,
         available - (1 - p_fraction)*_smooth_positive_expression!(
             m, available, seps; start=request.p_available/sb) :
         _smooth_min_expression!(
-            m, request.p_rated/sb*p_fraction, available, seps;
+            m, _rated_power(request)/sb*p_fraction, available, seps;
             start=request.p_available/sb)
     # The loss import (negative AC-available power) is kept out of every
     # capability limiter, like the LCL shunt offset below: scaling it down would

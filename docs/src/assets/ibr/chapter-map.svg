@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 400" role="img" aria-labelledby="title desc">
+  <title id="title">Map of the inverter chapter</title><desc id="desc">Four columns of pages: learn (tutorials), understand (derivations and methodology), apply (studies and guides), and check (verification, closed-loop evidence, references), with arrows from left to right.</desc>
+  <defs><style>.b{stroke:#475569;stroke-width:2}.learn{fill:#e2e8f0}.know{fill:#dbeafe}.do{fill:#dcfce7}.check{fill:#fef3c7}.bad{fill:#fee2e2}.h{font:600 20px system-ui,sans-serif;fill:#0f172a}.t{font:600 16px system-ui,sans-serif;fill:#0f172a}.s{font:14px system-ui,sans-serif;fill:#334155}.arrow{stroke:#334155;stroke-width:3;fill:none}.dash{stroke:#64748b;stroke-width:2;fill:none;stroke-dasharray:6 5}</style><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker></defs>
+  <text class="h" x="550" y="30" text-anchor="middle">Read left to right; jump to a column when you already know the previous ones</text>
+  <rect class="learn b" x="20" y="60" width="245" height="300" rx="12"/><text class="t" x="142" y="90" text-anchor="middle">1. Learn</text>
+  <text class="s" x="40" y="125">Controller-to-equilibrium</text><text class="s" x="40" y="145">  workbook</text>
+  <text class="s" x="40" y="180">From current limits to</text><text class="s" x="40" y="200">  operating rules</text>
+  <text class="s" x="40" y="235">When the POC IBR is</text><text class="s" x="40" y="255">  not enough</text>
+  <text class="s" x="40" y="300">Tutorials: run them,</text><text class="s" x="40" y="320">predict, compare</text>
+  <rect class="know b" x="290" y="60" width="245" height="300" rx="12"/><text class="t" x="412" y="90" text-anchor="middle">2. Understand</text>
+  <text class="s" x="310" y="125">Scientific foundations</text>
+  <text class="s" x="310" y="160">Phase-aware local</text><text class="s" x="310" y="180">  control laws</text>
+  <text class="s" x="310" y="215">Control-study methodology</text>
+  <text class="s" x="310" y="250">Choosing parameters</text>
+  <text class="s" x="310" y="300">Explanation: equations,</text><text class="s" x="310" y="320">assumptions, limits</text>
+  <rect class="do b" x="560" y="60" width="245" height="300" rx="12"/><text class="t" x="682" y="90" text-anchor="middle">3. Apply</text>
+  <text class="s" x="580" y="125">Full network OPF</text>
+  <text class="s" x="580" y="160">Network-scale studies</text>
+  <text class="s" x="580" y="195">Model and control guides</text>
+  <text class="s" x="580" y="230">Study tutorials (CI)</text>
+  <text class="s" x="580" y="265">API reference</text>
+  <text class="s" x="580" y="300">How-to and reference:</text><text class="s" x="580" y="320">build your own study</text>
+  <rect class="check b" x="830" y="60" width="250" height="300" rx="12"/><text class="t" x="955" y="90" text-anchor="middle">4. Check</text>
+  <text class="s" x="850" y="125">Verification and</text><text class="s" x="850" y="145">  benchmark cases</text>
+  <text class="s" x="850" y="180">Closed-loop evidence</text>
+  <text class="s" x="850" y="215">Simulation/optimization</text><text class="s" x="850" y="235">  reproductions</text>
+  <text class="s" x="850" y="270">References</text>
+  <text class="s" x="850" y="320">Evidence for each claim</text>
+  <path class="arrow" marker-end="url(#a)" d="M268 210H286"/><path class="arrow" marker-end="url(#a)" d="M538 210H556"/><path class="arrow" marker-end="url(#a)" d="M808 210H826"/>
+  <text class="s" x="550" y="388" text-anchor="middle">Power engineers can start at column 2 with the foundations; OR researchers can start at column 1 with the workbook.</text>
+</svg>

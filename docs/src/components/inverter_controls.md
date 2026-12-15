@@ -5,7 +5,7 @@ hard physical current limits, see [constraint-based inverter operation](inverter
 That formulation selects dispatch through an explicit objective. This page
 describes the forward controller with its existing current-limiter policies.
 
-PowerOptLab implements an idealised reference law from the
+PowerOptLab implements an idealized reference law from the
 [phase-aware control design](@ref ibr-phase-aware-control-laws) as a closed-form
 controller around the existing [`AdvancedInverter`](@ref) plant. The
 voltage-curve law uses only the local three-phase RMS voltage phasor; the final
@@ -22,7 +22,7 @@ optimization problem.
     measurement filtering or delay, ramp-rate dynamics, hysteresis,
     anti-windup, ride-through/cessation state machine, or dynamic-stability
     model. A solved equilibrium is not evidence that the physical closed loop
-    is stable or meets a standardised response time.
+    is stable or meets a standardized response time.
 
 The forward controller described on this page supports three-leg, three-wire inverters.
 The Fortescue transform ensures `I0 = 0`, and a common algebraic scale enforces
@@ -104,7 +104,7 @@ not change meaning to match a policy's curve input.
     then reacting to. Report `voltage_sequence[1]` with any study that uses a
     phase-magnitude comparator, and see
     [the design note](@ref ibr-phase-aware-control-laws) for why this is a
-    sensor specification rather than a modelling detail.
+    sensor specification rather than a modeling detail.
 
 ### Simultaneous low- and high-voltage Volt-var requests
 
@@ -115,7 +115,7 @@ the conflict rule is part of the control law rather than a numerical detail:
 
 | `conflict_policy` | Result | Intended interpretation |
 | --- | --- | --- |
-| `:dominant` | continuously blend using branch-normalised severity | recommended default; avoids cancellation and a discontinuous feedback switch |
+| `:dominant` | continuously blend using branch-normalized severity | recommended default; avoids cancellation and a discontinuous feedback switch |
 | `:net` | add positive low-voltage response and negative high-voltage response | legacy/symmetric comparator; may cancel to zero even while two phases violate opposite limits |
 | `:low_voltage` | retain the minimum-phase response | explicit undervoltage/service-continuity priority |
 | `:high_voltage` | retain the maximum-phase response | explicit overvoltage/export-compliance priority |
@@ -138,22 +138,32 @@ the deadband edge. Deep in a conflict (``\min(a,b)\gg\epsilon_c``) the transitio
 width approaches ``\epsilon_c``. The smooth model uses a zero-preserving smooth
 minimum and adds a ``10^{-3}\epsilon_c`` floor inside the root.
 
-Thus a normalised-severity tie returns zero continuously rather than choosing
+The branch ordinates ``q_\ell=\max(f(V_{min}),0)`` and ``q_h=\min(f(V_{max}),0)``
+are not formed with a smooth selector. A smooth ``\max_\epsilon(f,0)`` equals
+``\epsilon/2`` at ``f=0`` and would inject reactive power across the whole
+deadband. Instead the curve is split into its own injection and absorption
+piecewise-linear laws, with any zero crossing inserted as a breakpoint, and
+each part uses the curve's smoothing. Both parts are therefore zero in the
+deadband, and their error elsewhere is the curve's ordinary corner error.
+
+Thus a normalized-severity tie returns zero continuously rather than choosing
 one side, including when the positive and negative curve ranges are
 asymmetric. For symmetric curve ranges, the tie also coincides with `:net`;
 away from it,
 `:dominant` suppresses cancellation by moving rapidly toward the more severe
-normalised branch. `conflict_epsilon` is dimensionless and sets a real firmware
-transition width; it is not model-only smoothing. This deliberately rejects the
-old winner-take-all rule because a discontinuous closed-loop map may have no
-equilibrium near the tie surface. The priority rule never overrides physical limits:
+normalized branch. `conflict_epsilon` is dimensionless and sets a real firmware
+transition width; it is not model-only smoothing. A winner-take-all rule is avoided because a discontinuous closed-loop map
+may have no equilibrium near the tie surface. The priority rule never overrides physical limits:
 converter-leg current, grid-side current, switching, and DC-link constraints
 remain hard plant constraints.
 
 `volt_watt_basis=:available` multiplies the curve ordinate by the AC-available
 power. `:rated` multiplies by `request.p_rated` and then caps at the AC-available
 power. The second convention is needed for rated-power curves at partial
-irradiance; the first is retained as an explicit scientific comparator.
+irradiance; the first is retained as an explicit scientific comparator. The
+rated basis requires `InverterControlRequest(p_rated=...)`; without it the
+rated ceiling would silently equal `p_available`, so the solve throws an
+`ArgumentError` instead.
 
 The AC-available power is `request.p_available` minus the plant's DC power
 offset. The offset is the DC power drawn beyond the commanded positive-sequence
@@ -194,7 +204,7 @@ final authority for simultaneous converter/grid constraints.
 `CommonScaleLimiter(pq_priority=...)` declares the positive-sequence
 capability allocation: `:watt` preserves active power, `:var` preserves reactive
 power, and `:proportional` preserves the requested power factor. These names are
-behavioural, not claims of compliance with a particular jurisdictional profile.
+behavioral, not claims of compliance with a particular jurisdictional profile.
 Watt and var priority retain the declared `priority_headroom_fraction` (default
 ``10^{-3}``) before the corresponding capability-circle axis. This 0.1% margin
 keeps the remaining-component capacity well conditioned under sustained
@@ -209,7 +219,7 @@ I_2^v=-\kappa(\eta)e^{-j\phi_2}U_2.
 ```
 
 `ripple_blend=0` uses this voltage-oriented request. `ripple_blend=1` uses the
-regularized ripple-cancelling target; intermediate values expose the tradeoff
+regularized ripple-canceling target; intermediate values expose the tradeoff
 between voltage-unbalance actuation and twice-frequency DC-link stress.
 
 With the RMS Fortescue convention
@@ -251,7 +261,7 @@ or paired with an explicit undervoltage cessation/ride-through policy. The test
 suite verifies the closed-form residual at 0.1 V, 1 V, and 10 V floors.
 
 `NegativeSequenceAdmittanceDroop.voltage_floor` is separate. It regularizes the
-unbalance index and ripple-cancelling ratio; it does not control the ``P,Q`` to
+unbalance index and ripple-canceling ratio; it does not control the ``P,Q`` to
 ``I_1`` conversion. For `ripple_blend=1`,
 
 ```math
@@ -292,31 +302,31 @@ BMOPFTools smooth-PWL primitive. Both paths return [`InverterControlResult`](@re
 with identical SI semantics. Comparing `phase_current` gives a direct
 exact-versus-smooth residual without building an OPF model.
 
-The smoothing and regularisation parameters are:
+The smoothing and regularization parameters are:
 
 | Parameter | Units | Default/example | Role and sensitivity test |
 | --- | --- | ---: | --- |
 | `smoothing_epsilon` | curve-input units | user supplied; 0.05 V in example | PWL corner bias/curvature; halve repeatedly and report observable convergence |
 | `extrema_epsilon`, `guard_epsilon` | V | 0.05 | smooth phase min/max; sweep relative to voltage-data precision |
-| `conflict_epsilon` | normalised severity | 0.01 | width of deployed dominant transition; sweep the equal-severity manifold |
+| `conflict_epsilon` | normalized severity | 0.01 | width of deployed dominant transition; sweep the equal-severity manifold |
 | `current_epsilon_fraction` | 1 | ``2.5\times10^{-5}`` | rating-relative current-selector width; refine around binding legs |
 | `power_epsilon_fraction` | 1 | ``5\times10^{-8}`` | rating-relative power-selector width; refine around the capability circle |
 | `current_epsilon`, `power_epsilon` | A, VA | `nothing` | optional absolute-SI overrides for legacy/calibrated studies |
 | `priority_headroom_fraction` | 1 | ``10^{-3}`` | converter-mode watt/var-priority axis reserve; unused in PCC mode |
-| `power_voltage_floor` | V | 1 | regularises standalone/converter ``P,Q\mapsto I_1``; PCC mode requires ``|U_1|`` at least this floor |
-| `voltage_floor` | V | 1 | regularises unbalance/ripple ratios; report balanced and low-voltage sensitivity |
+| `power_voltage_floor` | V | 1 | regularizes standalone/converter ``P,Q\mapsto I_1``; PCC mode requires ``|U_1|`` at least this floor |
+| `voltage_floor` | V | 1 | regularizes unbalance/ripple ratios; report balanced and low-voltage sensitivity |
 | ``\kappa`` | A/V | study specific | size from expected negative-sequence impedance and required attenuation |
 | ``\phi_2`` | rad | study specific | align with the negative-sequence network impedance; sweep angle uncertainty |
 | ``\lambda`` (`ripple_blend`) | 1 | 0–1 | trades voltage actuation against 2ω ripple; publish a Pareto sweep |
 
-The near-exact limiter defaults minimise controller bias but may be too sharp
+The near-exact limiter defaults minimize controller bias but may be too sharp
 for a difficult fleet solve. There is no universal setting: prescribe widths
 from the physical error budget and verify independent starts at that fixed
 formulation. Automatic continuation and retries are not performed.
 
 The default `current_epsilon_fraction` and `power_epsilon_fraction` are
 rating-relative, so a heterogeneous fleet shares one dimensionless controller
-bias. `current_epsilon` and `power_epsilon` remain available as **absolute** SI
+bias. `current_epsilon` and `power_epsilon` remain available as absolute SI
 overrides when reproducing a legacy study or matching a calibrated firmware
 width. Whichever convention is used must be retained in the study settings;
 the widths affect only the smooth NLP graph, not the exact evaluator.
@@ -577,7 +587,7 @@ triangle-bound scalar allocation. In `power_limit_location=:poc` mode, a
 **terminal P/Q saturation policy** replaces both the preliminary command-space
 power/current caps and the final triangle backoff:
 
-1. Interpret the voltage-curve outputs as requests for **net terminal P and Q**.
+1. Interpret the voltage-curve outputs as requests for net terminal P and Q.
    DC availability uses `p_dc - p_poc`, so filter and converter losses are
    accounted for once. Unavoidable loss imports remain unscaled.
 2. Construct the zero-service grid-current anchor that imports those losses
@@ -588,7 +598,7 @@ power/current caps and the final triangle backoff:
    allocates Q first, then P without changing the retained Q; `:watt` allocates
    P first, then Q without changing retained P. `:proportional` scales requested
    service P and Q together. Each stage takes the largest fraction in `[0,1]`
-   satisfying the **actual complex** PCC circle, every supplied converter/grid
+   satisfying the actual complex PCC circle, every supplied converter/grid
    phase-current rating (including configured PWM reserves), and `dv2_max`.
 4. Negative-sequence support is defined on the grid side in PCC mode. Its
    accompanying positive-sequence compensation keeps total terminal P/Q
@@ -603,8 +613,8 @@ power/current caps and the final triangle backoff:
 
 The per-stage law is the largest `t` such that `|a+t*b|² <= limit²`, including
 its complex cross term. It admits inward motion from a saturated anchor and
-therefore retains cancellation that the old triangle bound discarded. This is
-an explicitly **staged** priority policy, not global optimisation over all P/Q
+therefore retains cancellation that a triangle-inequality bound would discard. This is
+an explicitly staged priority policy, not global optimization over all P/Q
 and sequence choices: a higher-priority service is allocated with later
 services initially zero. It does not invent additional reactive service to
 increase the achievable active power.
@@ -616,7 +626,7 @@ it takes the nonnegative outer root of
 clips it to one. Increasing the two coefficients makes the approximation
 conservative for nonnegative `t`; retaining the signed cross term allows
 inward motion. Exact replay uses the unperturbed quadratic boundary directly.
-Controller current equalities are normalised to a device current scale so
+Controller current equalities are normalized to a device current scale so
 changing the network power base does not dilute their physical accuracy.
 
 
@@ -624,7 +634,7 @@ changing the network power base does not dilute their physical accuracy.
 the declared current/ripple limits, and `|U1| >= power_voltage_floor`. Otherwise
 the controlled snapshot is infeasible (exact replay raises an error). A
 compensating dispatch elsewhere in the full physical capability region can
-still exist; use `ConstrainedInverter` to optimise that region. The controller
+still exist; use `ConstrainedInverter` to optimize that region. The controller
 does not allocate modulation, capacitor-thermal or switching-voltage headroom;
 those hard plant limits may also make a snapshot infeasible.
 
@@ -666,7 +676,7 @@ objective semantics, tidy extraction, and verification obligations.
 - `bus` and `solve`: the network result and structured solve status.
 
 Result extraction reads the stamped JuMP graph directly. `exact_control`
-reevaluates the idealised reference law at the solved phasor, including the
+reevaluates the idealized reference law at the solved phasor, including the
 selected terminal allocation or converter backoff. Agreement checks the
 implementation and smoothing; it is not validation against manufacturer firmware.
 
@@ -731,7 +741,7 @@ average-voltage, and positive-sequence Volt-watt references coincide, while
 `I2=0`. It therefore validates PWL convention, units, sign, available-power
 scaling, rated-power scaling at partial irradiance, network/controller
 fixed-point coupling, and the slope-to-saturation transition against an
-independent implementation. It does **not** validate the
+independent implementation. It does not validate the
 new negative-sequence law or three-leg feasibility under unbalance because
 OpenDSS `InvControl` does not implement that law.
 
@@ -745,7 +755,7 @@ balanced fundamental-frequency AC case with identical phase plants and a slack
 neutral. Three independent DC links do not reproduce a shared four-leg DC bus,
 carrier-current correlation, capacitor heating, or neutral-leg loss. Under
 unbalance, a four-leg inverter can exchange zero-sequence current and the simple
-reduction is no longer the validation target.
+reduction is not a valid reference.
 
 ### Publication gate
 
@@ -775,9 +785,10 @@ ibr-verification).
 `InverterControlRequest.p_available` currently represents non-negative PV active-
 power availability at the DC terminals; device rows report `p_dc_W` and
 `dc_availability_margin_W = p_available - p_dc`. Battery operation is outside the scope of the present
-control-law programme. Fleet-level replacement of native BMOPFTools IBRs belongs
-in the next problem-builder layer; dataset fields should not be added to the
-local law.
+control-law program. Fleet-level replacement of native BMOPFTools IBRs is
+handled by [`solve_controlled_inverter_fleet`](@ref), described in
+[Fleet and hardware studies](@ref ibr-network-control-studies); dataset fields
+do not belong in the local law.
 
 For hardware comparisons, retain at least converter/grid phase currents,
 converter-terminal total and sequence powers, `current_scale`, `power_scale`,

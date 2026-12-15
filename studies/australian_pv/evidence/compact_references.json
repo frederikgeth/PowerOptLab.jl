@@ -71,7 +71,7 @@
       "parent_capacitor_model_A": 0.39513920392661356,
       "parent_case_id": "night",
       "parent_mode": "opf_vv_released",
-      "parent_point_sha256": "73aaffc1f9eae9128c4de4a25bceb18c099194f2259fa66e03c3f7d0a66df9ee",
+      "parent_point_sha256": "c01353213e3c5d4f47e8efce000c2bed39363bb0468234cfe58c287307736139",
       "phase_L_H": 0.004209648244780632,
       "phase_R_ohm": 0.13225000000000003,
       "phase_current_rating_A": 10,
@@ -154,7 +154,7 @@
       "parent_capacitor_model_A": 0.6029973671383387,
       "parent_case_id": "night",
       "parent_mode": "opf_vv_released",
-      "parent_point_sha256": "73aaffc1f9eae9128c4de4a25bceb18c099194f2259fa66e03c3f7d0a66df9ee",
+      "parent_point_sha256": "c01353213e3c5d4f47e8efce000c2bed39363bb0468234cfe58c287307736139",
       "phase_L_H": 0.004209648244780632,
       "phase_R_ohm": 0.13225000000000003,
       "phase_current_rating_A": 10,
@@ -168,5 +168,5 @@
     }
   ],
   "description": "Fixed-size three/four-leg night references; full records restored from current.json",
-  "inputs_sha256": "eef9d8dd7fe979c519e357b4561ab8add4ec0a11433dd307c0bb2a5c42c9c652"
+  "inputs_sha256": "99525859e5dff70a50d8854a4faa3c138f03bf2a3435cf019f6bbb60a14e9d0c"
 }

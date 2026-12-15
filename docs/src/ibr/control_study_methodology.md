@@ -46,7 +46,7 @@ Primary response variables are:
 - `|S_tilde|`, `dv2`, capacitor 2ω RMS current, carrier RMS current, weighted
   thermal current, and capacitor ESR loss;
 - internal-voltage and switching margin; and
-- solver status, residuals, iterations, factorisation time, and memory.
+- solver status, residuals, iterations, factorization time, and memory.
 
 ## Software layers
 
@@ -62,7 +62,7 @@ voltages and currents, filters, topology, switching feasibility, losses, and
 DC-link stress. Control laws must constrain its existing handles; they must not
 reimplement a simplified current-injection plant beside it.
 
-The present programme treats non-negative PV availability as the DC-side input.
+The present program treats non-negative PV availability as the DC-side input.
 Battery schedules, state of charge, and bidirectional active-power semantics are
 out of scope; they must not complicate the first control-law comparison.
 
@@ -75,7 +75,7 @@ constructor validation and field layouts are part of the implementation.
 
 The implemented policies include:
 
-- `AverageVoltageVoltVarWatt` — the legacy mean-magnitude comparator;
+- `AverageVoltageVoltVarWatt` — the mean-magnitude comparator;
 - `PositiveSequenceVoltVarWatt` — ``|U_1|`` Volt-var with a maximum-phase
   Volt-watt guard;
 - `WorstPhaseVoltVarWatt` — high/low phase envelopes and declared conflict
@@ -103,7 +103,7 @@ filter, converter and capacitor losses are nonnegative, so the Volt-watt
 ceiling cannot bind the negative import. Reactive and negative-sequence support
 remain enabled. This avoids fictitious positive service created by the tails
 of two smooth sign selectors. It is specific to total PCC loss accounting;
-the legacy positive-sequence target offset can include signed I₂ power.
+the positive-sequence target offset can include signed I₂ power.
 
 The controller also honours converter-arm positive- and negative-sequence
 ratings, including the LCL offset at either current target. Hard sequence
@@ -217,7 +217,7 @@ BMOPF networks and typed device/request collections rather than know the schema
 of one research dataset.
 
 Independent PV snapshots should be solved independently, warm-started along a
-time or penetration trajectory, and parallelised outside Ipopt. Do not put a
+time or penetration trajectory, and parallelized outside Ipopt. Do not put a
 year of unrelated operating points into one NLP unless a genuine inter-temporal
 state is later introduced.
 
@@ -244,59 +244,16 @@ in the BMOPFTools construction manifest.
 
 Advanced-inverter parameters not present in the BMOPF schema belong to the
 PowerOptLab study configuration during this research phase. Do not expand the
-BMOPF schema until the control and hardware interfaces have stabilised.
+BMOPF schema until the control and hardware interfaces have stabilized.
 
-## BMOPFTools dependencies
-
-### Public smooth PWL expression API (complete)
-
-The pinned BMOPFTools revision exposes stable exact/smooth numeric evaluation and
-JuMP curve construction backed by its context-cached softplus operators.
-
-BMOPFTools now exposes the supported context API used here:
-
-```julia
-opf_piecewise_linear_expression(
-    ctx, input, breakpoints, values;
-    epsilon)
-
-piecewise_linear_value(input, breakpoints, values; epsilon=nothing)
-```
-
-The context method reuses the context's selected `softplus` mode and operator
-cache, validates strictly increasing knots, and accepts inputs in working units.
-The numeric method provides the exact reference evaluator when `epsilon=nothing` and
-the corresponding smooth numerical oracle when a positive width is supplied.
-
-This removes downstream duplication and makes the intended extension use of
-BMOPFTools' smooth curves explicit. PowerOptLab's CI and documentation pin the
-tested upstream commit.
-
-### Public cached bus sequence expressions (useful, not blocking)
-
-Add semantic keys and a helper that returns cached rectangular `U0`, `U1`, and
-`U2` expressions for a three-phase terminal ordering. BMOPFTools already forms
-similar private expressions for bus sequence limits, but downstream controllers
-cannot request or reuse them directly.
-
-PowerOptLab can compute the affine Fortescue transform from public voltage keys,
-so this PR need not block the prototype. It becomes worthwhile when many
-controllers, limits, and diagnostics at the same bus would otherwise build
-duplicate expressions or use incompatible terminal ordering.
-
-### PRs to defer
-
-Do not initially upstream:
-
-- the new control-profile schema;
-- advanced-inverter plant fields;
-- controller priority modes;
-- hardware-sizing study APIs; or
-- generic DC-coupled custom-IBR replacement changes.
-
-Those interfaces are still research questions. A DC-coupling seam may become
-necessary if a later implementation replaces native IBRs that use BMOPFTools'
-`dc_bus` or `dc_link_coupled` features, but it is not required for the PV studies.
+The controllers build their smooth curves with the public BMOPFTools
+`opf_piecewise_linear_expression` (JuMP) and `piecewise_linear_value` (numeric,
+exact when `epsilon=nothing`), so the OPF and the reference evaluator share one
+curve definition. Sequence voltages are formed from the public bus-voltage
+keys with the affine Fortescue transform; BMOPFTools does not expose cached
+sequence expressions for downstream reuse. The control-profile schema,
+advanced-inverter plant fields, priority modes and sizing APIs are PowerOptLab
+interfaces and are not part of the BMOPF data model.
 
 ## Experimental methodology
 
@@ -307,10 +264,10 @@ Test pure numeric helpers before constructing a network:
 - Fortescue forward/inverse round trips and phase-order failures;
 - exact PWL values at, between, and outside knots;
 - smooth PWL error and derivatives around every knot;
-- zero-`U2` regularisation and rotational invariance;
+- zero-`U2` regularization and rotational invariance;
 - reconstruction of phase currents from `I1`/`I2` with `I0=0`;
 - ripple identity `S_tilde=3(U1 I2 + U2 I1)`;
-- ripple-cancelling target and common-scale limiter; and
+- ripple-canceling target and common-scale limiter; and
 - exact versus smooth outputs across dense synthetic phasor grids.
 
 ### Stage B — one-inverter circuit tests
@@ -318,7 +275,7 @@ Test pure numeric helpers before constructing a network:
 Use the existing balanced, pure-sequence, and strongly unbalanced
 `AdvancedInverter` fixtures. For each controller:
 
-- recover the legacy balanced solution when `U2=0`;
+- recover the balanced-network solution when `U2=0`;
 - verify that the negative-sequence droop has the intended sign and angle;
 - trigger phase-current, ripple, capacitor-current, and switching limits one at
   a time;
@@ -335,7 +292,7 @@ Start with deterministic feeders and increase controlled-device count while
 holding the electrical case comparable. Record:
 
 - variables, equalities, inequalities, Jacobian/Hessian nonzeros;
-- model-build, derivative, factorisation, and total solve time;
+- model-build, derivative, factorization, and total solve time;
 - Ipopt iterations and restoration events;
 - peak memory;
 - convergence under flat, previous-snapshot, and continuation starts; and
@@ -406,7 +363,7 @@ I_{2\omega,rms}=\frac{|\widetilde S|}{\sqrt2V_{dc}}
 and combine it with switching current using frequency-dependent ESR/thermal
 weights. Report the capacitance requirement, ripple-current requirement, loss,
 and temperature/lifetime assumption separately. Also retain switching-ripple,
-hold-up-energy, transient, tolerance, and ageing constraints; the selected bank
+hold-up-energy, transient, tolerance, and aging constraints; the selected bank
 must satisfy the maximum of all capacitance requirements and every thermal
 requirement.
 
@@ -474,7 +431,7 @@ residuals, convergence, cycling and plant-solve status alongside the differences
 from the smooth solution. It is a quasi-static comparison, not a test of dynamic
 stability.
 
-Coupled controller modelling requires per-unit coordinates. The
+Coupled controller modeling requires per-unit coordinates. The
 [numerical-policy discussion](phase_aware_control_laws.md) describes scaling
 choices and remaining plant-conditioning limitations. Use
 [`inverter_control_scaling_audit`](@ref) to record the initial values, scales and

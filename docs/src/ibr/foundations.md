@@ -25,7 +25,7 @@ on. The table fixes what each means here.
 | ``B`` | split-link total-bus ripple at ω | RMS phasor |
 | ``\rho`` | split-link source-current ratio (Section 6) | dimensionless |
 | ``\rho_{dc}`` | carrier-frequency DC network margin (Section 9.3) | dimensionless |
-| ``m`` | utilisation factor `m_max` on the ideal switching hull | |
+| ``m`` | utilization factor `m_max` on the ideal switching hull | |
 | ``N_s``, ``\theta_k`` | number of rail samples `n_samples` and sample angles | |
 | ``\beta(d,K)``, ``\Delta_\alpha`` | carrier-coupling variance bound and damping residual (Section 9.2) | |
 
@@ -94,11 +94,20 @@ Y_{sh}(\omega)=\frac{1}{R_d+1/(j\omega C_f)}=G_f+jB_f,
 \qquad I_{sh,x}=Y_{sh}M_{xn}.
 ```
 
-Consequently, converter current and grid current are no longer interchangeable.
+Consequently, converter current and grid current are not interchangeable.
 `i_max` limits ``I_c``; `i_grid_max` independently limits ``I_g``. For a
-three-leg bridge, ``\sum I_c=0`` still applies at the converter. A grounded-wye
-midpoint capacitor can nevertheless exchange zero-sequence current with a
-physical grid neutral; this is a filter path, not a fourth semiconductor leg.
+three-leg bridge, ``\sum I_c=0`` still applies at the converter.
+
+The midpoint capacitors are always connected in wye to the plant's `neutral`
+terminal, or to ground when `neutral=nothing`. Through that star point they
+exchange zero-sequence current ``-Y_{sh}M_0`` with the grid; this is a filter
+path, not a fourth semiconductor leg. Many three-wire inverters instead use a
+floating-star or delta capacitor bank, which has no zero-sequence path, and
+the model does not represent that connection. The difference is visible. With
+a grounded star, a three-leg plant asked for balanced grid current
+(`current_allocation=:balanced_grid`) is infeasible whenever the POC voltage
+contains zero sequence, because ``I_{g,0}=0`` and ``I_{c,0}=0`` together force
+``M_0=0`` and hence ``V_{p,0}=0``.
 
 If ``C_f=0``, KCL gives ``I_c=I_g`` and the two series arms collapse exactly to
 their summed impedance. This limiting case is tested against the original
@@ -142,7 +151,7 @@ P_{conv}-P_{poc,series}=\Re\{\mathbf J^H\mathbf Z_f\mathbf J\}
 =\mathbf J^H\mathbf R_f\mathbf J.
 ```
 
-For the scalar diagonal parameterisation this becomes
+For the scalar diagonal parameterization this becomes
 
 ```math
 P_{conv}-P_{poc,series}
@@ -243,8 +252,8 @@ Their product separates into mean and double-frequency terms:
 u(t)i(t)=\Re\{UI^*\}+\Re\{UIe^{j2\omega t}\}.
 ```
 
-Summing phases therefore gives ordinary complex power from the **conjugated**
-sum and oscillating-power amplitude from the **unconjugated** sum:
+Summing phases therefore gives ordinary complex power from the conjugated
+sum and oscillating-power amplitude from the unconjugated sum:
 
 ```math
 S=\sum_x U_xI_x^*,\qquad
@@ -258,7 +267,7 @@ In rectangular coordinates,
 \widetilde S_{im}=\sum_x(U_x^{re}I_x^{im}+U_x^{im}I_x^{re}).
 ```
 
-``|\widetilde S|`` is a sinusoidal **amplitude**, not RMS. This convention is
+``|\widetilde S|`` is a sinusoidal amplitude, not RMS. This convention is
 validated against the six prescribed current patterns in Deakin, Heidari, and
 Deng's Table V and their PLECS results.
 
@@ -271,7 +280,7 @@ conventions rather than relying on an ambiguous “ripple magnitude.”
 ## 5. DC-bus energy balance and 2ω voltage ripple
 
 Let the mean DC voltage be ``V_{dc}``, the small ripple be ``d(t)``, and the
-equivalent bus capacitance be ``C_{eq}``. Linearising the capacitor power around
+equivalent bus capacitance be ``C_{eq}``. Linearizing the capacitor power around
 ``V_{dc}`` gives
 
 ```math
@@ -295,8 +304,9 @@ Thus ``D_{re}=-\widetilde S_{im}/(2\omega C_{eq}V_{dc})`` and
 \boxed{C_{eq}=\frac{C_uC_l}{C_u+C_l}}.
 ```
 
-The symmetric case ``C_u=C_l=C_{dc}`` recovers ``C_{eq}=C_{dc}/2``.
-`result.dv2` is ``|D|``, a peak sinusoidal voltage amplitude, and `dv2_max`
+The symmetric case ``C_u=C_l=C_{dc}`` recovers ``C_{eq}=C_{dc}/2``. A split
+link also adds a midpoint term to ``\widetilde S`` in the bus excitation
+(Section 6). `result.dv2` is ``|D|``, a peak sinusoidal voltage amplitude, and `dv2_max`
 bounds it.
 
 When the DC source is not open at line frequencies, `dc_source_r` and
@@ -369,9 +379,12 @@ need their separate energy/source dynamics.
 
 In `:SPLIT_DC`, neutral current moves the capacitor midpoint. Let
 ``C_\Sigma=C_u+C_l`` and ``J=\sum_xI_x=-I_n`` be the bridge current returning
-into the midpoint. With duty ratios ``d_x=\tfrac12+u_x/v_{dc}``, the averaged
-rail currents are ``i_P=\tfrac12J+p/v_{dc}`` and ``i_N=\tfrac12J-p/v_{dc}``, so
-each rail supplies half of ``J`` at the fundamental. Nodal analysis of the
+into the midpoint. Each half-bridge places its pole at the phase voltage
+measured from the moving midpoint, whose displacement from the center of the
+bus is ``n(t)``. Its duty ratio is therefore
+``d_x=\tfrac12+(u_x+n)/v_{dc}``, and the averaged rail currents are
+``i_P=\tfrac12J+p_n/v_{dc}`` and ``i_N=\tfrac12J-p_n/v_{dc}`` with
+``p_n=\sum_x(u_x+n)i_x``. Each rail supplies half of ``J`` at the fundamental. Nodal analysis of the
 three DC nodes with the source branch ``Z_s(\omega)`` between the rails gives
 the source current ``\tfrac12\rho J`` and the half-bank currents
 
@@ -380,7 +393,7 @@ the source current ``\tfrac12\rho J`` and the half-bank currents
 I_{C,u}=\frac{\rho-1}{2}J,\qquad I_{C,l}=\frac{\rho+1}{2}J.
 ```
 
-The midpoint displacement from the centre of the bus and the total-bus
+The midpoint displacement from the center of the bus and the total-bus
 fundamental ripple are then
 
 ```math
@@ -397,13 +410,31 @@ source impedance. Unequal banks depend on the source:
 | open (default, `dc_source_r=nothing`) | ``\tfrac12,\ \tfrac12`` | ``\lvert I_n\rvert(1/C_u+1/C_l)/(4\omega)`` | ``\lvert I_n\rvert\,\lvert1/C_l-1/C_u\rvert/(2\omega)`` |
 | ideal stiff (`dc_source_r=0`) | ``C_u/C_\Sigma,\ C_l/C_\Sigma`` | ``\lvert I_n\rvert/(\omega C_\Sigma)`` | 0 |
 
-Earlier versions combined the stiff fundamental split with an open source at
-2ω. That pairing is inconsistent for unequal banks and is no longer available.
+The same source model applies at ω and 2ω: pairing a stiff source at the
+fundamental with an open source at 2ω would be inconsistent for unequal banks.
 The default open source matches a PV or battery interface whose DC/DC
 regulation bandwidth lies below 100 Hz. `result.dv_bus_fundamental` reports
 ``|B|``. The 2ω bus ripple likewise divides between unequal banks as
 ``C_{eq}/C_u`` and ``C_{eq}/C_l``, which moves the midpoint by
 ``N_2=D(C_u-C_l)/(2C_\Sigma)`` at 2ω.
+
+The midpoint also changes the 2ω excitation of the bus. The product ``n\,j``
+in ``p_n`` has a 2ω part, so a split link drives Section 5 with
+
+```math
+\boxed{\widetilde S_{dc}=\sum_xU_xI_x+NJ},
+```
+
+in place of ``\widetilde S``. Equivalently, the midpoint capacitors store
+energy in proportion to ``n^2``, and the bus supplies its 2ω part. The extra
+term matters most for zero-sequence current. Under balanced voltage with
+``I_a=I_b=I_c``, ``\sum_xU_xI_x=0`` and a monolithic link would show no 2ω
+ripple, yet the midpoint oscillates and the bus ripples by
+``|NJ|/(2\omega C_{eq}V_{dc})``. `result.ripple` remains the AC-side
+``\widetilde S``; `dv2`, the 2ω capacitor current and the rail samples use
+``\widetilde S_{dc}``. An averaged time-domain model of the split link checks
+this within 2 % for single-phase, zero-sequence and unequal-bank cases
+(`test/inverter_split_dc_ripple_tests.jl`).
 
 The mean midpoint voltage is not determined by the fundamental-frequency
 circuit. `midpoint_mean_model` declares it. The default `:balanced` sets
@@ -437,7 +468,7 @@ feasibility as well as capacitor stress; neither is merely a reporting variable.
 The balancing variable is a steady-state charge-authority abstraction, not a
 controller state. The model does not represent leakage, ESR-induced mean drift,
 balancer loss or bandwidth, saturation trajectories, capacitor voltage-dependent
-capacitance, tolerance distributions, or ageing. Setting ``C_u=C_l`` and omitting
+capacitance, tolerance distributions, or aging. Setting ``C_u=C_l`` and omitting
 the actuator reproduces the original stiff symmetric split exactly.
 
 ## 7. Ideal switching hull and sampled enforcement
@@ -469,9 +500,18 @@ For a balanced sinusoid with no ripple, these recover the familiar RMS limits
 The split link therefore requires ``2/\sqrt3\approx1.155`` times the total DC
 voltage for the same balanced phase RMS voltage.
 
-![Equation-generated comparison of balanced DC-voltage utilisation](../assets/ibr/generated-topology-utilisation.svg)
+The three- and four-leg rows are the ideal two-level hull, which centered PWM
+reaches by injecting common-mode voltage. Sinusoidal PWM injects none, so every
+phase pole, and a four-leg neutral pole held at mid-rail, must stay within half
+the rail. `pwm_strategy=:SPWM` or `sinusoidal_modulation_hull=true` adds these
+per-phase half-rail rows to the sampled hull, the separating cuts and the
+continuous enclosure. A balanced three-leg bridge is then limited to
+``|U|\le mV_{dc}/(2\sqrt2)``, the same as the split link. Without these rows,
+an SPWM plant would be optimized on a hull its own carrier audit rejects.
 
-Sampling is an **outer approximation**: a peak between samples can be missed,
+![Equation-generated comparison of balanced DC-voltage utilization](../assets/ibr/generated-topology-utilisation.svg)
+
+Sampling is an outer approximation: a peak between samples can be missed,
 and no uniform a priori error bound is claimed once endogenous DC ripple is
 included. Two post-solve checks therefore close the gap.
 
@@ -488,7 +528,7 @@ included. Two post-solve checks therefore close the gap.
 
 Use `solve_status(result).publishable` to accept a point. Both checks cover
 the declared averaged fundamental-plus-2ω waveform, not switching transients
-or unmodelled harmonics; see [verification](@ref ibr-verification).
+or unmodeled harmonics; see [verification](@ref ibr-verification).
 
 ## 8. Capacitor RMS thermal allocation
 
@@ -512,7 +552,7 @@ I_{u,rms}^2=\alpha_u^2|I_n|^2+I_{2\omega,rms}^2+i_{sw}^2,
 I_{l,rms}^2=\alpha_l^2|I_n|^2+I_{2\omega,rms}^2+i_{sw}^2.
 ```
 
-`i_sw` is a fixed reservation for unmodelled switching-frequency current. To
+`i_sw` is a fixed reservation for unmodeled switching-frequency current. To
 separate measurement from heating, the model applies user-supplied squared-
 current weights ``(w_n,w_{2\omega},w_{sw})``:
 
@@ -897,6 +937,6 @@ The model is a smooth nonlinear program. Fundamental power and
 and exact current-linear losses can add nonconvex equalities; the sampled rail
 inequalities themselves are affine once the ripple auxiliaries are introduced.
 Ipopt returns a local solution, not a global certificate. Critical capability
-claims should use multiple initialisations, residual checks, sampling refinement,
+claims should use multiple initializations, residual checks, sampling refinement,
 and a time-domain oracle as described in [Verification and benchmark cases](@ref
 ibr-verification).

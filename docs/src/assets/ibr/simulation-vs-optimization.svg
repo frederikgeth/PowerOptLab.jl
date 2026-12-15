@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 420" role="img" aria-labelledby="title desc">
+  <title id="title">A local control law in simulation and in optimization</title><desc id="desc">Left: a forward simulation iterates measure voltage, evaluate the law, and solve the network until a fixed point. Right: an optimization model states the law as an equality constraint next to the network and hardware constraints and solves one nonlinear program. Both describe the same equilibrium when it exists and is unique.</desc>
+  <defs><style>.b{stroke:#475569;stroke-width:2}.learn{fill:#e2e8f0}.know{fill:#dbeafe}.do{fill:#dcfce7}.check{fill:#fef3c7}.bad{fill:#fee2e2}.h{font:600 20px system-ui,sans-serif;fill:#0f172a}.t{font:600 16px system-ui,sans-serif;fill:#0f172a}.s{font:14px system-ui,sans-serif;fill:#334155}.arrow{stroke:#334155;stroke-width:3;fill:none}.dash{stroke:#64748b;stroke-width:2;fill:none;stroke-dasharray:6 5}</style><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker></defs>
+  <text class="h" x="550" y="30" text-anchor="middle">The same control law, used two ways</text>
+  <rect class="learn b" x="20" y="55" width="500" height="290" rx="12"/><text class="t" x="270" y="85" text-anchor="middle">Forward simulation: a program that iterates</text>
+  <rect class="b" fill="#fff" x="60" y="110" width="170" height="60" rx="8"/><text class="s" x="145" y="137" text-anchor="middle">measure</text><text class="s" x="145" y="157" text-anchor="middle">U at the terminal</text>
+  <rect class="b" fill="#fff" x="310" y="110" width="170" height="60" rx="8"/><text class="s" x="395" y="137" text-anchor="middle">evaluate law</text><text class="s" x="395" y="157" text-anchor="middle">Q = f(U), then limit</text>
+  <rect class="b" fill="#fff" x="185" y="230" width="170" height="60" rx="8"/><text class="s" x="270" y="257" text-anchor="middle">solve power flow</text><text class="s" x="270" y="277" text-anchor="middle">with that Q</text>
+  <path class="arrow" marker-end="url(#a)" d="M232 140H306"/><path class="arrow" marker-end="url(#a)" d="M395 172L320 228"/><path class="arrow" marker-end="url(#a)" d="M220 228L150 172"/>
+  <text class="s" x="270" y="325" text-anchor="middle">stops at a fixed point, if the iteration converges</text>
+  <rect class="know b" x="580" y="55" width="500" height="290" rx="12"/><text class="t" x="830" y="85" text-anchor="middle">Optimization: one model with the law inside</text>
+  <rect class="b" fill="#fff" x="620" y="110" width="420" height="150" rx="8"/>
+  <text class="s" x="640" y="140">choose U, I, Q, P</text>
+  <text class="s" x="640" y="168">subject to network KVL/KCL</text>
+  <text class="s" x="722" y="193">Q = f̃(U)   (smoothed law)</text>
+  <text class="s" x="722" y="218">current, voltage, ripple limits</text>
+  <text class="s" x="640" y="243">objective: only selects among what is left</text>
+  <text class="s" x="830" y="295" text-anchor="middle">solved once by an interior-point method;</text><text class="s" x="830" y="318" text-anchor="middle">the law is a constraint, not a step</text>
+  <rect class="check b" x="120" y="360" width="860" height="48" rx="10"/><text class="s" x="550" y="390" text-anchor="middle">Same equilibrium when it exists and is unique. Neither side proves the equilibrium is stable: see closed-loop evidence.</text>
+</svg>

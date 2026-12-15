@@ -240,23 +240,25 @@ function _nopf_law_q(case,i,u;smooth)
         return rating*_nopf_curve(law,abs((u[1]+_NOPF_A*u[2]+_NOPF_A^2*u[3])/3))
     sensing === :worst_phase_net || throw(ArgumentError("unknown sensing $sensing"))
     if smooth
-        e,c = law.extrema_epsilon,law.conflict_epsilon
+        # The package splits the curve into its injection and absorption
+        # parts, so only the phase extrema are smoothed away from breakpoints.
+        e = law.extrema_epsilon
         vmin = _nopf_smin(_nopf_smin(magnitudes[1],magnitudes[2],e),magnitudes[3],e)
         vmax = _nopf_smax(_nopf_smax(magnitudes[1],magnitudes[2],e),magnitudes[3],e)
-        return rating*(_nopf_smax(_nopf_curve(law,vmin),0.,c)+_nopf_smin(_nopf_curve(law,vmax),0.,c))
+        return rating*(max(_nopf_curve(law,vmin),0.)+min(_nopf_curve(law,vmax),0.))
     end
     vmin,vmax = extrema(magnitudes)
     return rating*(max(_nopf_curve(law,vmin),0.)+min(_nopf_curve(law,vmax),0.))
 end
 
-"""Analytic bound on |Q_smooth-Q_exact| away from PWL breakpoints: each smooth
-max/min of the conflict branches errs by at most eps_c/2 (opposite signs), and
-the two-stage smooth extrema err by at most eps_v in voltage."""
+"""Analytic bound on |Q_smooth-Q_exact| away from PWL breakpoints and the
+curve's zero crossing: the branch split is exact there, and the two-stage smooth
+extrema err by at most eps_v in voltage."""
 function _nopf_smoothing_bound(case,i)
     law = case.law
     law.sensing[i] === :worst_phase_net || return 0.0
     slope = abs(law.q[2]-law.q[1])/(law.v[2]-law.v[1])
-    return case.plants[i].s_max*(law.conflict_epsilon/2+slope*law.extrema_epsilon)
+    return case.plants[i].s_max*slope*law.extrema_epsilon
 end
 
 """Check solved volt-var Q against the exact and smooth laws evaluated at the
@@ -270,10 +272,12 @@ function audit_volt_var_law(case,solution,replay)
         # Smallest distance from any sensed quantity to a PWL breakpoint, which
         # must exceed the LocalC2 width for the exact/smooth bound to apply.
         sensed = (sum(abs,u)/3,abs((u[1]+_NOPF_A*u[2]+_NOPF_A^2*u[3])/3),abs.(u)...)
+        zero_crossing = case.law.v[1] - case.law.q[1]*(case.law.v[2]-case.law.v[1])/(case.law.q[2]-case.law.q[1])
+        knots = (case.law.v..., zero_crossing)
         (;exact_q_var=exact,smooth_q_var=smooth,
           exact_error_var=q-exact,smooth_error_var=q-smooth,
           smoothing_bound_var=_nopf_smoothing_bound(case,i),
-          breakpoint_distance_V=minimum(abs(v-k) for v in sensed,k in case.law.v))
+          breakpoint_distance_V=minimum(abs(v-k) for v in sensed,k in knots))
     end
 end
 

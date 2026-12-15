@@ -226,6 +226,18 @@ end
 # A dense post-solve audit of the continuous-time switching inequalities. This
 # is deliberately separate from the NLP's sample grid: it detects between-grid
 # violations but is not presented as an analytic global certificate.
+# Per-phase rail rows. The ideal two-level hull, which centered PWM reaches,
+# bounds only line-to-line voltages of a three-leg bridge and lets a four-leg
+# bridge use the full rail per phase by moving its neutral leg. Sinusoidal PWM
+# injects no common mode: each phase pole, and a four-leg neutral pole held at
+# mid-rail, must stay within half the rail. These rows keep the NLP hull equal
+# to the set the carrier audit accepts.
+_spwm_half_rail_phases(inv) =
+    (inv.pwm_strategy === :SPWM || inv.sinusoidal_modulation_hull) &&
+    inv.topology in (:THREE_LEG, :FOUR_LEG)
+_has_phase_rail_rows(inv) = inv.topology === :FOUR_LEG || _spwm_half_rail_phases(inv)
+_phase_rail_fraction(inv) = _spwm_half_rail_phases(inv) ? 0.5 : 1.0
+
 function _switching_margin(inv, ure, uim, dre, dim, nre, nim, nmean=0.0;
                            n_eval::Int=max(3600, 100*inv.n_samples),
                            bre::Real=0.0, bim::Real=0.0)
@@ -249,10 +261,10 @@ function _switching_margin(inv, ure, uim, dre, dim, nre, nim, nmean=0.0;
                 margin = min(margin, rail - abs(vll))
             end
         end
-        if inv.topology == :FOUR_LEG
+        if _has_phase_rail_rows(inv)
             for k in 1:3
                 vpn = sqrt(2)*(ure[k]*c1 - uim[k]*s1)
-                margin = min(margin, rail - abs(vpn))
+                margin = min(margin, _phase_rail_fraction(inv)*rail - abs(vpn))
             end
         elseif inv.topology == :SPLIT_DC
             railh = (rail + inv.m_max*sqrt(2)*(bre*c1 - bim*s1)) / 2
@@ -698,6 +710,13 @@ zero filter) it is a plain grid-following converter at the POC.
   capacitor-current reserve by conservative outer iteration; direct device
   stamping requires `pwm_strategy=:NONE` and an explicitly calibrated
   `pwm_current_factor` (plus any independent `i_sw` residual).
+- `sinusoidal_modulation_hull=false` — for `:THREE_LEG` and `:FOUR_LEG`, bound
+  each phase pole (measured from the DC midpoint, or from a four-leg neutral
+  pole held at mid-rail) by half the rail, as sinusoidal PWM without
+  common-mode injection requires. The default hull is the ideal two-level one,
+  reached by centered PWM, which permits 2/√3 times more balanced voltage on
+  a three-leg bridge. `pwm_strategy=:SPWM` implies this hull, so the solved
+  point and the carrier audit agree.
 - `f_sw` — switching frequency (Hz), required when `pwm_strategy != :NONE`.
   `pwm_fundamental_samples` and `pwm_carrier_samples` set the two numerical
   quadrature grids used by the post-solve switching-state audit.
@@ -765,7 +784,9 @@ zero filter) it is a plain grid-following converter at the POC.
   optional grid-side series arm. Supplying any grid-side arm or `c_filter_mid`
   activates an explicit LCL midpoint; the original filter becomes the
   converter-side arm.
-- `c_filter_mid=0.0` — per-phase midpoint filter capacitance (F).
+- `c_filter_mid=0.0` — per-phase midpoint filter capacitance (F), connected in
+  wye to `neutral` (or to ground when `neutral=nothing`). A floating-star or
+  delta bank, with no zero-sequence path, is not represented.
   `r_filter_damping=0.0` is its optional series damping resistance (Ω).
 - `i_grid_max=nothing` — optional grid-side arm current limit (A), distinct from
   converter-side `i_max` when the midpoint capacitor carries current.
@@ -869,6 +890,7 @@ Base.@kwdef struct AdvancedInverter <: AbstractDevice
     esr_dc_lower::Float64 = 0.0
     i_sw::Float64 = 0.0
     pwm_strategy::Symbol = :NONE
+    sinusoidal_modulation_hull::Bool = false
     f_sw::Union{Float64,Nothing} = nothing
     pwm_fundamental_samples::Int = 360
     pwm_carrier_samples::Int = 256
@@ -930,7 +952,8 @@ function _with_pwm_closure(inv::AdvancedInverter, factor::Float64,
     values = Tuple(getfield(inv, name) for name in names)
     parameters = NamedTuple{names}(values)
     return AdvancedInverter(; merge(parameters,
-        (pwm_strategy=:NONE, pwm_dc_source_r=nothing, pwm_dc_source_l=0.0,
+        (pwm_strategy=:NONE, sinusoidal_modulation_hull=_spwm_half_rail_phases(inv),
+         pwm_dc_source_r=nothing, pwm_dc_source_l=0.0,
          pwm_current_factor=factor, pwm_ac_ripple=false,
          pwm_ac_converter_reserve=converter_reserve,
          pwm_ac_grid_reserve=grid_reserve,
@@ -987,7 +1010,8 @@ end
 Reconstruct source-branch current at ω and 2ω and its resistive dissipation
 from three RMS converter-terminal voltage/current phasors. Fundamental source
 current exists only for an unequal split link; the 2ω excitation is
-`sum(U .* I)/v_dc` (peak). Returned source phasors explicitly distinguish RMS
+`(sum(U .* I) + N*sum(I))/v_dc` (peak), where the split-link midpoint term
+`N*sum(I)` is zero for a monolithic link. Returned source phasors explicitly distinguish RMS
 at ω from peak at 2ω. `resolved=false` flags singular/ill-conditioned source
 sharing; `network_margin` is a normalized cancellation screen, not stability.
 
@@ -1006,7 +1030,7 @@ function dc_source_line_frequency_diagnostics(inv::AdvancedInverter;
     length(converter_voltage)==length(converter_current)==3 || throw(DimensionMismatch("provide three converter RMS phasors"))
     u=ComplexF64.(collect(converter_voltage));i=ComplexF64.(collect(converter_current))
     all(isfinite,vcat(u,i)) || throw(ArgumentError("converter phasors must be finite"))
-    omega=2pi*inv.f;excitation=sum(u.*i)/inv.v_dc
+    omega=2pi*inv.f;excitation=(sum(u.*i)+_split_midpoint_excitation(inv,sum(i)))/inv.v_dc
     fundamental=0im;second=0im;margin=1.
     if inv.dc_source_r!==nothing
         term=im*2omega*_dc_link_capacitance(inv)*_dc_source_impedance(inv,2omega)
@@ -1030,6 +1054,15 @@ function dc_source_line_frequency_diagnostics(inv::AdvancedInverter;
         source_second_harmonic_current_rms_A=second_rms,source_line_frequency_loss_W=loss,
         mean_power_boundary=:dc_link,upstream_mean_path_loss_included=false)
 end
+
+# Extra 2ω DC-bus excitation of a split link, in VA (peak phasor convention of
+# Σ U·I). Each half-bridge modulates its phase voltage relative to the moving
+# midpoint, so its duty is ½ + (u_k + n)/v and the 2ω rail power is
+# Σ U_k I_k + N·J, with N = κ_n J the fundamental midpoint phasor and J = Σ I.
+# Equivalently, the midpoint capacitors store energy ∝ n², whose 2ω part the
+# series bus must supply. Zero for monolithic links.
+_split_midpoint_excitation(inv, j) =
+    inv.topology === :SPLIT_DC ? _split_fundamental_coefficients(inv).midpoint*j^2 : zero(j)
 
 # Ratio of the 2ω midpoint displacement to the 2ω bus ripple: the series
 # 2ω charge divides the bus ripple between half-banks as C_eq/C_u and C_eq/C_l.
@@ -1728,9 +1761,10 @@ function _add_inverter_rail_cut!(ctx,inv,h,theta)
             JuMP.@constraint(m,sg*sqrt(2)*((ure[a]-ure[b])*c1-(uim[a]-uim[b])*s1)<=rail)
         end
     end
-    if inv.topology===:FOUR_LEG
+    if _has_phase_rail_rows(inv)
+        fraction=_phase_rail_fraction(inv)
         for k in 1:3,sg in (-1.,1.)
-            JuMP.@constraint(m,sg*sqrt(2)*(ure[k]*c1-uim[k]*s1)<=rail)
+            JuMP.@constraint(m,sg*sqrt(2)*(ure[k]*c1-uim[k]*s1)<=fraction*rail)
         end
     elseif inv.topology===:SPLIT_DC
         kb=_split_fundamental_coefficients(inv).bus
@@ -2162,6 +2196,17 @@ function _stamp_inverter!(ctx, inv::AdvancedInverter;
         UimSI = [JuMP.@expression(m, viint[k]*vb) for k in 1:3]
         S2re_SI = JuMP.@expression(m, rip_re * sb)
         S2im_SI = JuMP.@expression(m, rip_im * sb)
+        if inv.topology == :SPLIT_DC
+            # Midpoint term N·J = κ_n J² of the 2ω bus excitation; see
+            # `_split_midpoint_excitation`.
+            knr, kni = reim(_split_fundamental_coefficients(inv).midpoint)
+            jr2 = JuMP.@expression(m, sumcr*ib)
+            ji2 = JuMP.@expression(m, sumci*ib)
+            S2re_SI = JuMP.@expression(m, S2re_SI +
+                knr*(jr2^2 - ji2^2) - kni*2*jr2*ji2)
+            S2im_SI = JuMP.@expression(m, S2im_SI +
+                knr*2*jr2*ji2 + kni*(jr2^2 - ji2^2))
+        end
 
         # 2ω bus-ripple phasor D = -(S2/Vdc)·k. With an open line-frequency
         # source k = 1/(j2ωC_eq), i.e. D = j·S2/(2ω·C_eq·Vdc); a source branch
@@ -2252,9 +2297,10 @@ function _stamp_inverter!(ctx, inv::AdvancedInverter;
                         sg*sqrt(2)*((UreSI[a]-UreSI[b])*c1 - (UimSI[a]-UimSI[b])*s1) <= rail)
                 end
             end
-            if inv.topology == :FOUR_LEG
+            if _has_phase_rail_rows(inv)
+                fraction = _phase_rail_fraction(inv)
                 for k in 1:3, sg in (1.0, -1.0)
-                    JuMP.@constraint(m, sg*sqrt(2)*(UreSI[k]*c1 - UimSI[k]*s1) <= rail)
+                    JuMP.@constraint(m, sg*sqrt(2)*(UreSI[k]*c1 - UimSI[k]*s1) <= fraction*rail)
                 end
             end
             if inv.topology == :SPLIT_DC

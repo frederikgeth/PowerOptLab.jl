@@ -181,7 +181,7 @@ Xprimitive = [0.15 0.01 0.01 0.02;
 ```
 
 Use `x_filter_matrix=Xprimitive` instead of the scalar phase/neutral reactances;
-the two parameterisations cannot be mixed.
+the two parameterizations cannot be mixed.
 
 ## 5. Refine the retained harmonic series
 

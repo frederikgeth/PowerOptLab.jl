@@ -7,7 +7,7 @@ This page is a proof of concept for a hierarchical distribution-network model:
 1. the utility chooses a continuous transformer tap;
 2. the PV systems respond through native BMOPFTools Volt-var and Volt-watt
    curves; and
-3. the utility evaluates the lower-level response and minimises a smooth voltage
+3. the utility evaluates the lower-level response and minimizes a smooth voltage
    stress metric plus tap movement. The upper-level search is safeguarded and
    one-dimensional; each trial uses a fresh lower-level solve.
 
@@ -69,7 +69,7 @@ local_controller = solve_bilevel_pv_tap(net;
 ```
 
 `:aggregate` is the shared greedy `Max sum(p_pv)` formulation. It is useful
-when the lower-level abstraction is a coordinated export maximiser. The
+when the lower-level abstraction is a coordinated export maximizer. The
 `:local_controller` option removes that shared objective and adds one
 deterministic response equation per PV: native Volt-var supplies reactive
 power, while active power follows Volt-watt and is smoothly capped by the
@@ -84,11 +84,12 @@ The centralized solve can optionally include an export reward with
 silently changed. It chooses the tap and PV decisions together and answers a
 different question from the hierarchy.
 
-## Modelling interpretation
+## Modeling interpretation
 
 The IBR `control_profile` carries the native smooth Volt-var/Volt-watt equations.
-For the current BMOPFTools DiffOpt wrapper, use `softplus=:builtin`; the stable
-user-defined softplus is not accepted by that wrapper. The demo uses
+The bilevel solver builds them with the BMOPFTools built-in softplus
+(`softplus=:builtin`, fixed in the solver), because the BMOPFTools DiffOpt
+wrapper does not accept the user-defined stable softplus. The demo uses
 `q_ref="VAR_MAX"` for Volt-var and `p_ref="S_MAX"` for Volt-watt.
 For Volt-Watt, BMOPFTools interprets `p_limits` as `[p_low, p_high]`, so the
 demo's `[0.0, 1.0]` setting retains full output at the low-voltage breakpoint
@@ -122,7 +123,7 @@ The outer objective is
   + \rho (t-1)^2,
 ```
 
-subject to the lower-level network bounds. The fourth-power term penalises
+subject to the lower-level network bounds. The fourth-power term penalizes
 voltage excursions smoothly while remaining differentiable for DiffOpt. It is
 not a probabilistic robustness certificate; for uncertainty, solve several
 scenarios and take the worst-case margin.

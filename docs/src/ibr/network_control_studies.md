@@ -1,4 +1,4 @@
-# Network-scale control studies
+# [Network-scale control studies](@id ibr-network-control-studies)
 
 `solve_controlled_inverter_fleet` is the single-snapshot bridge between the
 phase-aware controller/advanced-inverter model and prepared BMOPFTools network
@@ -86,12 +86,12 @@ not assumed to equal the replacement's three phases. This also closes every
 unused variable when a non-conventional neutral spelling makes BMOPFTools
 declare an additional semantic IBR-current pair.
 
-One upstream qualification remains: if BMOPFTools does not recognise that
+One upstream qualification remains: if BMOPFTools does not recognize that
 neutral spelling, its native `:network_cost` construction also treats the
 terminal as a fourth phase. A costed record must consequently provide four cost
 entries or BMOPFTools rejects it while indexing the objective. This affects
 native and replaced IBRs alike; PowerOptLab closes the extra unused current
-pair, but does not reinterpret native cost data. Prefer BMOPFTools-recognised
+pair, but does not reinterpret native cost data. Prefer BMOPFTools-recognized
 neutral metadata/spelling for production datasets.
 
 ## Input contract
@@ -174,7 +174,7 @@ NEMA/IEEE maximum-deviation approximations that share the name "voltage
 unbalance"; state which definition is reported (see Pillay and Manyage, and
 Girigoudar and Roald on unbalance metrics inside optimization models, in
 [IBR references](@ref ibr-references)), and note that neither this quantity nor
-its regularized companion is measured over a standardised power-quality window.
+its regularized companion is measured over a standardized power-quality window.
 
 `solve_diagnostics(result)` supplies lightweight fleet aggregates, including
 total controlled POC P/Q, total selected-inverter losses, the largest
@@ -362,8 +362,9 @@ per inverter or phase. Treat row metadata as immutable during analysis.
 
 The library accepts already-prepared cases. Dataset ingestion, scenario
 generation, random customer placement, persistence formats, plots, and cluster
-scheduling remain in `scripts/studies/inverter_controls/` so the core API does
-not encode one dataset's schema.
+scheduling live in study scripts such as `scripts/australian_pv/` and
+`scripts/enwl_advanced_ibr/`, so the core API does not encode one dataset's
+schema.
 
 ## Outer hardware grids and sizing diagnostics
 
@@ -488,31 +489,11 @@ Study summaries automatically add `"hardware_point_id"` to their grouping when
 all cases carry that metadata; summing energy across hardware points would
 multiply the represented exposure. The 2ω formula assumes the
 modeled monolithic three-leg link supplies the ripple. It does not size split
-half-banks, hold-up energy, transients, tolerance/ageing, thermal lifetime, or a
+half-banks, hold-up energy, transients, tolerance/aging, thermal lifetime, or a
 frequency-dependent DC source, and it does not replace averaged-model and EMT
 validation.
 
 ## API
 
-```@docs
-ControlledInverterFleetSpec
-ControlledInverterFleetResult
-solve_controlled_inverter_fleet
-controlled_inverter_rows
-controlled_inverter_phase_rows
-InverterControlStudyCase
-InverterControlStudyCaseResult
-InverterControlStudyResult
-run_inverter_control_study
-inverter_control_study_case_rows
-inverter_control_study_device_rows
-inverter_control_study_phase_rows
-inverter_control_study_summary_rows
-inverter_control_paired_rows
-inverter_control_paired_summary_rows
-InverterHardwareSweepPoint
-resize_controlled_inverter_fleet
-validate_inverter_control_campaign
-expand_inverter_hardware_cases
-inverter_control_hardware_requirement_rows
-```
+The types and functions used on this page are documented in the
+[fleet, study and closed-loop API](../api/inverter_studies.md).

@@ -107,7 +107,7 @@ function allocate_inverter_services(inv::AdvancedInverter,request::InverterContr
     hook! = ctx -> begin
         handles[]=stamp_device!(ctx,device;request)
         h=handles[].plant; m=_opf_model(ctx); scale=inv.s_max/h.sb
-        cap=volt_watt_basis===:rated ? request.p_rated/h.sb*fraction :
+        cap=volt_watt_basis===:rated ? _rated_power(request)/h.sb*fraction :
             fraction*(_available_dc(device,request)/h.sb-(h.p_dc-h.p_poc))
         JuMP.@constraint(m,(h.p_poc-cap)/scale<=0)
         re,im=target===:converter ? (h.cri,h.cii) : (h.gri,h.gii)
@@ -180,7 +180,7 @@ function allocate_inverter_services(inv::AdvancedInverter,request::InverterContr
             pdc_upper=JuMP.value(h.p_dc)*h.sb+dc_residual
             protected_power=volt_watt_basis===:rated ? real(actual_power) :
                 (1-fraction)*real(actual_power)+fraction*pdc_upper
-            ceiling=fraction*(volt_watt_basis===:rated ? request.p_rated : _available_dc(device,request))
+            ceiling=fraction*(volt_watt_basis===:rated ? _rated_power(request) : _available_dc(device,request))
             push!(checks,_inverter_limit_check("service_volt_watt",:VA,protected_power,-Inf,ceiling))
             report=_extend_inverter_feasibility(report,checks)
         end
