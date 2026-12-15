@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="380" viewBox="0 0 900 380" role="img" aria-labelledby="title desc">
+  <title id="title">Exact constraints, the tangent space and observability</title>
+  <desc id="desc">Left: the exact network equations c(x)=0 define a surface of feasible states; at the estimate its tangent plane has basis Z. Right: the whitened measurement Jacobian H restricted to that plane, HZ, maps each tangent direction to a change in the residuals. A direction that HZ maps to zero is unobservable.</desc>
+  <rect width="900" height="380" fill="#ffffff"/>
+  <style>.t{font:600 17px sans-serif;fill:#172033}.h{font:600 14px sans-serif;fill:#172033}.s{font:13px sans-serif;fill:#44506a}.m{font:italic 15px serif;fill:#172033}</style>
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#172033"/></marker>
+        <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0072B2"/></marker>
+        <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#D55E00"/></marker></defs>
+  <text x="450" y="28" text-anchor="middle" class="t">Observability is decided on the tangent space of the exact equations</text>
+
+  <text x="215" y="62" text-anchor="middle" class="h">State space: exact equations c(x) = 0</text>
+  <path d="M40 300 C120 210 260 170 400 120" fill="none" stroke="#526078" stroke-width="3"/>
+  <text x="330" y="118" class="m">c(x) = 0</text>
+  <circle cx="215" cy="198" r="6" fill="#172033"/>
+  <text x="200" y="228" text-anchor="end" class="m">x̂</text>
+  <line x1="95" y1="262" x2="335" y2="134" stroke="#0072B2" stroke-width="2" stroke-dasharray="7 5"/>
+  <line x1="215" y1="198" x2="300" y2="153" stroke="#0072B2" stroke-width="3" marker-end="url(#ab)"/>
+  <text x="300" y="178" class="m" fill="#0072B2">Z</text>
+  <line x1="215" y1="198" x2="170" y2="113" stroke="#9ca3af" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="40" y="92" class="s">normal: fixed by c(x) = 0,</text>
+  <text x="40" y="108" class="s">no measurement needed</text>
+  <text x="60" y="330" class="s">C Z = 0, where C is the Jacobian of c.</text>
+  <text x="60" y="348" class="s">Exact equations remove directions; they add no noise.</text>
+
+  <line x1="450" y1="70" x2="450" y2="350" stroke="#e5e7eb" stroke-width="2"/>
+
+  <text x="675" y="62" text-anchor="middle" class="h">Whitened residual space: r(x) = (h(x) − z)/σ</text>
+  <line x1="500" y1="200" x2="610" y2="200" stroke="#0072B2" stroke-width="3" marker-end="url(#ab)"/>
+  <text x="520" y="190" class="m" fill="#0072B2">Z u</text>
+  <line x1="625" y1="200" x2="690" y2="200" stroke="#172033" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="640" y="190" class="m">H</text>
+  <line x1="705" y1="200" x2="840" y2="130" stroke="#009E73" stroke-width="3" marker-end="url(#ar)"/>
+  <text x="790" y="128" class="s" fill="#009E73">observed: ‖HZu‖ ≥ σmin‖u‖</text>
+  <line x1="705" y1="200" x2="712" y2="200" stroke="#D55E00" stroke-width="3"/>
+  <circle cx="705" cy="200" r="5" fill="#D55E00"/>
+  <text x="705" y="232" text-anchor="middle" class="s" fill="#D55E00">unobservable: HZu = 0</text>
+  <text x="500" y="290" class="s">rank(HZ) = dim Z: locally observable.</text>
+  <text x="500" y="310" class="s">σmin(HZ) small: observable but weakly; the local</text>
+  <text x="500" y="326" class="s">standard deviation in that direction is 1/σmin.</text>
+  <text x="500" y="346" class="s">rank(H) alone ignores what c(x) = 0 already fixes.</text>
+</svg>

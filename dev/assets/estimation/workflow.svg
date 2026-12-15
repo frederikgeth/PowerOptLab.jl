@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="430" viewBox="0 0 980 430" role="img" aria-labelledby="title desc">
+  <title id="title">Workflow of the compiled state estimator</title>
+  <desc id="desc">Network data and a measurement list pass through preflight and compilation once. Each snapshot then supplies readings in SEParameters, starts from an initial state, and is solved by one of three solvers. The result is read in order: status, observability, residuals and covariance.</desc>
+  <rect width="980" height="430" fill="#ffffff"/>
+  <style>.t{font:600 17px sans-serif;fill:#172033}.h{font:600 14px sans-serif;fill:#172033}.x{font:12px monospace;fill:#1f3a5f}.s{font:12px sans-serif;fill:#44506a}.a{stroke:#526078;stroke-width:2;fill:none;marker-end:url(#arrow)}</style>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#526078"/></marker></defs>
+  <text x="490" y="28" text-anchor="middle" class="t">Compile the network once; solve each snapshot; read the result in order</text>
+
+  <rect x="20" y="60" width="930" height="120" rx="10" fill="#f5f7fb" stroke="#cbd5e1"/>
+  <text x="34" y="80" class="s">Once per topology, impedance or tap change</text>
+  <rect x="40" y="95" width="170" height="70" rx="8" fill="#e7efff" stroke="#526078"/>
+  <text x="125" y="118" text-anchor="middle" class="h">Network data</text>
+  <text x="125" y="137" text-anchor="middle" class="s">BMOPF dictionary:</text>
+  <text x="125" y="153" text-anchor="middle" class="s">lines, transformers, sources</text>
+  <rect x="245" y="95" width="200" height="70" rx="8" fill="#e7efff" stroke="#526078"/>
+  <text x="345" y="118" text-anchor="middle" class="h">Measurement pattern</text>
+  <text x="345" y="137" text-anchor="middle" class="s">kinds, locations, references,</text>
+  <text x="345" y="153" text-anchor="middle" class="s">exact devices, zero injections</text>
+  <rect x="480" y="95" width="200" height="70" rx="8" fill="#fff0c9" stroke="#526078"/>
+  <text x="580" y="118" text-anchor="middle" class="h">Preflight</text>
+  <text x="580" y="137" text-anchor="middle" class="x">state_estimator_preflight</text>
+  <text x="580" y="153" text-anchor="middle" class="s">supported? what is omitted?</text>
+  <rect x="715" y="95" width="215" height="70" rx="8" fill="#fff0c9" stroke="#526078"/>
+  <text x="822" y="118" text-anchor="middle" class="h">Compile</text>
+  <text x="822" y="137" text-anchor="middle" class="x">compile_state_estimator</text>
+  <text x="822" y="153" text-anchor="middle" class="s">SEStructure: Ybus, sparsity</text>
+  <path class="a" d="M210 130 H240"/><path class="a" d="M445 130 H475"/><path class="a" d="M680 130 H710"/>
+
+  <rect x="20" y="200" width="930" height="100" rx="10" fill="#f5f7fb" stroke="#cbd5e1"/>
+  <text x="34" y="220" class="s">Once per snapshot</text>
+  <rect x="40" y="232" width="200" height="56" rx="8" fill="#e7efff" stroke="#526078"/>
+  <text x="140" y="254" text-anchor="middle" class="h">Readings and sigmas</text>
+  <text x="140" y="274" text-anchor="middle" class="x">SEParameters</text>
+  <rect x="275" y="232" width="200" height="56" rx="8" fill="#e7efff" stroke="#526078"/>
+  <text x="375" y="254" text-anchor="middle" class="h">Initial state</text>
+  <text x="375" y="274" text-anchor="middle" class="x">initial_state_estimator</text>
+  <rect x="510" y="232" width="420" height="56" rx="8" fill="#dff3e4" stroke="#526078"/>
+  <text x="720" y="254" text-anchor="middle" class="h">Solve: dense composite step, sparse Hachtel, or Ipopt</text>
+  <text x="720" y="274" text-anchor="middle" class="x">solve_sparse_state_estimator (and two others)</text>
+  <path class="a" d="M240 260 H270"/><path class="a" d="M475 260 H505"/>
+  <path class="a" d="M822 165 V195 H720 V228"/>
+
+  <rect x="20" y="320" width="930" height="96" rx="10" fill="#f5f7fb" stroke="#cbd5e1"/>
+  <text x="936" y="340" text-anchor="end" class="s">Read the result in this order</text>
+  <rect x="40" y="352" width="200" height="52" rx="8" fill="#f2e7ff" stroke="#526078"/>
+  <text x="140" y="373" text-anchor="middle" class="h">1. Status</text>
+  <text x="140" y="392" text-anchor="middle" class="x">solve_status(r).publishable</text>
+  <rect x="275" y="352" width="200" height="52" rx="8" fill="#f2e7ff" stroke="#526078"/>
+  <text x="375" y="373" text-anchor="middle" class="h">2. Observability</text>
+  <text x="375" y="392" text-anchor="middle" class="x">observability_diagnostics</text>
+  <rect x="510" y="352" width="200" height="52" rx="8" fill="#f2e7ff" stroke="#526078"/>
+  <text x="610" y="373" text-anchor="middle" class="h">3. Residuals and J</text>
+  <text x="610" y="392" text-anchor="middle" class="x">solve_diagnostics</text>
+  <rect x="745" y="352" width="185" height="52" rx="8" fill="#f2e7ff" stroke="#526078"/>
+  <text x="837" y="373" text-anchor="middle" class="h">4. Uncertainty</text>
+  <text x="837" y="392" text-anchor="middle" class="x">derived_covariance</text>
+  <path class="a" d="M720 288 V310 H140 V348"/>
+  <path class="a" d="M240 378 H270"/><path class="a" d="M475 378 H505"/><path class="a" d="M710 378 H740"/>
+</svg>
