@@ -1,0 +1,48 @@
+{
+  "accepted": true,
+  "checks": 749,
+  "cases": {
+    "combined": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.17771879958604378,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.662812216991066,
+        "failed_engineering_checks": []
+      }
+    },
+    "lf_only_boundary": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.3994604006720806,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.8105114732823718,
+        "failed_engineering_checks": [
+          "dc_voltage_max"
+        ]
+      }
+    },
+    "four_leg_combined": {
+      "averaged": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.09488369640260955,
+        "failed_engineering_checks": []
+      },
+      "switched": {
+        "mechanisms_accepted": true,
+        "capacitor_total_rms_A": 0.34633183553548624,
+        "failed_engineering_checks": []
+      }
+    }
+  },
+  "expectation_failures": [],
+  "scope": "independent metric, energy, RMS-limit, coverage and provenance reconstruction; mechanism agreement does not certify failed hardware bounds",
+  "input_sha256": "0e91305e9223a2d084a32658696868a79f26471c7ae821e73b2cae547806dab0",
+  "results_sha256": "d3058afbf0a0bd042058ea01094fdada4488c49f3ace749f4f77697faaca607e"
+}
