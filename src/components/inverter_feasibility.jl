@@ -159,7 +159,7 @@ function continuous_rail_margin(inv,voltage,ripple=0im;
         if _has_phase_rail_rows(inv)
             h=_phase_rail_fraction(inv)
             for k in 1:3,sg in (-1.,1.)
-                v=voltage[k]
+                v=_pole_phasor(inv,voltage,k)
                 push!(rows,("phase_$(k)_$(sg)",
                     (h*m*inv.v_dc,-sg*sqrt(2)*real(v),sg*sqrt(2)*imag(v),h*m*dr,-h*m*di)))
             end
@@ -242,9 +242,9 @@ function inverter_physical_feasibility(inv; converter_voltage,converter_current,
             zero("$(side)_filter_kvl_$k",:V,drop[k]-expected[k])
         end
     end
-    gm,bm=_mid_filter_admittance(inv)
+    shunt=_mid_filter_matrix(inv,n)*vm
     for k in 1:n
-        zero("filter_kcl_$k",:A,ic[k]-ig[k]-complex(gm,bm)*vm[k])
+        zero("filter_kcl_$k",:A,ic[k]-ig[k]-shunt[k])
     end
     if inv.grid_forming && n==3
         a=cis(2pi/3)

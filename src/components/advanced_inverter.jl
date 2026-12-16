@@ -183,6 +183,16 @@ _lcl_active(inv) = inv.c_filter_mid != 0.0 || inv.r_filter_damping != 0.0 ||
     inv.r_filter_grid_neutral != 0.0 || inv.x_filter_grid_neutral != 0.0 ||
     inv.r_filter_grid_matrix !== nothing || inv.x_filter_grid_matrix !== nothing
 
+# Midpoint-bank admittance matrix (per-unit of `zb` when given): I_shunt = Y·V_mid.
+# A floating star removes the zero sequence, Y·(I - 11ᵀ/n).
+function _mid_filter_matrix(inv, n::Int; zb::Real=1.0)
+    g, b = _mid_filter_admittance(inv)
+    y = complex(g, b) * zb
+    P = Matrix{ComplexF64}(I, n, n)
+    inv.c_filter_star === :floating && (P .-= 1/n)
+    y .* P
+end
+
 # Fundamental-frequency admittance of a capacitor C in series with damping R.
 # Positive B means a capacitive shunt current I=(G+jB)V flowing phase-to-neutral.
 function _mid_filter_admittance(inv)
@@ -233,10 +243,40 @@ end
 # mid-rail, must stay within half the rail. These rows keep the NLP hull equal
 # to the set the carrier audit accepts.
 _spwm_half_rail_phases(inv) =
-    (inv.pwm_strategy === :SPWM || inv.sinusoidal_modulation_hull) &&
-    inv.topology in (:THREE_LEG, :FOUR_LEG)
+    inv.modulation === :sinusoidal && inv.topology in (:THREE_LEG, :FOUR_LEG)
 _has_phase_rail_rows(inv) = inv.topology === :FOUR_LEG || _spwm_half_rail_phases(inv)
 _phase_rail_fraction(inv) = _spwm_half_rail_phases(inv) ? 0.5 : 1.0
+# Pole reference of phase k relative to the DC midpoint (or a four-leg neutral
+# pole). A three-wire bridge with dq control commands no zero sequence: the
+# internal EMF's zero-sequence part follows the network and floats the DC
+# midpoint instead of using modulation headroom, so it is removed here.
+# Works on numbers and on JuMP expressions.
+_pole_re(inv, ure, k) = inv.topology === :THREE_LEG ? ure[k] - sum(ure)/3 : ure[k]
+_pole_phasor(inv, u, k) = inv.topology === :THREE_LEG ? u[k] - sum(u)/3 : u[k]
+
+# True when a three-leg EMF has the zero sequence of its POC voltage: neither
+# filter arm drops zero-sequence voltage for the zero-sum currents a three-wire
+# bridge carries, and no grounded midpoint capacitor lets the grid arm carry a
+# zero-sequence current. The NLP then writes the pole offset with the POC
+# voltage, which keeps each sampled phase row on its own phase; mean(u) is the
+# same set but couples all three rows and degrades the sampled active set.
+function _three_leg_zero_sequence_at_poc(inv)
+    inv.topology === :THREE_LEG || return false
+    inv.c_filter_mid != 0.0 && inv.c_filter_star !== :floating && return false
+    for side in (:converter, :grid)
+        for Z in _series_filter_matrices(inv, 3, 1.0; side)
+            P = inv.neutral === nothing ? Z :
+                [Z[k, j] - Z[end, j] for k in 1:3, j in 1:3]
+            sums = vec(sum(P; dims=1))
+            maximum(sums) - minimum(sums) <= 1e-12*max(1.0, maximum(abs, P)) || return false
+        end
+    end
+    true
+end
+# NLP pole reference: `poc` holds the POC voltage components in the units of
+# `ure` (phase-to-neutral, or to ground without a neutral).
+_nlp_pole_re(inv, ure, poc, k) = _three_leg_zero_sequence_at_poc(inv) ?
+    ure[k] - sum(poc)/3 : _pole_re(inv, ure, k)
 
 function _switching_margin(inv, ure, uim, dre, dim, nre, nim, nmean=0.0;
                            n_eval::Int=max(3600, 100*inv.n_samples),
@@ -263,7 +303,7 @@ function _switching_margin(inv, ure, uim, dre, dim, nre, nim, nmean=0.0;
         end
         if _has_phase_rail_rows(inv)
             for k in 1:3
-                vpn = sqrt(2)*(ure[k]*c1 - uim[k]*s1)
+                vpn = sqrt(2)*(_pole_re(inv, ure, k)*c1 - _pole_re(inv, uim, k)*s1)
                 margin = min(margin, _phase_rail_fraction(inv)*rail - abs(vpn))
             end
         elseif inv.topology == :SPLIT_DC
@@ -349,7 +389,7 @@ function _pwm_ripple_audit(inv, ure, uim, ire, iim, dre=0.0, dim=0.0,
                             dv_lower_rms=NaN, dv_upper_pp=NaN, dv_lower_pp=NaN,
                             source_loss=NaN, dc_network_margin=0.0,
                             modulation_margin=-Inf)
-        uph = [sqrt(2)*(ure[k]*c1 - uim[k]*s1) for k in 1:3]
+        uph = [sqrt(2)*(_pole_re(inv, ure, k)*c1 - _pole_re(inv, uim, k)*s1) for k in 1:3]
         iph = [sqrt(2)*(ire[k]*c1 - iim[k]*s1) for k in 1:3]
 
         commands, currents = if inv.topology == :SPLIT_DC
@@ -526,7 +566,7 @@ function _pwm_ac_ripple_audit(inv, ure, uim, dre=0.0, dim=0.0,
             converter_rms=fill(NaN, 3), converter_pp=fill(NaN, 3),
             grid_rms=fill(NaN, 3), grid_pp=fill(NaN, 3),
             shunt_rms=fill(NaN, 3), neutral_rms=NaN, neutral_pp=NaN)
-        uph = [sqrt(2)*(ure[k]*c1 - uim[k]*s1) for k in 1:3]
+        uph = [sqrt(2)*(_pole_re(inv, ure, k)*c1 - _pole_re(inv, uim, k)*s1) for k in 1:3]
         commands = if inv.topology == :SPLIT_DC
             nr = sqrt(2)*(nre*c1 - nim*s1) + nmean +
                  _split_midpoint_2w_ratio(inv)*(dre*c2 - dim*s2)
@@ -710,13 +750,16 @@ zero filter) it is a plain grid-following converter at the POC.
   capacitor-current reserve by conservative outer iteration; direct device
   stamping requires `pwm_strategy=:NONE` and an explicitly calibrated
   `pwm_current_factor` (plus any independent `i_sw` residual).
-- `sinusoidal_modulation_hull=false` — for `:THREE_LEG` and `:FOUR_LEG`, bound
-  each phase pole (measured from the DC midpoint, or from a four-leg neutral
-  pole held at mid-rail) by half the rail, as sinusoidal PWM without
-  common-mode injection requires. The default hull is the ideal two-level one,
-  reached by centered PWM, which permits 2/√3 times more balanced voltage on
-  a three-leg bridge. `pwm_strategy=:SPWM` implies this hull, so the solved
-  point and the carrier audit agree.
+- `modulation=:sinusoidal` — the modulation the switching hull assumes, for
+  `:THREE_LEG` and `:FOUR_LEG`. `:sinusoidal` (sinusoidal PWM with no
+  common-mode, zero-sequence or third-harmonic injection) bounds each phase
+  pole, measured from the DC midpoint or from a four-leg neutral pole held at
+  mid-rail, by half the rail. `:svm` uses the ideal two-level hull, reached by
+  space-vector or centered carrier PWM, which permits 2/√3 times more balanced
+  voltage on a three-leg bridge. `pwm_strategy=:SPWM` requires `:sinusoidal`
+  and `pwm_strategy=:CENTERED` requires `:svm`, so the solved point and the
+  carrier audit agree. `:SPLIT_DC` fixes its midpoint and supports only
+  `:sinusoidal`; `:SINGLE_PHASE` ignores the setting.
 - `f_sw` — switching frequency (Hz), required when `pwm_strategy != :NONE`.
   `pwm_fundamental_samples` and `pwm_carrier_samples` set the two numerical
   quadrature grids used by the post-solve switching-state audit.
@@ -785,9 +828,12 @@ zero filter) it is a plain grid-following converter at the POC.
   activates an explicit LCL midpoint; the original filter becomes the
   converter-side arm.
 - `c_filter_mid=0.0` — per-phase midpoint filter capacitance (F), connected in
-  wye to `neutral` (or to ground when `neutral=nothing`). A floating-star or
-  delta bank, with no zero-sequence path, is not represented.
-  `r_filter_damping=0.0` is its optional series damping resistance (Ω).
+  wye. `r_filter_damping=0.0` is its optional series damping resistance (Ω).
+- `c_filter_star=:neutral` — the wye star point of the midpoint bank.
+  `:neutral` ties it to `neutral` (or to ground when `neutral=nothing`).
+  `:floating` leaves it unconnected, so the bank carries no zero-sequence
+  current, as in a three-wire inverter; `:THREE_LEG` only. A delta bank is
+  not represented.
 - `i_grid_max=nothing` — optional grid-side arm current limit (A), distinct from
   converter-side `i_max` when the midpoint capacitor carries current.
 - `b_filter_shunt=0.0` — additional grid-side (POC) shunt susceptance (S), kept
@@ -890,7 +936,7 @@ Base.@kwdef struct AdvancedInverter <: AbstractDevice
     esr_dc_lower::Float64 = 0.0
     i_sw::Float64 = 0.0
     pwm_strategy::Symbol = :NONE
-    sinusoidal_modulation_hull::Bool = false
+    modulation::Symbol = :sinusoidal
     f_sw::Union{Float64,Nothing} = nothing
     pwm_fundamental_samples::Int = 360
     pwm_carrier_samples::Int = 256
@@ -931,6 +977,7 @@ Base.@kwdef struct AdvancedInverter <: AbstractDevice
     x_filter_grid_matrix::Union{Matrix{Float64},Nothing} = nothing
     c_filter_mid::Float64 = 0.0
     r_filter_damping::Float64 = 0.0
+    c_filter_star::Symbol = :neutral
     i_grid_max::Union{Float64,Nothing} = nothing
     b_filter_shunt::Float64 = 0.0
     v_int_min::Union{Float64,Nothing} = nothing
@@ -952,7 +999,7 @@ function _with_pwm_closure(inv::AdvancedInverter, factor::Float64,
     values = Tuple(getfield(inv, name) for name in names)
     parameters = NamedTuple{names}(values)
     return AdvancedInverter(; merge(parameters,
-        (pwm_strategy=:NONE, sinusoidal_modulation_hull=_spwm_half_rail_phases(inv),
+        (pwm_strategy=:NONE,
          pwm_dc_source_r=nothing, pwm_dc_source_l=0.0,
          pwm_current_factor=factor, pwm_ac_ripple=false,
          pwm_ac_converter_reserve=converter_reserve,
@@ -1131,6 +1178,16 @@ function _validate_inverter(inv::AdvancedInverter, nets=())
         throw(ArgumentError("unknown topology :$(inv.topology)"))
     inv.pwm_strategy in (:NONE, :SPWM, :CENTERED) || throw(ArgumentError(
         "inverter '$(inv.id)' pwm_strategy must be :NONE, :SPWM, or :CENTERED"))
+    inv.modulation in (:sinusoidal, :svm) || throw(ArgumentError(
+        "inverter '$(inv.id)' modulation must be :sinusoidal or :svm"))
+    inv.pwm_strategy === :CENTERED && inv.modulation !== :svm && throw(ArgumentError(
+        "inverter '$(inv.id)' pwm_strategy=:CENTERED is carrier-based SVM; " *
+        "set modulation=:svm"))
+    inv.pwm_strategy === :SPWM && inv.modulation !== :sinusoidal && throw(ArgumentError(
+        "inverter '$(inv.id)' pwm_strategy=:SPWM requires modulation=:sinusoidal"))
+    inv.topology === :SPLIT_DC && inv.modulation === :svm && throw(ArgumentError(
+        "inverter '$(inv.id)' :SPLIT_DC fixes its midpoint and supports only " *
+        "modulation=:sinusoidal"))
 
     inv.power_limit_location in (:converter, :poc) || throw(ArgumentError(
         "power_limit_location must be :converter or :poc"))
@@ -1187,6 +1244,10 @@ function _validate_inverter(inv::AdvancedInverter, nets=())
         "inverter '$(inv.id)' r_filter_damping must be >= 0"))
     inv.r_filter_damping > 0 && inv.c_filter_mid == 0 && throw(ArgumentError(
         "inverter '$(inv.id)' r_filter_damping requires c_filter_mid > 0"))
+    inv.c_filter_star in (:neutral, :floating) || throw(ArgumentError(
+        "inverter '$(inv.id)' c_filter_star must be :neutral or :floating"))
+    inv.c_filter_star === :floating && inv.topology !== :THREE_LEG && throw(ArgumentError(
+        "inverter '$(inv.id)' c_filter_star=:floating requires :THREE_LEG"))
     all(x -> x >= 0, (inv.esr_dc, inv.esr_dc_upper, inv.esr_dc_lower)) ||
         throw(ArgumentError("inverter '$(inv.id)' DC-link ESR values must be >= 0"))
     inv.pwm_dc_source_l >= 0 || throw(ArgumentError(
@@ -1783,11 +1844,12 @@ function _add_inverter_rail_cut!(ctx,inv,h,theta)
     end
     inv.topology in _THREE_PHASE_TOPOLOGIES || return
     ure=h.vrint.*h.vb; uim=h.viint.*h.vb
+    pre=h.vrpoc.*h.vb; pim=h.vipoc.*h.vb
     nr=h.nre===nothing ? 0. : h.nre; ni=h.nim===nothing ? 0. : h.nim
     mean=h.nmean===nothing ? 0. : h.nmean
     c1,s1=cos(theta),sin(theta); c2,s2=cos(2theta),sin(2theta)
     if h.dc_energy!==nothing
-        _stamp_dc_energy_rail!(m,inv,ure,uim,h.dc_energy,theta)
+        _stamp_dc_energy_rail!(m,inv,ure,uim,h.dc_energy,theta;poc=(pre,pim))
         return
     end
     rail=inv.m_max*(inv.v_dc+h.dre*c2-h.dim*s2)
@@ -1799,7 +1861,7 @@ function _add_inverter_rail_cut!(ctx,inv,h,theta)
     if _has_phase_rail_rows(inv)
         fraction=_phase_rail_fraction(inv)
         for k in 1:3,sg in (-1.,1.)
-            JuMP.@constraint(m,sg*sqrt(2)*(ure[k]*c1-uim[k]*s1)<=fraction*rail)
+            JuMP.@constraint(m,sg*sqrt(2)*(_nlp_pole_re(inv,ure,pre,k)*c1-_nlp_pole_re(inv,uim,pim,k)*s1)<=fraction*rail)
         end
     elseif inv.topology===:SPLIT_DC
         kb=_split_fundamental_coefficients(inv).bus
@@ -1980,7 +2042,7 @@ function _stamp_inverter!(ctx, inv::AdvancedInverter;
     value_start(e)=JuMP.value(v->something(JuMP.start_value(v),0.),e)
     vp=complex.(value_start.(dvr),value_start.(dvi))
     igseed=complex.(_start_or.(gri,0.),_start_or.(gii,0.))
-    Y=complex(gmid,bmid)
+    Y=_mid_filter_matrix(inv,nph;zb)
     M=Matrix{ComplexF64}(I,nph,nph)+Y*Zg
     if inv.topology===:THREE_LEG
         response=sum(M*ones(nph))
@@ -2003,10 +2065,13 @@ function _stamp_inverter!(ctx, inv::AdvancedInverter;
             JuMP.set_start_value(vimid[k],imag(vmseed[k]))
         end
     end
+    floating_star = has_lcl && inv.c_filter_star === :floating
+    star_re = floating_star ? JuMP.@expression(m, sum(vrmid)/nph) : 0.0
+    star_im = floating_star ? JuMP.@expression(m, sum(vimid)/nph) : 0.0
     for k in 1:nph
         if has_lcl
-            shre[k] = JuMP.@expression(m, gmid*vrmid[k] - bmid*vimid[k])
-            shim[k] = JuMP.@expression(m, bmid*vrmid[k] + gmid*vimid[k])
+            shre[k] = JuMP.@expression(m, gmid*(vrmid[k]-star_re) - bmid*(vimid[k]-star_im))
+            shim[k] = JuMP.@expression(m, bmid*(vrmid[k]-star_re) + gmid*(vimid[k]-star_im))
         else
             shre[k] = 0.0; shim[k] = 0.0
         end
@@ -2328,7 +2393,8 @@ function _stamp_inverter!(ctx, inv::AdvancedInverter;
         # Sampled instantaneous rail constraints (linear per sample in dre/dim).
         for th in _sample_grid(inv.n_samples)
             if dc_energy!==nothing
-                _stamp_dc_energy_rail!(m,inv,UreSI,UimSI,dc_energy,th)
+                _stamp_dc_energy_rail!(m,inv,UreSI,UimSI,dc_energy,th;
+                    poc=(dvr.*vb,dvi.*vb))
                 continue
             end
             c1, s1 = cos(th), sin(th)
@@ -2343,7 +2409,8 @@ function _stamp_inverter!(ctx, inv::AdvancedInverter;
             if _has_phase_rail_rows(inv)
                 fraction = _phase_rail_fraction(inv)
                 for k in 1:3, sg in (1.0, -1.0)
-                    JuMP.@constraint(m, sg*sqrt(2)*(UreSI[k]*c1 - UimSI[k]*s1) <= fraction*rail)
+                    JuMP.@constraint(m, sg*sqrt(2)*(_nlp_pole_re(inv, UreSI, dvr.*vb, k)*c1 -
+                                                    _nlp_pole_re(inv, UimSI, dvi.*vb, k)*s1) <= fraction*rail)
                 end
             end
             if inv.topology == :SPLIT_DC

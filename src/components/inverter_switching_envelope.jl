@@ -5,8 +5,8 @@ const _PWM_DC_VOLTAGE_NORM_EPS = 1e-3 # A; one-sided norm bias, not a voltage to
 function _switching_envelope_geometry(inv)
     inv.topology in (:THREE_LEG,:FOUR_LEG) || throw(ArgumentError(
         "switching engineering envelope requires a monolithic three/four-leg bridge"))
-    inv.pwm_strategy===:CENTERED || throw(ArgumentError(
-        "switching engineering envelope requires centered shared-carrier PWM"))
+    inv.pwm_strategy in (:CENTERED,:SPWM) || throw(ArgumentError(
+        "switching engineering envelope requires shared-carrier PWM (:CENTERED or :SPWM)"))
     _lcl_active(inv) && throw(ArgumentError(
         "inductive switching envelope does not cover an LCL resonance"))
     inv.f_sw!==nothing && isfinite(inv.f_sw) && inv.f_sw>0 ||

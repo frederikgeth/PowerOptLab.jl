@@ -16,7 +16,7 @@ end
 function _validate_allocation_pwm(inv,headroom)
     isfinite(headroom) && headroom>=0 || throw(ArgumentError("PWM thermal headroom must be finite and nonnegative"))
     inv.pwm_strategy===:NONE && return
-    inv.pwm_strategy===:CENTERED || throw(ArgumentError("embedded PWM allocation currently requires :CENTERED"))
+    inv.pwm_strategy in (:CENTERED,:SPWM) || throw(ArgumentError("embedded PWM allocation requires :CENTERED or :SPWM"))
     inv.topology in (:THREE_LEG,:FOUR_LEG) || throw(ArgumentError("embedded PWM allocation requires a monolithic three/four-leg link"))
     inv.pwm_dc_source_r===nothing && iszero(inv.pwm_dc_source_l) ||
         throw(ArgumentError("embedded PWM allocation requires an open carrier-frequency DC source"))
@@ -53,7 +53,9 @@ function _allocation_pwm_variance(inv,ur,ui,ir,ii,dr,di,pconv,s2r,s2i;headroom=_
 end
 
 # Independent numerical integration of exact carrier dwell probabilities.
-# Common-mode injection cancels because all bridge-leg currents sum to zero.
+# The DC current statistics use the duties of the declared strategy; the
+# frozen-current moment is common-mode invariant because the leg currents sum
+# to zero, but the AC ripple variance is not.
 function _allocation_pwm_carrier(inv,u,i,d;angles=2048,energy=nothing)
     total=0.;ac_total=0.;bus_max=0.;margin=Inf
     invalid(margin)=(rms=NaN,frozen_rms=NaN,ac_lossless_rms=NaN,
@@ -66,13 +68,20 @@ function _allocation_pwm_carrier(inv,u,i,d;angles=2048,energy=nothing)
         v=energy===nothing ? inv.v_dc+real(d*rot^2) :
             sqrt(max(0.,energy.center_V2+2inv.v_dc*real(energy.energy_coordinate*rot^2)))
         v>0 || return invalid(-Inf)
-        voltage=sqrt(2).*real.(u.*rot);current=sqrt(2).*real.(i.*rot)
+        voltage=sqrt(2).*real.([_pole_phasor(inv,u,k) for k in 1:3].*rot);current=sqrt(2).*real.(i.*rot)
         if inv.topology===:FOUR_LEG
             voltage=[voltage;0.];current=[current;-sum(current)]
         end
-        common=(maximum(voltage)+minimum(voltage))/2
+        # Centered PWM shifts every pole by the mid-range common mode;
+        # sinusoidal PWM injects none, so a four-leg neutral pole sits at 1/2.
+        if inv.pwm_strategy===:CENTERED
+            common=(maximum(voltage)+minimum(voltage))/2
+            margin=min(margin,inv.m_max*v-(maximum(voltage)-minimum(voltage)))
+        else
+            common=0.
+            margin=min(margin,inv.m_max*v/2-maximum(abs,voltage))
+        end
         duties=.5 .+(voltage.-common)./v
-        margin=min(margin,inv.m_max*v-(maximum(voltage)-minimum(voltage)))
         all(x->0<=x<=1,duties) || return invalid(margin)
         average=sum(duties.*current)
         moment=sum(min(duties[j],duties[l])*current[j]*current[l]

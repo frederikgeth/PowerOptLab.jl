@@ -107,9 +107,11 @@ function _native_ibr_phase_count(data::AbstractDict,
         inverter.neutral === nothing || throw(ArgumentError(
             "native THREE_LEG IBR '$(inverter.id)' is a line-to-line device; " *
             "its advanced replacement must set neutral=nothing"))
-        !_lcl_active(inverter) || throw(ArgumentError(
+        (!_lcl_active(inverter) || inverter.c_filter_mid == 0.0 ||
+         inverter.c_filter_star === :floating) || throw(ArgumentError(
             "native THREE_LEG IBR '$(inverter.id)' cannot be replaced by an " *
-            "advanced inverter with a phase-to-ground LCL midpoint branch"))
+            "advanced inverter with a phase-to-ground LCL midpoint branch; " *
+            "use c_filter_star=:floating"))
         inverter.b_filter_shunt == 0.0 || throw(ArgumentError(
             "native THREE_LEG IBR '$(inverter.id)' cannot be replaced by an " *
             "advanced inverter with a phase-to-ground POC shunt"))

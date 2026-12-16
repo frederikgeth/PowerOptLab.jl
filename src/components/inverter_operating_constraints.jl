@@ -304,7 +304,8 @@ function _stamp_current_allocation!(m, device, h)
     # With no midpoint capacitor, grid and converter I0 coincide even if the
     # LCL series arms use different variables. Avoid redundant topology rows.
     plant_zero_sum = device.device.topology === :THREE_LEG &&
-        (converter || device.device.c_filter_mid == 0)
+        (converter || device.device.c_filter_mid == 0 ||
+         device.device.c_filter_star === :floating)
     if !plant_zero_sum
         JuMP.@constraint(m, i0[1]/current_scale == 0)
         JuMP.@constraint(m, i0[2]/current_scale == 0)
