@@ -3,6 +3,11 @@ module EngineeringEMTReferences
     include("prepare_emt.jl")
 end
 
+# Half-width of the deliberately narrow DC band (V). On the 40 µF link the
+# combined LF/carrier bound at full boundary service is 8.06 V; ±7.5 V makes
+# the combined guard curtail service while the LF-only guard does not.
+const BOUNDARY_DC_HALF_BAND_V=7.5
+
 function engineering_boundary_references(output)
     request=InverterControlRequest(p_available=pv_peak_W(),p_rated=HARDWARE.s_max,q_scale=HARDWARE.s_max)
     v=230 .* ComplexF64[1,cis(-2pi/3),cis(2pi/3)]
@@ -11,7 +16,7 @@ function engineering_boundary_references(output)
         fixture=Dict{String,Any}("ibr"=>Dict{String,Any}("pv"=>Dict{String,Any}("bus"=>"poc")))
         base=four ? first(values(four_leg_fleet(fixture,1.).devices)).device :
             plant("pv","poc";settings=TERMINAL_CONTROL_SETTINGS)
-        inv=engineering_plant(base;dc_min=HARDWARE.v_dc-3,dc_max=HARDWARE.v_dc+3,dc_guard=guard)
+        inv=engineering_plant(base;dc_min=HARDWARE.v_dc-BOUNDARY_DC_HALF_BAND_V,dc_max=HARDWARE.v_dc+BOUNDARY_DC_HALF_BAND_V,dc_guard=guard)
         r=four ? allocate_phase_inverter_services(inv,request;grid_voltage=v,reactive_request=[-600.,0.,0.],active_fraction=fill(.1,3),solver_options=ENGINEERING_OPTIONS) :
             allocate_inverter_services(inv,request;grid_voltage=v,reactive_request=-300.,active_fraction=.1,
                 negative_sequence_request=1.0+0im,solver_options=ENGINEERING_OPTIONS)
@@ -39,7 +44,7 @@ function engineering_boundary_references(output)
     end
     mkpath(dirname(output))
     writejson(output,Dict("cases"=>cases,"source_sha256"=>source,"hardware"=>HARDWARE,
-        "operating_limits"=>merge(ENGINEERING_OPERATING_LIMITS,(dc_min_V=HARDWARE.v_dc-3,dc_max_V=HARDWARE.v_dc+3)),"fixture_limits"=>"declared",
+        "operating_limits"=>merge(ENGINEERING_OPERATING_LIMITS,(dc_min_V=HARDWARE.v_dc-BOUNDARY_DC_HALF_BAND_V,dc_max_V=HARDWARE.v_dc+BOUNDARY_DC_HALF_BAND_V)),"fixture_limits"=>"declared",
         "solver_options"=>ENGINEERING_OPTIONS,"julia_version"=>string(VERSION),"sizing_changed"=>false,
         "Project_sha256"=>bytes2hex(sha256(read(joinpath(repo,"Project.toml")))),
         "Manifest_sha256"=>bytes2hex(sha256(read(joinpath(repo,"Manifest.toml")))),
