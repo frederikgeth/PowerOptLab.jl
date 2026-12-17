@@ -430,6 +430,18 @@ function writecsv(path,rows)
     end
 end
 
+"Mean filter-resistance dissipation of one recorded EMT window (W)."
+function filter_loss(c,r)
+    loss=c["phase_R_ohm"]*sum(abs2,r["current_total_rms_A"])
+    c["topology"]=="FOUR_LEG" && (loss+=c["neutral_R_ohm"]*r["neutral_total_rms_A"]^2)
+    if get(r,"filter","L")=="LCL"
+        loss+=c["grid_phase_R_ohm"]*sum(abs2,r["grid_current_total_rms_A"])
+        loss+=get(c,"filter_damping_R_ohm",0.)*sum(abs2,r["filter_capacitor_total_rms_A"])
+        c["topology"]=="FOUR_LEG" && (loss+=get(c,"grid_neutral_R_ohm",0.)*r["grid_neutral_total_rms_A"]^2)
+    end
+    loss
+end
+
 function run(input,output)
     isdir(output) && !isempty(readdir(output)) && error("EMT output must be empty")
     env=JSON3.read(read(input,String),Dict{String,Any})
@@ -441,8 +453,18 @@ function run(input,output)
     for c in env["cases"]
         solves=Any[]
         for mode in (:averaged,:switched),mesh in timing["steps_per_carrier"]
-            result=simulate(c;switching_Hz=timing["switching_Hz"],cycles=timing["cycles"],
+            run_case(case)=simulate(case;switching_Hz=timing["switching_Hz"],cycles=timing["cycles"],
                 discard_cycles=timing["discard_cycles"],steps_per_carrier=mesh,mode)
+            result=run_case(c);compensation=0.
+            if mode===:switched && get(c,"compensate_carrier_filter_loss",false)
+                # The parent's mean loss omits the carrier-ripple dissipation of the
+                # filter resistances; a DC-voltage loop would supply it. Add the
+                # switched-minus-averaged filter loss of this mesh to the source.
+                averaged=only(r.metrics for r in solves if r.metrics["mode"]=="averaged" && r.metrics["steps_per_carrier"]==mesh)
+                compensation=filter_loss(c,result.metrics)-filter_loss(c,averaged)
+                result=run_case(merge(c,Dict("p_dc_W"=>c["p_dc_W"]+compensation)))
+            end
+            result.metrics["dc_loss_compensation_W"]=compensation
             push!(solves,result);push!(all_metrics,result.metrics)
             if mesh==last(timing["steps_per_carrier"]) && get(c,"save_waveforms",true)
                 prefix=c["case_id"]*"_"*String(mode)

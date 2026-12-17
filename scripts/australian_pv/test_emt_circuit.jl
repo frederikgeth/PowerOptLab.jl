@@ -195,6 +195,24 @@ end
     end
 end
 
+@testset "Independent EMT circuit: carrier filter-loss compensation" begin
+    c=lcl_fixture();c["mean_converter_loss_W"]=50.;c["p_dc_W"]+=50.
+    run(mode,case=c)=IBREMT.simulate(case;switching_Hz=8000.,cycles=4,discard_cycles=2,
+        steps_per_carrier=32,mode).metrics
+    averaged=run(:averaged);switched=run(:switched)
+    ripple=IBREMT.filter_loss(c,switched)-IBREMT.filter_loss(c,averaged)
+    @test ripple>0                                   # carrier current heats Rd and the arms
+    drift(r)=r["window_final_state"][end]-r["window_initial_state"][end]
+    compensated=run(:switched,merge(c,Dict("p_dc_W"=>c["p_dc_W"]+ripple)))
+    @test drift(switched)<0
+    @test abs(drift(compensated))<abs(drift(switched))/3
+    @test abs(IBREMT.filter_loss(c,compensated)-IBREMT.filter_loss(c,averaged)-ripple)<=.05+.05ripple
+    # Hand-computed loss of the averaged record.
+    hand=.155*sum(abs2,averaged["current_total_rms_A"])+.05*sum(abs2,averaged["grid_current_total_rms_A"])+
+        3.49*sum(abs2,averaged["filter_capacitor_total_rms_A"])
+    @test IBREMT.filter_loss(c,averaged)≈hand
+end
+
 @testset "Independent EMT circuit: L-filter records keep SVM and their schema" begin
     c=emt_fixture()
     @test !IBREMT.is_lcl(c) && !IBREMT.parameters(c).sinus

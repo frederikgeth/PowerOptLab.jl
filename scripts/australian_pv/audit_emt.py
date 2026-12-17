@@ -42,7 +42,7 @@ def audit(input_path, folder, report_expectation_failures=False):
         expected_keys = {(i, m, n) for i in refs for m in ("averaged", "switched") for n in timing["steps_per_carrier"]}
         rows = {(r["case_id"], r["mode"], r["steps_per_carrier"]): r for r in result["metrics"]}
         require(len(rows) == len(result["metrics"]) and set(rows) == expected_keys, "mesh/mode coverage mismatch")
-        evidence = {}
+        evidence = {}; averaged_losses = {}
         all_hardware = []; all_mechanisms = []
         for ident, c in refs.items():
             vg = [complex(*p) for p in c["grid_voltage"]]
@@ -123,17 +123,30 @@ def audit(input_path, folder, report_expectation_failures=False):
                         filter_loss += c.get("filter_damping_R_ohm", 0.)*sum(i*i for i in r["filter_capacitor_total_rms_A"])
                         if c["topology"] == "FOUR_LEG":
                             filter_loss += c.get("grid_neutral_R_ohm", 0.)*r["grid_neutral_total_rms_A"]**2
-                    net = window*(c["p_dc_W"]-c["mean_converter_loss_W"]-r["p_grid_mean_W"]-filter_loss)
+                    compensation = r.get("dc_loss_compensation_W", 0.)
+                    if mode == "switched" and c.get("compensate_carrier_filter_loss", False):
+                        # Declared DC-loop supply of the carrier-ripple filter loss: the
+                        # switched-minus-averaged filter dissipation of the same mesh,
+                        # taken from a first pass; the recorded pass must reproduce it.
+                        ripple_loss = filter_loss-averaged_losses[ident, n]
+                        require(compensation >= 0. and abs(compensation-ripple_loss) <= .05+.05*abs(ripple_loss),
+                                "DC loss compensation does not match the carrier filter loss")
+                    else:
+                        require(compensation == 0., "undeclared DC loss compensation")
+                        if mode == "averaged":
+                            averaged_losses[ident, mesh] = filter_loss
+                    source = c["p_dc_W"]+compensation
+                    net = window*(source-c["mean_converter_loss_W"]-r["p_grid_mean_W"]-filter_loss)
                     close(net, r["window_net_energy_J"], 1e-6)
                     residual = energy(r["window_final_state"])-energy(r["window_initial_state"])-net
                     close(residual, r["energy_residual_J"], 1e-6)
-                    close(r["energy_relative_residual"], abs(residual)/max(1, abs(c["p_dc_W"])*window), 1e-8)
+                    close(r["energy_relative_residual"], abs(residual)/max(1, abs(source)*window), 1e-8)
                     hardware = {"phase_rms": max(r["current_total_rms_A"]) <= c["phase_current_rating_A"]+1e-5,
                                 "three_wire_kcl": c["topology"] == "FOUR_LEG" or max(r["neutral_total_rms_A"], r.get("grid_neutral_total_rms_A", 0.)) <= 1e-5,
                                 "neutral_rms": c["topology"] != "FOUR_LEG" or r["neutral_total_rms_A"] <= c["neutral_current_rating_A"]+1e-5,
                                 "capacitor_total_rms": r["capacitor_total_rms_A"] <= c["capacitor_current_rating_A"]+1e-5,
                                 "dc_2omega_peak": abs(d) <= c["dc_2omega_peak_rating_V"]+1e-5,
-                                "mean_dc_source": c["p_dc_W"] <= c["p_available_W"]+.01,
+                                "mean_dc_source": source <= c["p_available_W"]+.01,
                                 "modulation": r["minimum_modulation_margin"] >= -1e-8}
                     grid_peak = r["grid_current_peak_A"] if lcl else r["current_peak_A"]
                     grid_rms = r["grid_current_total_rms_A"] if lcl else r["current_total_rms_A"]
