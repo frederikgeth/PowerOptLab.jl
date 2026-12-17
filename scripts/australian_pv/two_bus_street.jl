@@ -1,6 +1,6 @@
 # Two-bus teaching case: the LV3_55bus source and 500 kVA transformer feed one
 # 4-wire overhead line to a single "street" bus. At the street bus sit `homes`
-# identical customers, each with a 6 kVA three-phase inverter (5 kW PV) and the
+# identical customers, each with a 10 kVA three-phase inverter (8.33 kW PV) and the
 # study's 1.5 kW 60/25/15 % A/B/C load, plus neighbours' single-phase PV on
 # phase C (unity PF, no volt-var). Balanced source: all unbalance is local.
 #
@@ -76,7 +76,7 @@ function run_two_bus_street(output;homes=8,length_m=250.,source_pu=1.0,
     end
     write_engineering_json(joinpath(output,"environment.json"),Dict("laws"=>laws,"homes"=>homes,
         "line_length_m"=>length_m,"linecode"=>"abc4x95_lv_oh_4w_bundled","source_pu"=>source_pu,
-        "neighbour_single_phase_pv_W_per_home_on_phase_c"=>neighbour_pv_W,"fixed_point_retries"=>"relaxation 1/0.5/0.25, max iterations 30/120/300","p_available_W_per_home"=>5000.,
+        "neighbour_single_phase_pv_W_per_home_on_phase_c"=>neighbour_pv_W,"fixed_point_retries"=>"relaxation 1/0.5/0.25, max iterations 30/120/300","p_available_W_per_home"=>pv_peak_W(),
         "load_per_home"=>"1.5 kW PF 0.95, 60/25/15 % A/B/C","source_vuf"=>0.,
         "git_revision"=>strip(read(`git -C $(normpath(joinpath(ROOT,"..",".."))) rev-parse HEAD`,String))))
     cases

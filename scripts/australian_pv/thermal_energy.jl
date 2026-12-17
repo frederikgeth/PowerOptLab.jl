@@ -18,15 +18,15 @@ function mixed_thermal_fleet(net,case)
         label=MIXED_CONTROLLERS[mod1(index,4)];labels[id]=label
         base=label=="phase_vv_vw" ? four.devices[id].device : plant(id,net["ibr"][id]["bus"];settings=TERMINAL_CONTROL_SETTINGS)
         fields=NamedTuple{fieldnames(AdvancedInverter)}(Tuple(getfield(base,k) for k in fieldnames(AdvancedInverter)))
-        inv=AdvancedInverter(;merge(fields,(pwm_strategy=case.model===:fundamental ? :NONE : :CENTERED,
-            f_sw=case.model===:fundamental ? nothing : 10000.,
+        inv=AdvancedInverter(;merge(fields,(pwm_strategy=case.model===:fundamental ? :NONE : :SPWM,
+            f_sw=case.model===:fundamental ? nothing : HARDWARE.f_sw,
             dc_energy_model=case.model===:energy ? :nonlinear : :linearized))...)
         law=label=="phase_vv_vw" ? four.devices[id].controller :
             controller(label;design=(kappa=0.,phi2=0.),settings=TERMINAL_CONTROL_SETTINGS)
         devices[id]=ControlledDevice(inv,law)
         net["ibr"][id]["topology"]=label=="phase_vv_vw" ? "FOUR_LEG" : "THREE_LEG"
         net["ibr"][id]["terminal_map"]=label=="phase_vv_vw" ? ["a","b","c","n"] : ["a","b","c"]
-        requests[id]=InverterControlRequest(p_available=5000case.pv_fraction*MIXED_PV_FRACTIONS[mod1(index,3)],
+        requests[id]=InverterControlRequest(p_available=pv_peak_W()*case.pv_fraction*MIXED_PV_FRACTIONS[mod1(index,3)],
             p_rated=HARDWARE.s_max,q_scale=HARDWARE.s_max)
         modes[id]=case.operation===:mixed_disconnection && index%3==0 ? :disconnected : :energized
     end

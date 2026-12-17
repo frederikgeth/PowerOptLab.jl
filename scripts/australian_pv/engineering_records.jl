@@ -22,6 +22,14 @@ function engineering_active_limits(report)
     active
 end
 
+# LCL midpoint voltage from the POC voltage and the grid-arm current: the
+# grid-side series drop, including the grid neutral arm of a four-wire plant.
+function lcl_filter_voltage(inv,voltage,grid)
+    R,X=PowerOptLab._series_filter_matrices(inv,length(grid),1.;side=:grid)
+    primitive=complex.(R,X)*(inv.neutral===nothing ? grid : [grid;-sum(grid)])
+    voltage.+(inv.neutral===nothing ? primitive : primitive[1:end-1].-primitive[end])
+end
+
 # Local control and the equal-service OPF must both satisfy the local VV/VW policy.
 function engineering_record_metrics(point,mixed;mode,validate_local=mode in ("local","opf_equal_service"))
     phasors(x)=ComplexF64[complex(z...) for z in x]
@@ -35,7 +43,8 @@ function engineering_record_metrics(point,mixed;mode,validate_local=mode in ("lo
         v=ComplexF64[phasor(ts[p])-(inv.neutral===nothing ? 0im : phasor(ts[inv.neutral])) for p in inv.phase_terminals]
         sensed=PowerOptLab._network_phase_state(point["bus"],controlled)
         report=inverter_physical_feasibility(inv;converter_voltage=u,converter_current=current,
-            grid_voltage=v,grid_current=grid,dc_min=0.,dc_max=request.p_available,
+            grid_voltage=v,grid_current=grid,filter_voltage=lcl_filter_voltage(inv,v,grid),
+            dc_min=0.,dc_max=request.p_available,
             pwm_thermal_headroom=PowerOptLab._PWM_ALLOCATION_HEADROOM)
         reports[id]=report
         value(name)=begin

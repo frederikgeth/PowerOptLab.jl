@@ -109,3 +109,98 @@ end
     @test !r["engineering_checks"]["dc_voltage_min"]
     @test !r["engineering_checks"]["dc_voltage_max"]
 end
+
+# CSIRO 10 kVA LCL design (L1 4.336 mH, L2 1.4 mH, Cf 9.945 µF + Rd 3.49 Ω),
+# with the analytic balanced steady state as the reference.
+function lcl_fixture(;four=false,modulation="sinusoidal")
+    a=cis(2pi/3);w=2pi*50;seq=ComplexF64[1,a^2,a]
+    vg=230 .* seq;ig=14.49 .* seq
+    vm=vg.+(.05+im*w*1.4e-3).*ig
+    ich=vm./(3.49+1/(im*w*9.945e-6));ic=ig.+ich
+    u=vm.+(.155+im*w*4.336e-3).*ic
+    pairs(v)=[[real(z),imag(z)] for z in v]
+    Dict{String,Any}("case_id"=>"csiro_lcl","topology"=>four ? "FOUR_LEG" : "THREE_LEG",
+        "modulation"=>modulation,"filter_star"=>four ? "neutral" : "floating",
+        "grid_voltage"=>pairs(vg),"converter_voltage"=>pairs(u),"current"=>pairs(ic),
+        "grid_current"=>pairs(ig),"filter_voltage"=>pairs(vm),
+        "phase_R_ohm"=>.155,"phase_L_H"=>4.336e-3,"neutral_R_ohm"=>.064,"neutral_L_H"=>1.8e-3,
+        "grid_phase_R_ohm"=>.05,"grid_phase_L_H"=>1.4e-3,
+        "filter_capacitance_F"=>9.945e-6,"filter_damping_R_ohm"=>3.49,
+        "frequency_Hz"=>50.,"dc_voltage_V"=>850.,"dc_capacitance_F"=>four ? 220e-6 : 40e-6,
+        "p_dc_W"=>real(sum(u.*conj.(ic))),"mean_converter_loss_W"=>0.,"p_available_W"=>10200.,
+        "phase_current_rating_A"=>15.94,"neutral_current_rating_A"=>15.94,
+        "grid_current_rating_A"=>15.94,"phase_peak_rating_A"=>25.,"grid_peak_rating_A"=>25.,
+        "capacitor_current_rating_A"=>30.,"dc_2omega_peak_rating_V"=>20.,"modulation_utilization"=>.96)
+end
+
+@testset "Independent EMT circuit: LCL energy identity and star elimination" begin
+    for four in (false,true)
+        c=lcl_fixture(;four);c["grid_neutral_R_ohm"]=.02;c["grid_neutral_L_H"]=.5e-3
+        p=IBREMT.parameters_lcl(c)
+        x=(4.,-1.,four ? -2. : -3.,100.,-40.,four ? -30. : -60.,3.,-.5,four ? -1. : -2.5,850.)
+        dx,power=IBREMT.rhs_lcl(p,.001,x,(1.,0.,1.,0.),:switched)
+        S=sum(x[1:3]);G=sum(x[7:9])
+        grad=(ntuple(k->p.l*x[k]+(four ? p.ln*S : 0.),3)...,ntuple(k->p.cf*x[3+k],3)...,
+            ntuple(k->p.l2*x[6+k]+(four ? p.ln2*G : 0.),3)...,p.capacitance*x[10])
+        @test sum(grad[k]*dx[k] for k in 1:10) ≈ power atol=1e-8
+        if !four
+            # Floating star: both arms and the bank stay zero-sequence free.
+            @test abs(sum(dx[1:3]))<1e-9 && abs(sum(dx[4:6]))<1e-6 && abs(sum(dx[7:9]))<1e-9
+        end
+    end
+    c=lcl_fixture();c["filter_star"]="neutral"
+    @test_throws ErrorException IBREMT.parameters_lcl(c)
+    c=lcl_fixture();c["filter_capacitance_F"]=0.
+    @test_throws ErrorException IBREMT.parameters_lcl(c)
+    c=lcl_fixture();c["modulation"]="third_harmonic"
+    @test_throws ErrorException IBREMT.parameters(c)
+end
+
+@testset "Independent EMT circuit: analytic LCL averaged orbit" begin
+    for four in (false,true)
+        r=IBREMT.simulate(lcl_fixture(;four);switching_Hz=8000.,cycles=2,discard_cycles=1,
+            steps_per_carrier=32,mode=:averaged).metrics
+        @test r["filter"]=="LCL" && r["modulation"]=="sinusoidal"
+        @test r["converter_fundamental_current_max_error_A"]<1e-5
+        @test r["grid_fundamental_current_max_error_A"]<1e-5
+        @test r["energy_relative_residual"]<1e-9
+        @test r["p_grid_mean_W"] ≈ 3*230*14.49 rtol=1e-6
+        @test r["grid_current_total_rms_A"] ≈ fill(14.49,3) rtol=1e-6
+        @test r["dc_2omega_error_V"]<1e-6
+        @test r["minimum_modulation_margin"]>0
+        @test r["all_engineering_checks_passed"]
+        four || @test r["grid_neutral_total_rms_A"]<1e-8
+    end
+end
+
+@testset "Independent EMT circuit: sinusoidal PWM duties and switched LCL orbit" begin
+    for four in (false,true)
+        c=lcl_fixture(;four);p=IBREMT.parameters(c)
+        d,margin=IBREMT.duties(p,.0013,(0.,0.,0.,850.),1/8000)
+        r=collect(d[1:3]).-.5
+        @test abs(sum(r))<1e-12                      # no injected common mode
+        four && @test d[4]==.5
+        @test margin ≈ .48-maximum(abs,r) atol=1e-12
+        s=deepcopy(c);s["modulation"]="svm";ps=IBREMT.parameters(s)
+        ds,ms=IBREMT.duties(ps,.0013,(0.,0.,0.,850.),1/8000)
+        @test ms>2margin                             # SVM headroom exceeds SPWM's
+        out=IBREMT.simulate(c;switching_Hz=8000.,cycles=3,discard_cycles=2,
+            steps_per_carrier=32,mode=:switched).metrics
+        @test out["converter_fundamental_current_max_error_A"]<.3
+        @test out["grid_fundamental_current_max_error_A"]<.3
+        @test out["energy_relative_residual"]<1e-6
+        @test maximum(out["current_peak_A"])>maximum(out["grid_current_peak_A"])  # Cf absorbs ripple
+        @test out["all_engineering_checks_passed"]
+        four || @test out["engineering_checks"]["three_wire_kcl"]
+    end
+end
+
+@testset "Independent EMT circuit: L-filter records keep SVM and their schema" begin
+    c=emt_fixture()
+    @test !IBREMT.is_lcl(c) && !IBREMT.parameters(c).sinus
+    r=IBREMT.simulate(c;cycles=2,discard_cycles=1,steps_per_carrier=32,mode=:averaged).metrics
+    @test !haskey(r,"filter") && !haskey(r,"grid_current_peak_A")
+    c["modulation"]="sinusoidal"
+    r=IBREMT.simulate(c;cycles=2,discard_cycles=1,steps_per_carrier=32,mode=:averaged).metrics
+    @test r["fundamental_current_max_error_A"]<1e-6 && r["minimum_modulation_margin"]>0
+end

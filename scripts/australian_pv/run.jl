@@ -9,27 +9,49 @@ const MODES = ["unity", "mean_vv", "mean_vv_vw", "worst_vv_vw", "sequence_vv_vw"
 const LEGACY_MODES = copy(MODES)
 
 # Hardware and control parameters. Every value is derived, sourced or assumed as
-# documented in docs/src/ibr/parameter_selection.md and the study README.
+# documented in docs/src/ibr/parameter_selection.md and the study README. The
+# hardware is CSIRO's three-phase residential design (E. Burstinghaus, "Three
+# phase inverter design specifications", CSIRO cross-validation, Nov 2026):
+# topology A (three-leg, three-wire) and topology C (four-leg).
 const HARDWARE = (
-    s_max=6000.0,        # assumed: residential three-phase inverter rating (VA)
-    v_nom=230.0,         # sourced: AS 60038 nominal LV phase voltage (V)
-    i_max=10.0,          # derived: >= s_max/(3*207 V) = 9.66 A, ~15% above I_rated
-    v_dc=750.0,          # derived: >= sqrt(6)*266 V/0.96 = 679 V (three-leg hull)
-    m_max=0.96,          # assumed: modulation utilisation
-    c_dc=300e-6,         # assumed: 50 µF/kVA film link; swept in sensitivity
-    dv2_max=7.5,         # assumed: 1% of v_dc peak 2ω ripple allowance (V)
-    i_cap_max=1.0,       # assumed: RMS thermal budget, independent of capacitance
-    x_pu=0.05,           # assumed: 5% series filter reactance (Liserre et al. ≤ 10%)
-    x_over_r=10.0,       # assumed: inductor X/R at 50 Hz
-    p_loss_fixed=15.0,   # assumed loss curve: ~2.2% at rated, ~3.5% at 10% load
-    a_loss=2.0,
-    c_loss=0.3,
-    single_phase_i_max=28.7,   # derived: 1.1*6 kVA/230 V for the status-quo inverter
+    s_max=10000.0,       # sourced (CSIRO): 10 kVA, where a three-phase connection becomes mandatory
+    v_nom=230.0,         # sourced: AS 60038 / CSIRO nominal LV phase voltage (V)
+    i_limit_pu=1.1,      # sourced (CSIRO): current-controller limiter at 1.1 pu of rated current
+    v_dc=850.0,          # sourced (CSIRO): DC link voltage (V)
+    v_dc_max=900.0,      # sourced (CSIRO): peak link <= 75 % of the 1200 V device rating
+    v_dc_min=800.0,      # assumed: symmetric to the 900 V ceiling about 850 V
+    f_sw=8000.0,         # sourced (CSIRO): 8 kHz switching
+    dead_time=0.7e-6,    # sourced (CSIRO): 0.7 µs dead time
+    modulation=:sinusoidal,  # sourced (CSIRO): SPWM, no SVM or third-harmonic injection
+    c_dc=40e-6,          # sourced (CSIRO): topology A, 1 x 40 µF film
+    c_dc_four_leg=220e-6,    # sourced (CSIRO): topology C, 1 x 220 µF film
+    l_conv=4.336e-3, r_conv=0.155,   # sourced (CSIRO): converter-side L1 per phase (H, Ω)
+    l_grid=1.4e-3, r_grid=0.050,     # sourced (CSIRO): grid-side L2 per phase (H, Ω)
+    c_filter=9.945e-6, r_damping=3.49,   # sourced (CSIRO): wye Cf per phase (F), series Rd (Ω)
+    l_neutral=1.8e-3, r_neutral=0.064,   # sourced (CSIRO): topology C neutral-leg inductor (H, Ω)
+    phase_peak_A=25.0,   # sourced (CSIRO): MIP25R12E1ATN 1200 V / 25 A module, every leg
+    dv2_max=50.0,        # derived: 2ω peak within the 50 V between 850 V and the 900 V ceiling
+    i_cap_max=nothing,   # set by the rated-capability rule in switching_engineering.jl
+    # assumed loss curve, scaled to CSIRO's ~40 W per IGBT-diode pair at full
+    # output (240 W for six switches at 10 kW, 2.4 %); filter copper is separate
+    p_loss_fixed=20.0,
+    a_loss=4.0,
+    c_loss=0.07,
+    single_phase_i_max=47.8,   # derived: 1.1*10 kVA/230 V for the status-quo inverter
 )
 i_rated(hw=HARDWARE) = hw.s_max/(3hw.v_nom)
 z_base(hw=HARDWARE) = hw.v_nom/i_rated(hw)
-filter_x(hw=HARDWARE) = hw.x_pu*z_base(hw)
-filter_r(hw=HARDWARE) = filter_x(hw)/hw.x_over_r
+# The limiter acts on the controlled fundamental current; the RMS rating also
+# carries the converter carrier ripple, so it is the fundamental limit summed
+# in quadrature with the plant's own carrier RMS bound (see plant()).
+i_limit(hw=HARDWARE) = hw.i_limit_pu*i_rated(hw)
+# Dead time removes up to 2*t_d*f_sw of each leg's linear modulation range.
+m_max(hw=HARDWARE) = 1 - 2hw.dead_time*hw.f_sw
+filter_x(hw=HARDWARE) = 2pi*50*hw.l_conv
+filter_r(hw=HARDWARE) = hw.r_conv
+# Representative PV array: 5/6 of the inverter rating, the earlier study's
+# 5 kW per 6 kVA site, so every condition keeps its DC:AC ratio.
+pv_peak_W(hw=HARDWARE) = 5/6*hw.s_max
 
 # Australia A curve values: Energex STNW1170 v10 (2025), Tables 8–9.
 # This verifies knots and bases, not complete AS/NZS 4777.2 conformance.
@@ -43,9 +65,9 @@ const CONTROL_SOLVER_OPTIONS = OPTIONS
 # Monotone barrier updates with scaling off: across Julia 1.10, 1.12 and 1.13
 # this was the only tested combination that solved every source-1.03 terminal
 # case. The adaptive strategy made those solves depend on the network start
-# values and on the platform (frederikgeth/BMOPFTools.jl#542). The slowest
-# cases need several hundred iterations, hence the limit.
-const TERMINAL_SOLVER_OPTIONS = ("tol"=>1e-8,"max_iter"=>1000,"bound_relax_factor"=>0.,
+# values and on the platform (frederikgeth/BMOPFTools.jl#542). With the CSIRO
+# LCL plant the slowest full-PV and night cases need 1000-3000 iterations.
+const TERMINAL_SOLVER_OPTIONS = ("tol"=>1e-8,"max_iter"=>3000,"bound_relax_factor"=>0.,
     "mu_strategy"=>"monotone","nlp_scaling_method"=>"none")
 const TERMINAL_SOLVE_BASES = (1e5,)
 const TERMINAL_MODES = ["mean_vv_vw","worst_vv_vw","sequence_vv_vw"]
@@ -136,12 +158,42 @@ function study_network(base, availability, source_pu; source_vuf=0.01,
     net
 end
 
+# CSIRO LCL filter: floating star for the three-wire topology A, star tied to
+# the neutral for the four-leg topology C (which adds its neutral inductor).
+function lcl_fields(hw=HARDWARE; four=false)
+    w=2pi*50
+    (r_filter=hw.r_conv, x_filter=w*hw.l_conv,
+     r_filter_grid=hw.r_grid, x_filter_grid=w*hw.l_grid,
+     c_filter_mid=hw.c_filter, r_filter_damping=hw.r_damping,
+     c_filter_star=four ? :neutral : :floating,
+     (four ? (r_filter_neutral=hw.r_neutral, x_filter_neutral=w*hw.l_neutral) : (;))...)
+end
+
+function carrier_rms_reserve(inv, hw=HARDWARE)
+    probe=AdvancedInverter(;merge(NamedTuple{fieldnames(AdvancedInverter)}(
+        Tuple(getfield(inv,k) for k in fieldnames(AdvancedInverter))),
+        (pwm_strategy=:SPWM, f_sw=hw.f_sw, pwm_current_envelope=true, v_dc_max=hw.v_dc_max,
+         i_cap_max=something(inv.i_cap_max,1e3), i_max=nothing, i_grid_max=nothing))...)
+    maximum(PowerOptLab._inverter_current_envelope(probe).converter_rms)
+end
+
+# RMS rating of a plant whose carrier ripple is reserved inside i_max: the
+# 1.1 pu fundamental limit summed in quadrature with the carrier RMS bound.
+function with_current_rating(inv, hw=HARDWARE)
+    fields=NamedTuple{fieldnames(AdvancedInverter)}(Tuple(getfield(inv,k) for k in fieldnames(AdvancedInverter)))
+    rating=hypot(i_limit(hw), carrier_rms_reserve(inv, hw))
+    AdvancedInverter(;merge(fields,(i_max=rating,
+        In_max=inv.topology===:FOUR_LEG ? rating : nothing))...)
+end
+
+# Fundamental plant: the phase rating is the 1.1 pu limiter. The engineering
+# plant (switching_engineering.jl) adds the carrier RMS bound in quadrature.
 function plant(id, bus; hw=HARDWARE, settings=CONTROL_SETTINGS)
-    AdvancedInverter(id=id, bus=bus, topology=:THREE_LEG,
+    AdvancedInverter(; id=id, bus=bus, topology=:THREE_LEG,
         phase_terminals=["a","b","c"], neutral=nothing, s_max=hw.s_max,
         power_limit_location=settings.power_limit_location, i_cap_max=hw.i_cap_max,
-        i_max=hw.i_max, v_dc=hw.v_dc, c_dc=hw.c_dc, dv2_max=hw.dv2_max,
-        m_max=hw.m_max, r_filter=filter_r(hw), x_filter=filter_x(hw),
+        i_max=i_limit(hw), v_dc=hw.v_dc, c_dc=hw.c_dc, dv2_max=hw.dv2_max,
+        modulation=hw.modulation, m_max=m_max(hw), lcl_fields(hw)...,
         p_loss_fixed=hw.p_loss_fixed, a_loss=hw.a_loss, c_loss=hw.c_loss)
 end
 
@@ -153,7 +205,7 @@ function fleet(net, mode, availability; curves=AUS_A, hw=HARDWARE,
         devices[id]=ControlledDevice(plant(id, record["bus"]; hw=hw,settings=settings),
             controller(mode; curves=curves,design=design,hw=hw,settings=settings,
                        smoothing_scale=smoothing_scale))
-        requests[id]=InverterControlRequest(p_available=5000.0*availability,
+        requests[id]=InverterControlRequest(p_available=pv_peak_W(hw)*availability,
             p_rated=hw.s_max, q_scale=hw.s_max)
     end
     ControlledInverterFleetSpec(devices,requests)
@@ -221,7 +273,7 @@ function customer_rows(base, buses, mode, availability, source_pu; source_vuf=0.
     end for (id,ld) in sort!(collect(base["load"]);by=first)]
 end
 
-# Status quo (C3): each customer keeps a single-phase 6 kVA PV inverter on its
+# Status quo (C3): each customer keeps a single-phase 10 kVA PV inverter on its
 # original phase with native BMOPFTools AS/NZS 4777.2 droops (phase-to-neutral
 # sensing). Use the OPF builder with bus voltage bounds removed and a maximum
 # PV export objective: Volt-watt caps P but PF feasibility alone does not select
@@ -245,8 +297,8 @@ function single_phase_network(base, availability, source_pu; curves=AUS_A,
         net["ibr"]["pv_"*customer]=Dict{String,Any}("bus"=>ld["bus"],
             "topology"=>"SINGLE_PHASE", "terminal_map"=>[first(ld["terminal_map"]),"n"],
             "s_max"=>[HARDWARE.s_max], "i_max"=>[HARDWARE.single_phase_i_max],
-            "p_min"=>[0.0], "p_max"=>[5000.0*availability],
-            "p_avail"=>5000.0*availability, "control_profile"=>"as4777_a",
+            "p_min"=>[0.0], "p_max"=>[pv_peak_W()*availability],
+            "p_avail"=>pv_peak_W()*availability, "control_profile"=>"as4777_a",
             "prime_mover"=>"PV")
     end
     net
@@ -301,7 +353,7 @@ function accepted_control_rows(rows, hw)
         :exact_smooth_current_residual_A,:dc_availability_margin_W)
     !isempty(rows) && all(isfinite(getproperty(r,k)) for r in rows for k in fields) &&
         all(r.physical_feasible && r.exact_smooth_current_residual_A < .02 && r.dc_availability_margin_W > -.01 &&
-            r.maximum_converter_current_A <= hw.i_max+1e-5 &&
+            r.maximum_converter_current_A <= i_limit(hw)+1e-5 &&
             r.dc_ripple_voltage_V <= hw.dv2_max+1e-4 &&
             r.apparent_power_margin_VA >= -.01 && r.switching_margin_V >= -1e-5 &&
             (hw.i_cap_max === nothing || r.capacitor_thermal_current_A <= hw.i_cap_max+1e-5)
@@ -476,8 +528,8 @@ function write_teaching_fixture()
     # exact laws rather than transcribing their conflict/guard logic in Python.
     a=cis(2pi/3)
     voltage=230 .* [1,a^2,a] .+ 15 .* [1,a,a^2] .+ 10
-    request=InverterControlRequest(p_available=5000.,p_rated=6000.,q_scale=6000.)
-    ratings=InverterControlRatings(s_max=6000.,i_max=10.)
+    request=InverterControlRequest(p_available=pv_peak_W(),p_rated=HARDWARE.s_max,q_scale=HARDWARE.s_max)
+    ratings=InverterControlRatings(s_max=HARDWARE.s_max,i_max=i_limit())
     policies=Dict{String,Any}()
     for mode in TERMINAL_MODES
         ctrl=controller(mode;design=(kappa=0.,phi2=0.),settings=TERMINAL_CONTROL_SETTINGS)
@@ -489,7 +541,7 @@ function write_teaching_fixture()
         "positive_sequence_V"=>230.,"negative_sequence_V"=>15.,"zero_sequence_V"=>10.,
         "phase_voltage_re_V"=>real.(voltage),"phase_voltage_im_V"=>imag.(voltage),
         "phase_voltage_magnitude_V"=>abs.(voltage),"mean_magnitude_V"=>sum(abs,voltage)/3,
-        "p_available_W"=>5000.,"p_rated_W"=>6000.,"q_scale_var"=>6000.,
+        "p_available_W"=>pv_peak_W(),"p_rated_W"=>HARDWARE.s_max,"q_scale_var"=>HARDWARE.s_max,
         "curves"=>Dict(String(k)=>v for (k,v) in pairs(AUS_A)),"policies"=>policies))
 end
 

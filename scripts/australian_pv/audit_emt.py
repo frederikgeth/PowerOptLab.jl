@@ -48,6 +48,9 @@ def audit(input_path, folder, report_expectation_failures=False):
             vg = [complex(*p) for p in c["grid_voltage"]]
             uc = [complex(*p) for p in c["converter_voltage"]]
             ir = [complex(*p) for p in c["current"]]
+            lcl = "filter_capacitance_F" in c or "grid_phase_L_H" in c
+            ig_ref = [complex(*p) for p in c["grid_current"]] if lcl else ir
+            nstate, vdc_index = (10, 9) if lcl else (4, 3)
             omega2 = 4*math.pi*c["frequency_Hz"]
             expected_d = 1j*sum(v*i for v, i in zip(uc, ir))/(omega2*c["dc_capacitance_F"]*c["dc_voltage_V"])
             if c.get("dc_energy_model", "linearized") == "nonlinear" and abs(expected_d) > 1e-12:
@@ -72,48 +75,71 @@ def audit(input_path, folder, report_expectation_failures=False):
                     d = complex(*r["dc_2omega_peak"])
                     ic2 = complex(*r["capacitor_2omega_peak"])
                     close(abs(complex(*r["expected_dc_2omega_peak"])-expected_d), 0)
-                    close(r["fundamental_current_max_error_A"], max(abs(x-y) for x, y in zip(fund, ir)))
+                    conv_error = max(abs(x-y) for x, y in zip(fund, ir))
+                    if lcl:
+                        gfund = [complex(*p) for p in r["grid_current_fundamental"]]
+                        grid_error = max(abs(x-y) for x, y in zip(gfund, ig_ref))
+                        close(r["converter_fundamental_current_max_error_A"], conv_error)
+                        close(r["grid_fundamental_current_max_error_A"], grid_error)
+                        conv_error = max(conv_error, grid_error)
+                    close(r["fundamental_current_max_error_A"], conv_error)
                     close(r["dc_2omega_error_V"], abs(d-expected_d))
                     close(r["capacitor_2omega_error_A"], abs(ic2-1j*omega2*c["dc_capacitance_F"]*expected_d))
                     window = (timing["cycles"]-timing["discard_cycles"])/c["frequency_Hz"]
                     close(r["window_s"], window)
                     extrema = r["extrema_witnesses"]
-                    for witness in [*extrema["phase_current"], extrema["neutral_current"], extrema["dc_min"], extrema["dc_max"]]:
+                    for witness in [*extrema["phase_current"], *extrema.get("grid_current", []), extrema["neutral_current"], extrema["dc_min"], extrema["dc_max"]]:
                         require(timing["discard_cycles"]/c["frequency_Hz"]-1e-12 <= witness["time_s"] <= timing["cycles"]/c["frequency_Hz"]+1e-12,
                                 "extremum witness lies outside the measurement window")
-                        require(len(witness["state"]) == 4 and all(math.isfinite(x) for x in witness["state"]) and witness["state"][3] > 0,
+                        require(len(witness["state"]) == nstate and all(math.isfinite(x) for x in witness["state"]) and witness["state"][vdc_index] > 0,
                                 "invalid extremum witness state")
                     for phase, witness in enumerate(extrema["phase_current"]):
                         close(abs(witness["state"][phase]), r["current_peak_A"][phase])
                         require(r["current_peak_A"][phase]+1e-8 >= r["current_total_rms_A"][phase], "peak smaller than RMS")
+                    if lcl:
+                        for phase, witness in enumerate(extrema["grid_current"]):
+                            close(abs(witness["state"][6+phase]), r["grid_current_peak_A"][phase])
+                            require(r["grid_current_peak_A"][phase]+1e-8 >= r["grid_current_total_rms_A"][phase], "grid peak smaller than RMS")
                     close(abs(sum(extrema["neutral_current"]["state"][:3])), r["neutral_peak_A"])
-                    close(extrema["dc_min"]["state"][3], r["v_dc_min_V"])
-                    close(extrema["dc_max"]["state"][3], r["v_dc_max_V"])
+                    close(extrema["dc_min"]["state"][vdc_index], r["v_dc_min_V"])
+                    close(extrema["dc_max"]["state"][vdc_index], r["v_dc_max_V"])
                     require(r["v_dc_min_V"] <= r["v_dc_mean_V"] <= r["v_dc_max_V"], "inconsistent voltage extrema")
                     require(r["neutral_peak_A"]+1e-8 >= r["neutral_total_rms_A"], "neutral peak smaller than RMS")
                     def energy(state):
                         magnetic = c["phase_L_H"]*sum(i*i for i in state[:3])/2
                         if c["topology"] == "FOUR_LEG":
                             magnetic += c["neutral_L_H"]*sum(state[:3])**2/2
-                        return c["dc_capacitance_F"]*state[3]**2/2 + magnetic
+                        if lcl:
+                            magnetic += c["filter_capacitance_F"]*sum(v*v for v in state[3:6])/2
+                            magnetic += c["grid_phase_L_H"]*sum(i*i for i in state[6:9])/2
+                            if c["topology"] == "FOUR_LEG":
+                                magnetic += c.get("grid_neutral_L_H", 0.)*sum(state[6:9])**2/2
+                        return c["dc_capacitance_F"]*state[vdc_index]**2/2 + magnetic
                     filter_loss = c["phase_R_ohm"]*sum(i*i for i in r["current_total_rms_A"])
                     if c["topology"] == "FOUR_LEG":
                         filter_loss += c["neutral_R_ohm"]*r["neutral_total_rms_A"]**2
+                    if lcl:
+                        filter_loss += c["grid_phase_R_ohm"]*sum(i*i for i in r["grid_current_total_rms_A"])
+                        filter_loss += c.get("filter_damping_R_ohm", 0.)*sum(i*i for i in r["filter_capacitor_total_rms_A"])
+                        if c["topology"] == "FOUR_LEG":
+                            filter_loss += c.get("grid_neutral_R_ohm", 0.)*r["grid_neutral_total_rms_A"]**2
                     net = window*(c["p_dc_W"]-c["mean_converter_loss_W"]-r["p_grid_mean_W"]-filter_loss)
                     close(net, r["window_net_energy_J"], 1e-6)
                     residual = energy(r["window_final_state"])-energy(r["window_initial_state"])-net
                     close(residual, r["energy_residual_J"], 1e-6)
                     close(r["energy_relative_residual"], abs(residual)/max(1, abs(c["p_dc_W"])*window), 1e-8)
                     hardware = {"phase_rms": max(r["current_total_rms_A"]) <= c["phase_current_rating_A"]+1e-5,
-                                "three_wire_kcl": c["topology"] == "FOUR_LEG" or r["neutral_total_rms_A"] <= 1e-5,
+                                "three_wire_kcl": c["topology"] == "FOUR_LEG" or max(r["neutral_total_rms_A"], r.get("grid_neutral_total_rms_A", 0.)) <= 1e-5,
                                 "neutral_rms": c["topology"] != "FOUR_LEG" or r["neutral_total_rms_A"] <= c["neutral_current_rating_A"]+1e-5,
                                 "capacitor_total_rms": r["capacitor_total_rms_A"] <= c["capacitor_current_rating_A"]+1e-5,
                                 "dc_2omega_peak": abs(d) <= c["dc_2omega_peak_rating_V"]+1e-5,
                                 "mean_dc_source": c["p_dc_W"] <= c["p_available_W"]+.01,
                                 "modulation": r["minimum_modulation_margin"] >= -1e-8}
+                    grid_peak = r["grid_current_peak_A"] if lcl else r["current_peak_A"]
+                    grid_rms = r["grid_current_total_rms_A"] if lcl else r["current_total_rms_A"]
                     for name, key, value in (("phase_peak", "phase_peak_rating_A", max(r["current_peak_A"])),
-                                             ("grid_peak", "grid_peak_rating_A", max(r["current_peak_A"])),
-                                             ("grid_rms", "grid_current_rating_A", max(r["current_total_rms_A"])),
+                                             ("grid_peak", "grid_peak_rating_A", max(grid_peak)),
+                                             ("grid_rms", "grid_current_rating_A", max(grid_rms)),
                                              ("neutral_peak", "neutral_peak_rating_A", r["neutral_peak_A"]),
                                              ("dc_voltage_max", "dc_voltage_max_rating_V", r["v_dc_max_V"])):
                         if c.get(key) is not None:
@@ -130,6 +156,8 @@ def audit(input_path, folder, report_expectation_failures=False):
                 mesh_cap = abs(fine["capacitor_total_rms_A"]-coarse["capacitor_total_rms_A"])
                 mesh_peak = max(max(abs(a-b) for a, b in zip(fine["current_peak_A"], coarse["current_peak_A"])),
                                 abs(fine["neutral_peak_A"]-coarse["neutral_peak_A"]))
+                if "grid_current_peak_A" in fine:
+                    mesh_peak = max(mesh_peak, max(abs(a-b) for a, b in zip(fine["grid_current_peak_A"], coarse["grid_current_peak_A"])))
                 mesh_extrema = max(abs(fine["v_dc_min_V"]-coarse["v_dc_min_V"]), abs(fine["v_dc_max_V"]-coarse["v_dc_max_V"]))
                 saved = result["cases"][ident]["modes"][mode]
                 require(saved["finest"] == fine, "finest result mismatch")

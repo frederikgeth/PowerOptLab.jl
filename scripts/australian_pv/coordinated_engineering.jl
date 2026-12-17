@@ -22,7 +22,7 @@ function engineering_conditions()
         for (id,source,pv,vuf,angle) in (("nominal",1.,1.,.01,0.),("high_source",1.03,1.,.01,0.),
             ("rotated_unbalance",1.,1.,.02,pi/2),("night",1.03,0.,.01,0.),
             # Predeclared feeder-limited case: DC arrays oversized to 1.6x the
-            # base availability (2.0/4.8/8.0 kW on 6 kVA inverters, at most 133 %
+            # base availability (2.0/4.8/8.0 kW per 6 kVA, i.e. 1.6x the 5/6 rating fraction: at most 133 %
             # DC:AC) at the high source voltage, so the 253 V planning limit binds.
             ("oversized_dc",1.03,1.6,.01,0.))]
 end

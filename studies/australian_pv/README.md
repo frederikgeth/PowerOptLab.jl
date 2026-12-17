@@ -6,12 +6,14 @@ from audited records). **Earlier campaigns:** [study history](HISTORY.md).
 
 ## Question
 
-Twelve 6 kVA three-phase PV inverters sit on a real Australian LV feeder. Each
+Twelve 10 kVA three-phase PV inverters, built to CSIRO's residential
+cross-validation design, sit on a real Australian LV feeder. Each
 runs a local volt-var/volt-watt (VV/VW) controller with Australia A settings
 from AS/NZS 4777.2. Four controller variants are mixed in one feeder:
 mean-voltage, worst-phase and positive-sequence sensing on three-leg bridges,
 and per-phase control on four-leg bridges. The inverter model includes converter
-current, filter, DC link, PWM ripple and nonlinear DC-link energy.
+current, LCL filter, DC link, sinusoidal-PWM ripple and nonlinear DC-link
+energy.
 
 The study asks:
 
@@ -38,44 +40,59 @@ Power flows are solved by BMOPFTools; equivalence with OpenDSS is not claimed.
 
 ## Inverter fixture
 
-Each value is *sourced*, *derived* from a stated requirement, or *assumed*.
+The hardware is CSIRO's three-phase residential inverter design (E.
+Burstinghaus, design specification presented to the project technical
+committee, November 2026): topology A (three-leg, three-wire) for the mean,
+worst-phase and sequence controllers, and topology C (four-leg) for the
+per-phase controller. Each value is *sourced* from that design, *derived* from
+a stated requirement, or *assumed*.
 
 | Parameter | Value | Kind | Basis |
 |---|---|---|---|
-| Rating | 6 kVA (8.70 A at 230 V) | assumed | residential three-phase class |
-| Phase current limit | 10 A RMS | derived | 6 kVA at 207 V needs 9.66 A |
-| DC link | 750 V, 300 µF, band 735–765 V | derived / assumed | modulation hull; illustrative link |
-| Filter | L only, X = 5 % (4.2 mH), X/R = 10 | assumed | Liserre et al.: total L ≤ 0.1 pu |
-| Switching | 10 kHz centred PWM | assumed | |
-| **Capacitor RMS rating** | **7 A** | derived | nameplate at the AS/NZS 4777.2 corners needs 6.22 A under the model's conservative carrier bound; +10 % |
-| **Phase/neutral peak rating** | **23 A** | derived | nameplate needs 20.1 A (fundamental plus conservative ripple envelope); +10 % |
+| Rating | 10 kVA (14.49 A at 230 V) | sourced | CSIRO: where a three-phase connection becomes mandatory |
+| Current limiter | 1.1 pu = 15.94 A fundamental | sourced | CSIRO; current, not S, binds below about 209 V |
+| Phase RMS rating | 15.99 A (three-leg), 16.00 A (four-leg) | derived | 1.1 pu in quadrature with the plant's carrier RMS bound |
+| DC link | 850 V; band 800–900 V | sourced / assumed | CSIRO: peak ≤ 75 % of 1200 V; 800 V floor assumed |
+| DC capacitance | 40 µF (A), 220 µF (C) | sourced | CSIRO film-capacitor selection |
+| LCL filter | L1 4.336 mH / 0.155 Ω, L2 1.4 mH / 0.050 Ω, Cf 9.945 µF wye + Rd 3.49 Ω | sourced | CSIRO (Liserre et al. design rules, 20 % ripple); resonance 1.55 kHz |
+| Capacitor star | floating (A), on the neutral (C) | sourced | three-wire versus four-wire |
+| Neutral inductor (C) | 1.8 mH / 0.064 Ω | sourced | CSIRO |
+| Switching | 8 kHz sinusoidal PWM, no SVM or third harmonic | sourced | CSIRO |
+| Modulation limit | m = 0.989 | derived | 0.7 µs dead time at 8 kHz removes 2·t_d·f_sw |
+| 2ω ripple cap | 50 V peak | derived | 850 V + 50 V reaches the 900 V ceiling |
+| Losses | 20 W + 4 W/A + 0.07 W/A² per phase | assumed | scaled to CSIRO's ~40 W per IGBT-diode pair at full output |
+| **Capacitor RMS rating** | **13 A** | derived | nameplate at the AS/NZS 4777.2 corners needs 11.70 A under the model's conservative carrier bound; +10 % |
+| **Phase/neutral peak rating** | **25 A** | sourced | MIP25R12E1ATN 1200 V / 25 A module |
 | Volt-var | 207/220/240/258 V → +44/0/0/−60 % of rated VA | sourced | Energex STNW1170 v10 (2025), Table 8 (Australia A) |
 | Volt-watt | 253/260 V → 100/20 % of rating | sourced | same, Table 9 |
 | Priority | reactive (var) priority | assumed | study setting; check against the AS/NZS 4777.2 clause before relying on it |
+| PV array | 8.33 kW per site (5/6 of rating) | assumed | keeps the earlier campaigns' DC:AC ratios |
 
 **Rated-capability gate.** Before any feeder run,
 [`rated_capability.jl`](../../scripts/australian_pv/rated_capability.jl) checks
-that each plant delivers 6 kVA at 207, 230 and 258 V with the Australia A
-volt-var extremes. The limiting quantity must be apparent power or phase
-current, never an internal budget. The capacitor current at rated unity PF
-(5.7 A modelled) is close to the Kolar & Round (2006) estimate of about
-0.59 × 9.2 A = 5.4 A; the difference is filter ripple.
+that each plant delivers 10 kVA at 207, 230 and 258 V with the Australia A
+volt-var extremes. The limiting quantity must be apparent power, phase current
+or the manufacturer's module peak rating, never a study budget. The three-leg
+plant reaches 10 kVA at every corner. At 207 V with +44 % Q, the 25 A module
+holds the four-leg plant to 9.96 kVA (99.6 %): 1.1 pu fundamental (22.5 A peak)
+plus the 2.8 A LCL carrier bound at 900 V just exceeds 25 A. The capacitor
+current at rated unity PF (11.4 A modelled) is above the Kolar & Round (2006)
+estimate of about 0.63 × 14.5 A = 9.1 A, as expected of a conservative bound.
 
-The earlier fixture used a 1 A capacitor budget, chosen when the model had
-only a 2ω term, and a 14 A peak (≈ √2 × 10 A, no ripple headroom). Under the
-current carrier model that fixture delivers only 0.84–1.25 kVA of its 6 kVA
-nameplate and fails every gate corner. It is kept as a labelled sensitivity
-(`run_engineering_benchmark.jl ... legacy`), not as a result.
+The earlier 6 kVA fixture's 1 A capacitor and 14 A peak budgets are kept as a
+labelled sensitivity (`run_engineering_benchmark.jl ... legacy`), not as a
+result. Earlier campaigns used a 6 kVA, 750 V, 300 µF, L-filter, 10 kHz
+centred-PWM fixture; see [history](HISTORY.md).
 
 ## Conditions and modes
 
 | Condition | Source | PV per site (kW) | Purpose |
 |---|---|---|---|
-| `nominal` | 1.00 pu, 1 % U₂ | 1.25 / 3 / 5 | baseline |
-| `high_source` | 1.03 pu | 1.25 / 3 / 5 | high upstream voltage |
-| `rotated_unbalance` | 1.00 pu, 2 % U₂ rotated 90° | 1.25 / 3 / 5 | unbalance sensing |
+| `nominal` | 1.00 pu, 1 % U₂ | 2.08 / 5 / 8.33 | baseline |
+| `high_source` | 1.03 pu | 2.08 / 5 / 8.33 | high upstream voltage |
+| `rotated_unbalance` | 1.00 pu, 2 % U₂ rotated 90° | 2.08 / 5 / 8.33 | unbalance sensing |
 | `night` | 1.03 pu | 0 | volt-var with no PV |
-| `oversized_dc` | 1.03 pu | 2 / 4.8 / 8 | feeder-limited: arrays up to 133 % DC:AC |
+| `oversized_dc` | 1.03 pu | 3.33 / 8 / 13.3 | feeder-limited: arrays up to 133 % DC:AC |
 
 | Mode | What is solved |
 |---|---|
