@@ -2145,7 +2145,7 @@ function _stamp_inverter!(ctx, inv::AdvancedInverter;
             JuMP.@constraint(m,2isq/(headroom/ib)^2<=1.)
         end
         if inv.i_grid_peak_max!==nothing
-            headroom=inv.i_grid_peak_max-current_envelope.phase_peak[k]
+            headroom=inv.i_grid_peak_max-current_envelope.grid_peak[k]
             JuMP.@constraint(m,2*(gri[k]^2+gii[k]^2)/(headroom/ib)^2<=1.)
         end
         if inv.a_loss != 0.0
@@ -2664,7 +2664,7 @@ function extract_device(inverter::AdvancedInverter, h::_InvHandles,
         i_total_peak_bound=current_envelope.peak_resolved ?
             [sqrt(2)*mag(h.cri[k],h.cii[k],ib)+current_envelope.phase_peak[k] for k in 1:nph] : nothing,
         i_grid_total_peak_bound=current_envelope.peak_resolved ?
-            [sqrt(2)*mag(h.gri[k],h.gii[k],ib)+current_envelope.phase_peak[k] for k in 1:nph] : nothing,
+            [sqrt(2)*mag(h.gri[k],h.gii[k],ib)+current_envelope.grid_peak[k] for k in 1:nph] : nothing,
         physical_feasibility=physical_report,
         power_limit_location=inverter.power_limit_location,
         apparent_power_rating_VA=inverter.s_max,

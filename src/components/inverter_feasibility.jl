@@ -219,7 +219,7 @@ function inverter_physical_feasibility(inv; converter_voltage,converter_current,
         upper("converter_current_$k",:A,hypot(abs(ic[k]),current_envelope.converter_rms[k]),inv.i_max)
         upper("grid_current_$k",:A,hypot(abs(ig[k]),current_envelope.grid_rms[k]),inv.i_grid_max)
         upper("converter_peak_current_$k",:A,sqrt(2)*abs(ic[k])+current_envelope.phase_peak[k],inv.i_peak_max)
-        upper("grid_peak_current_$k",:A,sqrt(2)*abs(ig[k])+current_envelope.phase_peak[k],inv.i_grid_peak_max)
+        upper("grid_peak_current_$k",:A,sqrt(2)*abs(ig[k])+current_envelope.grid_peak[k],inv.i_grid_peak_max)
     end
     ineutral=-sum(ic)
     if inv.topology!==:SINGLE_PHASE

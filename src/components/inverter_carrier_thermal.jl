@@ -125,17 +125,31 @@ function _carrier_thermal_bound(inv)
     K=inv.topology===:THREE_LEG ? geometry.gate_map :
         [geometry.gate_map;geometry.neutral_gate_map']
     duty_set=inv.pwm_strategy===:SPWM ? :sinusoidal : :centered
-    key=(Tuple(vec(K)),inv.m_max,inv.f_sw,geometry.damping_rate,duty_set)
+    lcl=geometry.lcl ? (inv.r_filter,inv.x_filter,inv.r_filter_neutral,inv.x_filter_neutral,
+        inv.r_filter_grid,inv.x_filter_grid,inv.r_filter_grid_neutral,inv.x_filter_grid_neutral,
+        inv.r_filter_matrix,inv.x_filter_matrix,inv.r_filter_grid_matrix,inv.x_filter_grid_matrix,
+        inv.c_filter_mid,inv.r_filter_damping,inv.c_filter_star,inv.f) : nothing
+    key=(Tuple(vec(K)),inv.m_max,inv.f_sw,geometry.damping_rate,duty_set,lcl)
     lock(_CARRIER_THERMAL_LOCK) do
         get!(_CARRIER_THERMAL_CACHE,key) do
             proof=_carrier_ac_variance_bound(K,inv.m_max;duty_set)
-            # For each periodic passive R/L output, the difference from its
-            # lossless primitive is <= alpha/omega_sw times that primitive
-            # in L2. Since sum(i_leg)=0, g'i=(g-1/2)'i. Mean subtraction is
-            # an L2 contraction, giving this separate damping residual.
-            residual=geometry.damping_rate/(2pi*inv.f_sw)*sum(abs,K)/(16inv.f_sw)
-            (variance_per_V2=proof.variance/inv.f_sw^2,
-                damping_rms_per_V=residual,damping_ratio=geometry.damping_rate/(2pi*inv.f_sw),
+            variance=proof.variance/inv.f_sw^2
+            if geometry.lcl
+                # The LCL network differs from its lossless converter arm by a
+                # bounded harmonic residual; any positive Young weight is valid,
+                # and this one is optimal at zero frozen-current variance.
+                residual=_lcl_thermal_residual(inv)
+                ratio=residual>0 ? residual/sqrt(max(variance,eps())) : 0.
+            else
+                # For each periodic passive R/L output, the difference from its
+                # lossless primitive is <= alpha/omega_sw times that primitive
+                # in L2. Since sum(i_leg)=0, g'i=(g-1/2)'i. Mean subtraction is
+                # an L2 contraction, giving this separate damping residual.
+                residual=geometry.damping_rate/(2pi*inv.f_sw)*sum(abs,K)/(16inv.f_sw)
+                ratio=geometry.damping_rate/(2pi*inv.f_sw)
+            end
+            (variance_per_V2=variance,
+                damping_rms_per_V=residual,damping_ratio=ratio,
                 subdivisions=proof.subdivisions)
         end
     end
