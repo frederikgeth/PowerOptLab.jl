@@ -20,7 +20,8 @@ mixed = engineering_fleet(network, condition)
 
 @test Set(values(mixed.labels)) == Set(MIXED_CONTROLLERS)
 @test length(mixed.spec.devices) == 12
-@test Set(r.p_available for r in values(mixed.spec.requests)) == Set((1250., 3000., 5000.))
+@test Set(r.p_available for r in values(mixed.spec.requests)) ==
+    Set(pv_peak_W() * condition.pv_fraction * f for f in MIXED_PV_FRACTIONS)
 ```
 
 The study factory constructs the public composition
@@ -71,7 +72,7 @@ OPF gains only converter and filter losses.
 | Implicit controlled PF | Mixed fixed-graph controller laws, fundamental three/four-leg models | Nonlinear DC energy and per-phase staged policy use the voltage-aware path |
 | Voltage-aware local PF | Mixed mean/worst/sequence and per-phase four-leg policies, energized/disconnected sites, reactive-priority stages | Quasi-static fixed-point equilibrium; failures issue no replacement command |
 | Constrained OPF plant | Three/four-leg and split-link fundamental models; user-defined objectives/service constraints | No built-in global optimality or firmware/dynamic guarantee |
-| Embedded coupled PWM thermal allocation | Centered monolithic three/four-leg L filters, proportional passive R/L, open carrier-frequency source | LCL, split-link PWM and finite carrier-source dynamics are rejected |
+| Embedded coupled PWM thermal allocation | Centred (SVM) or sinusoidal PWM on monolithic three/four-leg L filters with proportional passive R/L, or LCL filters; open carrier-frequency source | Split-link PWM and finite carrier-source dynamics are rejected |
 | Nonlinear DC energy | Monolithic three/four-leg links, constant input power and fitted mean loss | Finite small-signal source and split-bank dynamics require separate models |
 | Current/peak and combined voltage envelopes | Declared physical limits under the supported periodic carrier model | Expert RMS allowances do not imply a peak waveform |
 | Switched EMT replay | Parameter-identical fixed-POC averaged/switched snapshots | Does not validate feeder/controller dynamics or all-time transients |

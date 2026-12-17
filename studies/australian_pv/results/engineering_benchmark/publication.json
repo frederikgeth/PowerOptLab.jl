@@ -1,0 +1,12 @@
+{
+  "artifacts": {
+    "engineering_benchmark.md": "e7c2a31b36aa9c06fb55ed407c48ff106bd31441c003c3b948efe9e5ae433b1d",
+    "figures/engineering_coordination.png": "496ceeb660485cf67a6aa936bc4a33685e07473c576044aae8726415c5d54c59",
+    "figures/engineering_coordination.svg": "905d181854272887d9fe77e2cb89b864f5e53e544952deb997814a5f272c0df9",
+    "figures/engineering_coordination_emt.png": "1476dc0a06a37a417e6ab1c66bb3ebf809d5e7825f35b00e4654f73b9b428f8c",
+    "figures/engineering_coordination_emt.svg": "bbc304ead3008216a9e59d88f317385a98340b43bc654494967777fb5cdc17d3"
+  },
+  "plot_code_sha256": "832cbfa17e2a6a47a7e39990fcffed39d6672dd7e8fb43baa7b292c03665303f",
+  "audit_sha256": "7a2eee461b9445b91a7073873daa168c0a9f560924fbc2af1e3d3d508ab23131",
+  "matched_emt_audit_sha256": "f5720e1ba3b6fe4bddb5cde996090202a848aa6fd94fb7587a713d17cd2e1b23"
+}

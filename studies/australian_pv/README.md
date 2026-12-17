@@ -51,7 +51,7 @@ a stated requirement, or *assumed*.
 |---|---|---|---|
 | Rating | 10 kVA (14.49 A at 230 V) | sourced | CSIRO: where a three-phase connection becomes mandatory |
 | Current limiter | 1.1 pu = 15.94 A fundamental | sourced | CSIRO; current, not S, binds below about 209 V |
-| Phase RMS rating | 15.99 A (three-leg), 16.00 A (four-leg) | derived | 1.1 pu in quadrature with the plant's carrier RMS bound |
+| Phase RMS rating | 15.99 A (three-leg), 16.02 A (four-leg) | derived | 1.1 pu in quadrature with the plant's carrier RMS bound |
 | DC link | 850 V; band 800–900 V | sourced / assumed | CSIRO: peak ≤ 75 % of 1200 V; 800 V floor assumed |
 | DC capacitance | 40 µF (A), 220 µF (C) | sourced | CSIRO film-capacitor selection |
 | LCL filter | L1 4.336 mH / 0.155 Ω, L2 1.4 mH / 0.050 Ω, Cf 9.945 µF wye + Rd 3.49 Ω | sourced | CSIRO (Liserre et al. design rules, 20 % ripple); resonance 1.55 kHz |
@@ -79,10 +79,12 @@ plus the 2.8 A LCL carrier bound at 900 V just exceeds 25 A. The capacitor
 current at rated unity PF (11.4 A modelled) is above the Kolar & Round (2006)
 estimate of about 0.63 × 14.5 A = 9.1 A, as expected of a conservative bound.
 
-The earlier 6 kVA fixture's 1 A capacitor and 14 A peak budgets are kept as a
-labelled sensitivity (`run_engineering_benchmark.jl ... legacy`), not as a
-result. Earlier campaigns used a 6 kVA, 750 V, 300 µF, L-filter, 10 kHz
-centred-PWM fixture; see [history](HISTORY.md).
+The earlier 1 A capacitor and 14 A peak budgets have no operating point on this
+plant: the four-leg's idle carrier capacitor current alone is about 6 A. They
+are no longer reported as a sensitivity; `run_engineering_benchmark.jl ...
+legacy` and `rated_capability.jl legacy` still run them as a diagnostic.
+Earlier campaigns used a 6 kVA, 750 V, 300 µF, L-filter, 10 kHz centred-PWM
+fixture; see [history](HISTORY.md).
 
 ## Conditions and modes
 
@@ -109,15 +111,20 @@ equilibrium; the audit fails if they do not.
 
 The generated [benchmark report](engineering_benchmark.md) has the numbers.
 
-- With nameplate-capable hardware and slack feeder limits, volt-var costs
-  almost no export: every site is limited by its PV availability. Releasing
-  volt-var gains only converter/filter losses.
+- Where the feeder voltage is not binding, volt-var costs almost no export:
+  every site is limited by its PV availability. Releasing volt-var gains only
+  converter and filter losses (0.2–0.3 kW of about 59.6 kW).
 - Equal-service OPF matches local control wherever local control meets
   253 V. Central dispatch has no export advantage at equal service on this
   feeder.
-- In the feeder-limited `oversized_dc` case, local control slightly exceeds
-  the 253 V planning limit. Equal-service OPF must curtail to meet it;
-  released OPF meets it with less absorption and more export.
+- With 10 kVA inverters, local control slightly exceeds the 253 V planning
+  limit at a 1.03 pu source (`high_source`, 253.16 V) as well as in the
+  feeder-limited `oversized_dc` case (253.53 V). Equal-service OPF must
+  curtail to meet it (3.5 kW and 18.3 kW). Released OPF meets it with less
+  absorption and slightly more export than local control (+0.3 and +0.5 kW).
+  In `oversized_dc` three four-leg sites then reach the 25 A module peak.
+- At night, local volt-var absorbs 44 kvar across the feeder and imports
+  1.45 kW of converter and filter losses.
 - The earlier headline (4–13 kW "recovered" by coordination) was an artefact of
   the 1 A capacitor budget. See [history](HISTORY.md).
 
@@ -147,8 +154,9 @@ The generated [benchmark report](engineering_benchmark.md) has the numbers.
   switched one. It is not a PSCAD/PLECS comparison or a hardware test.
 - **Carrier-model validation** ([domain](engineering_domain.md),
   [DC boundary](engineering_boundary.md)): checks the carrier approximations
-  across P/Q, sequence and modulation, under the legacy fixture limits. Those
-  limits only decide which points are labelled infeasible.
+  across P/Q, sequence and modulation, under the declared 13 A / 25 A limits.
+  Those limits only decide which points are labelled infeasible. The DC
+  boundary narrows the DC band to ±7.5 V so that the DC-voltage bound binds.
 
 ## Reproduce
 

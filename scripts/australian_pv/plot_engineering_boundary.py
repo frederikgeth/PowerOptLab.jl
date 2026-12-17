@@ -127,7 +127,7 @@ def publish(root=ROOT):
     for ident, label in zip(IDS, LABELS):
         ref = refs[ident]
         v = [complex(*z) for z in ref["grid_voltage"]]
-        i = [complex(*z) for z in ref["current"]]
+        i = [complex(*z) for z in ref.get("grid_current", ref["current"])]  # POC side of the LCL filter
         s = sum(x*y.conjugate() for x, y in zip(v, i))
         a = complex(-.5, math.sqrt(3)/2)
         i2 = abs((i[0]+a*a*i[1]+a*i[2])/3)
@@ -136,13 +136,20 @@ def publish(root=ROOT):
         lines.append(f"| {label} | {s.real:.3f} | {s.imag:.3f} | {i2:.6f} | "
                      f"{f['v_dc_min_V']:.6f}–{f['v_dc_max_V']:.6f} | {f['capacitor_total_rms_A']:.6f} | {outcome} |")
     three = refs["combined"]["allocation_request"]; four = refs["four_leg_combined"]["allocation_request"]
-    p_request = three["active_fraction"]*three["p_available_W"]
+    p_request = three["active_fraction"]*three["p_rated_W"]
+    def poc(ident):
+        ref = refs[ident]
+        v = [complex(*z) for z in ref["grid_voltage"]]
+        i = [complex(*z) for z in ref.get("grid_current", ref["current"])]
+        return sum(x*y.conjugate() for x, y in zip(v, i))
+    p_combined = poc("combined").real
     lf_failures = failed(result["cases"]["lf_only_boundary"]["modes"]["switched"]["finest"])
     compensation = [result["cases"][i]["modes"]["switched"]["finest"]["dc_loss_compensation_W"] for i in IDS]
     lines += ["", f"The three-leg references request the same {p_request:.0f} W active power, {three['reactive_request_var']:g} var "
         f"reactive power and {abs(complex(*three['negative_sequence_request_A'])):g} A negative-sequence current. "
-        "Q and P have priority; the combined guard reduces the remaining service to leave voltage headroom. "
-        f"The four-leg reference has a different declared request ({four['active_fraction']*four['p_available_W']:.0f} W and per-phase Q of "
+        "Q has priority. To leave voltage headroom, the combined guard reduces the remaining service"
+        + (f": it drops the sequence current and curtails P to {p_combined:.0f} W. " if p_combined < p_request-1 else ". ") +
+        f"The four-leg reference has a different declared request ({four['active_fraction']*four['p_rated_W']:.0f} W and per-phase Q of "
         f"[{', '.join(f'{q:g}' for q in four['reactive_request_var'])}] var); "
         "its row demonstrates that topology and is not a matched controller performance comparison.", "",
         "The record audit covers provenance, mechanism agreement, energy, "

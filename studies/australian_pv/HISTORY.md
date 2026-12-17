@@ -33,8 +33,7 @@ ripple term raised the modelled capacitor current about twentyfold, and the
 budget then limited each inverter to about 1.2 kVA. The earlier matched benchmark
 reported 4–13 kW of export "recovered" by coordination; that came from releasing
 volt-var on hardware that could not deliver both P and Q. With a nameplate-capable
-fixture the difference is losses only (see the current report's legacy-fixture
-sensitivity table).
+fixture the difference is losses only.
 
 ## Campaigns
 
@@ -48,8 +47,9 @@ sensitivity table).
 | Four-leg counterfactual (`four_leg/`) | Per-phase VV/VW with a neutral leg | Research counterfactual; STNW1170 §4.3.3 requires balanced output. Used the 1 A budget. |
 | First switched-circuit EMT (`emt/`) | Three fixed-POC references | Retained capacitor thermal failures under the 1 A budget. |
 | PWM thermal and nonlinear DC energy (`thermal_energy/`, `thermal_energy_emt/`) | Embedded PWM thermal bound with fixed sizing; four night prediction misses | The misses led to the all-duty thermal term. 1 A budget. |
-| Matched PF/OPF benchmark, first version (generated at `35d5cac`) | Local versus free-Q OPF, 4 conditions, 32 EMT references | Superseded: 1 A budget made every site capacitor-limited; no same-service OPF. The legacy-fixture sensitivity in the current report reproduces its numbers; its records are in Git history at `1f4cc19`. |
+| Matched PF/OPF benchmark, first version (generated at `35d5cac`) | Local versus free-Q OPF, 4 conditions, 32 EMT references | Superseded: 1 A budget made every site capacitor-limited; no same-service OPF. Its records are in Git history at `1f4cc19`. |
+| Matched PF/OPF benchmark, 6 kVA nameplate fixture (`evidence/current-936bc27b.json`, packed from `936bc27`) | Local, same-service and released OPF on a 6 kVA / 750 V / 300 µF / L-filter / 10 kHz centred-SVM inverter with 7 A capacitor and 23 A peak ratings; legacy 1 A / 14 A sensitivity | Superseded by the CSIRO 10 kVA design. Its conclusions (equal service matches local control; releasing volt-var gains losses only unless 253 V binds) still hold. The manifest and bundle are in Git history at `9056e49`. |
 
 The carrier-domain and DC-boundary validations ([domain](engineering_domain.md),
 [boundary](engineering_boundary.md)) check the carrier approximations, not the
-fixture, and were regenerated with the current source under the legacy limits.
+fixture, and were regenerated for the CSIRO hardware under its declared limits.

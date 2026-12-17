@@ -147,6 +147,7 @@ def fmt_counts(text):
              "poc_apparent_power": "apparent power", "converter_current": "phase current",
              "grid_current": "phase current", "planning_voltage": "253 V planning",
              "capacitor_current": "capacitor current", "dc_voltage_ripple": "DC 2ω ripple",
+             "converter_peak_current": "module peak (phase)", "neutral_peak_current": "module peak (neutral)",
              "modulation": "modulation", "none": "none"}
     parts = []
     for item in filter(None, text.split(";")):

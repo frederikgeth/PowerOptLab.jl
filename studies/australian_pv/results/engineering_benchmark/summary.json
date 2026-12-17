@@ -13,7 +13,7 @@
                 "optimal": true,
                 "feasible": true
             },
-            "point_sha256": "aab471df49d3c6294271e5c77e35aaf446d7433a0b605e6879ba3cf03d5c950a",
+            "point_sha256": "d2a6a5b14baea30acafc9b42a3c6c4a9d1d7ebc23b21b76db8ac3f83c40f488d",
             "accepted": true,
             "model_accepted": true,
             "network_accepted": true
@@ -27,7 +27,7 @@
                 "optimal": true,
                 "feasible": true
             },
-            "point_sha256": "88920d4af02d6e00eea805602dde0ea54ea516b034a9376e4cd54a042b49d96a",
+            "point_sha256": "6baf8cade7bc56bf5f32e17a605cddc90630e5cc45a70d85a2e7116e71b7c409",
             "accepted": true,
             "model_accepted": true,
             "network_accepted": true
@@ -41,7 +41,7 @@
                 "optimal": true,
                 "feasible": true
             },
-            "point_sha256": "f4d67f43ce9b2f96ddc5cc54d4f9a913b1dbc26a0868f50ead4c41ea27085d66",
+            "point_sha256": "d5383a93338784ce49e6917b2723af9be54bcf983917c9ffe9c035f10ff43e6d",
             "accepted": true,
             "model_accepted": true,
             "network_accepted": true
@@ -55,7 +55,7 @@
                 "optimal": true,
                 "feasible": true
             },
-            "point_sha256": "3df59d919bcf10fa70656ed586762f00b09cd9eb51b8047bd20caf2a4896a285",
+            "point_sha256": "ac326767dad6c7f8c5eca513fdc24ef1d9d8550c94993849bf3e1166bf47e7b2",
             "accepted": true,
             "model_accepted": true,
             "network_accepted": true
@@ -69,7 +69,7 @@
                 "optimal": true,
                 "feasible": true
             },
-            "point_sha256": "d1ed9dd7a9ee5702ce859ef1c1a81e9b1c9d191e376832d9da64f239be914955",
+            "point_sha256": "975b3d74306b6f6b391440c29f3baaffeeb2c2141955661acbd21d4aab52bed0",
             "accepted": true,
             "model_accepted": true,
             "network_accepted": true
@@ -83,7 +83,7 @@
                 "optimal": true,
                 "feasible": true
             },
-            "point_sha256": "e8afb2976c80165f43cfdc1ce61e2189c557aff146df5ba3f740f8c3aa5e0740",
+            "point_sha256": "7228fdbc7922449a7d6c4dbc394f4d57a0448a9b6d9a52dbfa2834335fbaaeb0",
             "accepted": true,
             "model_accepted": true,
             "network_accepted": true
@@ -97,7 +97,7 @@
                 "optimal": true,
                 "feasible": true
             },
-            "point_sha256": "c01353213e3c5d4f47e8efce000c2bed39363bb0468234cfe58c287307736139",
+            "point_sha256": "a7aa71977c0f61210205cf5dfc032e742bc2ead7b13695deb1149e3e8066f738",
             "accepted": true,
             "model_accepted": true,
             "network_accepted": true
@@ -111,7 +111,7 @@
                 "optimal": true,
                 "feasible": true
             },
-            "point_sha256": "a215212670276a9b44e2a0d331bed5e788a57b458422c17226448761f7ac4611",
+            "point_sha256": "ff4178b1fbf810cb46b2629832dbcf10641754f0c160aeda6b9854fc34742a89",
             "accepted": true,
             "model_accepted": true,
             "network_accepted": true
@@ -125,7 +125,7 @@
                 "optimal": true,
                 "feasible": true
             },
-            "point_sha256": "aa7fa12e8f22c60f172bfb3734554f2ae2648d11a2bca808fe8786908dedede8",
+            "point_sha256": "37f3e6cd319d0d994d392cae320f32c291a1198a51ff68d8d46dd26e8a61dd4f",
             "accepted": true,
             "model_accepted": true,
             "network_accepted": true
@@ -139,7 +139,7 @@
                 "optimal": true,
                 "feasible": true
             },
-            "point_sha256": "3a5f983bd1bfbceedbfb89468878fb1af0243998a4abbd748d83fb1897684b77",
+            "point_sha256": "0d4cb69ef9ca2bb96e892aa52c554664ae55fb41c7e5a463d86b16d909b9b68a",
             "accepted": true,
             "model_accepted": true,
             "network_accepted": true
@@ -153,7 +153,7 @@
                 "optimal": true,
                 "feasible": true
             },
-            "point_sha256": "718ced1521cdabe8a7f6abf8f52356835b7cb42824fc842c80b17c1717b4b88e",
+            "point_sha256": "8fc1ebecda04a2ab328d9983554f34a9ea2c1af9b41520d66bb131778cb2da5d",
             "accepted": true,
             "model_accepted": true,
             "network_accepted": true
@@ -167,7 +167,7 @@
                 "optimal": true,
                 "feasible": true
             },
-            "point_sha256": "f83508b75c3ba4334bde00e46759269980901a35136a6ecde9ccbf4ca574884d",
+            "point_sha256": "fecb8d58290854776ba6eab60be28e6c14e25214bae9d2c1fbb4b538a72d05d7",
             "accepted": true,
             "model_accepted": true,
             "network_accepted": true
@@ -181,7 +181,7 @@
                 "optimal": true,
                 "feasible": true
             },
-            "point_sha256": "8ec87e6a5adeb8460ce7bc701eb377de12bfae067dae970e5c793b9eca9480ef",
+            "point_sha256": "768e0938f670a10490340d1476864891ecd8b62455da090d5ef86e01fd02a2b6",
             "accepted": true,
             "model_accepted": true,
             "network_accepted": true
@@ -195,7 +195,7 @@
                 "optimal": true,
                 "feasible": true
             },
-            "point_sha256": "20ae1e96aead0adbb1d54073ceac0d959187c7d3a96718372dac1094ba8f39ec",
+            "point_sha256": "baf0d19ec397beb889c40e0caf99609a0b757c75efe15837d110e793184ac4b1",
             "accepted": true,
             "model_accepted": true,
             "network_accepted": true
@@ -209,7 +209,7 @@
                 "optimal": true,
                 "feasible": true
             },
-            "point_sha256": "2373dc08ec0358c902fba1c8ca4df5cf088421347e41411d270bba03c394005c",
+            "point_sha256": "da5bb988df100a9aa212520b9d0eb3888fd67f3412620de648c2578c307be596",
             "accepted": true,
             "model_accepted": true,
             "network_accepted": true

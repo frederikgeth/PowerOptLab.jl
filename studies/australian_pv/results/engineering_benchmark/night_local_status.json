@@ -1,0 +1,5212 @@
+{
+    "history": [
+        {
+            "failed_allocation_ids": [
+            ],
+            "iteration": 1,
+            "voltage_residual_inf_V": 1.0849946470453125,
+            "failed_physical_devices": 12,
+            "network_accepted": true,
+            "reason": "ITERATING",
+            "current_residual_inf_A": null
+        },
+        {
+            "failed_allocation_ids": [
+            ],
+            "iteration": 2,
+            "voltage_residual_inf_V": 0.03192565091629349,
+            "failed_physical_devices": 12,
+            "network_accepted": true,
+            "reason": "ITERATING",
+            "current_residual_inf_A": null
+        },
+        {
+            "failed_allocation_ids": [
+            ],
+            "iteration": 3,
+            "voltage_residual_inf_V": 0.0006976988217180242,
+            "failed_physical_devices": 0,
+            "network_accepted": true,
+            "reason": "ITERATING",
+            "current_residual_inf_A": null
+        },
+        {
+            "failed_allocation_ids": [
+            ],
+            "iteration": 4,
+            "voltage_residual_inf_V": 2.1858941583902102e-5,
+            "failed_physical_devices": 0,
+            "network_accepted": true,
+            "reason": "ITERATING",
+            "current_residual_inf_A": null
+        },
+        {
+            "failed_allocation_ids": [
+            ],
+            "iteration": 5,
+            "voltage_residual_inf_V": 6.091956992178937e-7,
+            "failed_physical_devices": 0,
+            "network_accepted": true,
+            "reason": "ITERATING",
+            "current_residual_inf_A": null
+        },
+        {
+            "failed_allocation_ids": [
+            ],
+            "iteration": 6,
+            "voltage_residual_inf_V": 2.4009263427501365e-8,
+            "failed_physical_devices": 0,
+            "network_accepted": true,
+            "reason": "CONVERGED",
+            "current_residual_inf_A": 7.11744362605045e-9
+        }
+    ],
+    "iterations": 6,
+    "elapsed_s": 22.525981625,
+    "point_sha256": "ff4178b1fbf810cb46b2629832dbcf10641754f0c160aeda6b9854fc34742a89",
+    "policy_or_capability_checks": {
+        "pv_ld868_load_a": true,
+        "pv_ld2186_load_b": true,
+        "pv_ld1895_load_b": true,
+        "pv_ld1970_load_c": true,
+        "pv_ld1668_load_a": true,
+        "pv_ld1446_load_c": true,
+        "pv_ld248_load_b": true,
+        "pv_ld2050_load_a": true,
+        "pv_ld2804_load_c": true,
+        "pv_ld626_load_c": true,
+        "pv_ld24_load_a": true,
+        "pv_ld1291_load_b": true
+    },
+    "physical_reports": {
+        "pv_ld1895_load_b": {
+            "checked": true,
+            "passed": true,
+            "checks": [
+                {
+                    "name": "converter_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.947944095575246,
+                    "lower": null,
+                    "upper": 16.018373258501523,
+                    "margin": 10.070429162926278,
+                    "tolerance": 1.0160183732585016e-5
+                },
+                {
+                    "name": "converter_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 10.851088888065746,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 14.148911111934254,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.315268471567823,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.684731528432177,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.242879468862857,
+                    "lower": null,
+                    "upper": 16.018373258501523,
+                    "margin": 9.775493789638666,
+                    "tolerance": 1.0160183732585016e-5
+                },
+                {
+                    "name": "converter_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 11.282609783105851,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 13.717390216894149,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.744125967671741,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.255874032328258,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 4.840096785424178,
+                    "lower": null,
+                    "upper": 16.018373258501523,
+                    "margin": 11.178276473077345,
+                    "tolerance": 1.0160183732585016e-5
+                },
+                {
+                    "name": "converter_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 9.213344102908703,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 15.786655897091297,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.687611081234464,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 19.312388918765535,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "neutral_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.80431647852403,
+                    "lower": null,
+                    "upper": 16.018373258501523,
+                    "margin": 13.214056779977494,
+                    "tolerance": 1.0160183732585016e-5
+                },
+                {
+                    "name": "neutral_peak_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.150800997981987,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 18.84919900201801,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 2.808666774861361e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -2.808666774861361e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.7798229048217483e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.7798229048217483e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.2716779685529958e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.2716779685529958e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.2926352946099126e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.2926352946099126e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 4.440978833827409e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -4.440978833827409e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 6.443120760722691e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -6.443120760722691e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 3.7238012298709097e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -3.7238012298709097e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.220717083251841e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -2.220717083251841e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 3.510833468576701e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -3.510833468576701e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "poc_apparent_power",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 3519.914177746563,
+                    "lower": null,
+                    "upper": 10000,
+                    "margin": 6480.085822253437,
+                    "tolerance": 0.0101
+                },
+                {
+                    "name": "dc_energy_quadrature",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 3.410605131648481e-13,
+                    "lower": 0,
+                    "upper": 1.0e-6,
+                    "margin": 3.410605131648481e-13,
+                    "tolerance": 1.000000001e-5
+                },
+                {
+                    "name": "dc_energy_positive_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 846.8244762998081,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 846.8244762998081,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_energy_maximum_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 853.169602993129,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 853.169602993129,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_frozen_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.76849368387756,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 1.76849368387756,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_ac_variation_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.7894108953219099,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 1.7894108953219099,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 3.55790457919947,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 3.55790457919947,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_voltage_min",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 843.2665717206087,
+                    "lower": 800,
+                    "upper": null,
+                    "margin": 43.26657172060868,
+                    "tolerance": 1.8e-5
+                },
+                {
+                    "name": "dc_voltage_max",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 856.7275075723285,
+                    "lower": null,
+                    "upper": 900,
+                    "margin": 43.27249242767152,
+                    "tolerance": 1.9e-5
+                },
+                {
+                    "name": "dc_voltage_ripple",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 3.172557821984208,
+                    "lower": null,
+                    "upper": 50,
+                    "margin": 46.827442178015794,
+                    "tolerance": 1.0500000000000001e-5
+                },
+                {
+                    "name": "capacitor_low_frequency_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.31009720638829585,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.31009720638829585,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_carrier_prediction",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.7552911087034593,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.7552911087034593,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_frozen_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.601767448956515,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.601767448956515,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_ac_induced_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.5354678301796852,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.5354678301796852,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_damping_reserve",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.09899299749548869,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.09899299749548869,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_modulation",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 78.62051921476342,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 78.62051921476342,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_quadrature",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 4.949427086842206e-6,
+                    "lower": 0,
+                    "upper": 0.0001,
+                    "margin": 4.949427086842206e-6,
+                    "tolerance": 1.0000001e-5
+                },
+                {
+                    "name": "allocation_pwm_actual_capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.7726863095399312,
+                    "lower": 0,
+                    "upper": 13,
+                    "margin": 2.7726863095399312,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 3.5285019178335593,
+                    "lower": null,
+                    "upper": 13,
+                    "margin": 9.471498082166441,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "dc_source_power_max",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.00010004676981623106,
+                    "lower": null,
+                    "upper": 0,
+                    "margin": -0.00010004676981623106,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "dc_source_power_min",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.00010004676981623106,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.00010004676981623106,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "continuous_rail_headroom",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 76.86132128656534,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 76.86132128656534,
+                    "tolerance": 1.0e-5
+                }
+            ],
+            "rail": {
+                "lower_V": 76.86132128656534,
+                "upper_V": 76.86132194435083,
+                "branch": "phase_2",
+                "evaluations": 448,
+                "angle_rad": 3.153337193997043,
+                "converged": true
+            }
+        },
+        "pv_ld1970_load_c": {
+            "checked": true,
+            "passed": true,
+            "checks": [
+                {
+                    "name": "converter_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.5942679233479735,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 10.399066880327528,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 9.92928239248883,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 15.07071760751117,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.843839982049885,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 18.156160017950114,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.59426792333513,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 10.39906688034037,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 9.92928239247017,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 15.07071760752983,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.843198656490764,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 18.156801343509237,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.594267923353248,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 10.399066880322252,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 9.929282392496491,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 15.070717607503509,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.85952479241096,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 18.14047520758904,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "three_leg_zero_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 4.440892098500626e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -4.440892098500626e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 5.4930801582266845e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -5.4930801582266845e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 5.329070518200751e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -5.329070518200751e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.2370893888999141e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.2370893888999141e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.3203721447146771e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.3203721447146771e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 4.518280359883027e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -4.518280359883027e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 5.661048867003676e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -5.661048867003676e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.482534153247273e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -2.482534153247273e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 1.1168440202394181e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.1168440202394181e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.2887833992611187e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -2.2887833992611187e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "poc_apparent_power",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 3509.874836165773,
+                    "lower": null,
+                    "upper": 10000,
+                    "margin": 6490.125163834227,
+                    "tolerance": 0.0101
+                },
+                {
+                    "name": "dc_energy_quadrature",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 5.684341886080801e-13,
+                    "lower": 0,
+                    "upper": 1.0e-6,
+                    "margin": 5.684341886080801e-13,
+                    "tolerance": 1.000000001e-5
+                },
+                {
+                    "name": "dc_energy_positive_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 848.1501568866685,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 848.1501568866685,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_energy_maximum_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 851.8478324038546,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 851.8478324038546,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_frozen_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 9.025318944042256,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 9.025318944042256,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_ac_variation_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 5.221117719303468,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 5.221117719303468,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 14.246436663345724,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 14.246436663345724,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_voltage_min",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 833.9037202233227,
+                    "lower": 800,
+                    "upper": null,
+                    "margin": 33.90372022332269,
+                    "tolerance": 1.8e-5
+                },
+                {
+                    "name": "dc_voltage_max",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 866.0942690672003,
+                    "lower": null,
+                    "upper": 900,
+                    "margin": 33.905730932799656,
+                    "tolerance": 1.9e-5
+                },
+                {
+                    "name": "dc_voltage_ripple",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.8488366652165633,
+                    "lower": null,
+                    "upper": 50,
+                    "margin": 48.15116333478343,
+                    "tolerance": 1.0500000000000001e-5
+                },
+                {
+                    "name": "capacitor_low_frequency_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.03285667893230373,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.03285667893230373,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_carrier_prediction",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.670605930851991,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.670605930851991,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_frozen_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.5612219145686717,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.5612219145686717,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_ac_induced_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.45057712675098616,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.45057712675098616,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_damping_reserve",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.07005263533621076,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.07005263533621076,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_modulation",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 76.90300082884903,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 76.90300082884903,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_quadrature",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 1.1944799780394533e-6,
+                    "lower": 0,
+                    "upper": 0.0001,
+                    "margin": 1.1944799780394533e-6,
+                    "tolerance": 1.0000001e-5
+                },
+                {
+                    "name": "allocation_pwm_actual_capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.6708080423819847,
+                    "lower": 0,
+                    "upper": 13,
+                    "margin": 2.6708080423819847,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 3.1131706383435502,
+                    "lower": null,
+                    "upper": 13,
+                    "margin": 9.88682936165645,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "dc_source_power_max",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.0001000477138717315,
+                    "lower": null,
+                    "upper": 0,
+                    "margin": -0.0001000477138717315,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "dc_source_power_min",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.0001000477138717315,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.0001000477138717315,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "continuous_rail_headroom",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 69.85923482678098,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 69.85923482678098,
+                    "tolerance": 1.0e-5
+                }
+            ],
+            "rail": {
+                "lower_V": 69.85923482678098,
+                "upper_V": 69.85923544052352,
+                "branch": "phase_2",
+                "evaluations": 440,
+                "angle_rad": 3.1475847660424714,
+                "converged": true
+            }
+        },
+        "pv_ld1668_load_a": {
+            "checked": true,
+            "passed": true,
+            "checks": [
+                {
+                    "name": "converter_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.73337148561296,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 10.25996331806254,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 10.131230350633208,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 14.868769649366792,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.044084578601915,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.955915421398085,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.733371485608034,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 10.259963318067467,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 10.131230350626062,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 14.868769649373938,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.04415526156434,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.95584473843566,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.733371485615131,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 10.259963318060368,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 10.131230350636358,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 14.868769649363642,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.060444369353617,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.93955563064638,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "three_leg_zero_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 4.440892098500626e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -4.440892098500626e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.3322676295501878e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.3322676295501878e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 7.993605777301127e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -7.993605777301127e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 9.441466109136565e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -9.441466109136565e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.0092653981320431e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.0092653981320431e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.287870672119793e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.287870672119793e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 9.589139651961702e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -9.589139651961702e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.482534153247273e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -2.482534153247273e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 1.1123893155135927e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.1123893155135927e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.7755575615628914e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -2.7755575615628914e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "poc_apparent_power",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 3621.479773339158,
+                    "lower": null,
+                    "upper": 10000,
+                    "margin": 6378.520226660842,
+                    "tolerance": 0.0101
+                },
+                {
+                    "name": "dc_energy_quadrature",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 5.684341886080801e-13,
+                    "lower": 0,
+                    "upper": 1.0e-6,
+                    "margin": 5.684341886080801e-13,
+                    "tolerance": 1.000000001e-5
+                },
+                {
+                    "name": "dc_energy_positive_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 848.0649252663103,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 848.0649252663103,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_energy_maximum_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 851.9328745783836,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 851.9328745783836,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_frozen_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 9.261976707495435,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 9.261976707495435,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_ac_variation_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 5.221117719303468,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 5.221117719303468,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 14.483094426798903,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 14.483094426798903,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_voltage_min",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 833.5818308395114,
+                    "lower": 800,
+                    "upper": null,
+                    "margin": 33.58183083951144,
+                    "tolerance": 1.8e-5
+                },
+                {
+                    "name": "dc_voltage_max",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 866.4159690051824,
+                    "lower": null,
+                    "upper": 900,
+                    "margin": 33.58403099481757,
+                    "tolerance": 1.9e-5
+                },
+                {
+                    "name": "dc_voltage_ripple",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.933973404551268,
+                    "lower": null,
+                    "upper": 50,
+                    "margin": 48.06602659544873,
+                    "tolerance": 1.0500000000000001e-5
+                },
+                {
+                    "name": "capacitor_low_frequency_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.03436969200854391,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.03436969200854391,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_carrier_prediction",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.73725917039585,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.73725917039585,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_frozen_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.6288392213171985,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.6288392213171985,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_ac_induced_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.4507302339974554,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.4507302339974554,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_damping_reserve",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.07005962867141917,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.07005962867141917,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_modulation",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 76.8608998733726,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 76.8608998733726,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_quadrature",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.177402766978531e-6,
+                    "lower": 0,
+                    "upper": 0.0001,
+                    "margin": 2.177402766978531e-6,
+                    "tolerance": 1.0000001e-5
+                },
+                {
+                    "name": "allocation_pwm_actual_capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.7374749389985182,
+                    "lower": 0,
+                    "upper": 13,
+                    "margin": 2.7374749389985182,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 3.1879321889651866,
+                    "lower": null,
+                    "upper": 13,
+                    "margin": 9.812067811034813,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "dc_source_power_max",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.00010002521788976537,
+                    "lower": null,
+                    "upper": 0,
+                    "margin": -0.00010002521788976537,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "dc_source_power_min",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.00010002521788976537,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.00010002521788976537,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "continuous_rail_headroom",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 69.70045187656034,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 69.70045187656034,
+                    "tolerance": 1.0e-5
+                }
+            ],
+            "rail": {
+                "lower_V": 69.70045187656034,
+                "upper_V": 69.70045267134438,
+                "branch": "phase_2",
+                "evaluations": 460,
+                "angle_rad": 3.149454305127707,
+                "converged": true
+            }
+        },
+        "pv_ld1446_load_c": {
+            "checked": true,
+            "passed": true,
+            "checks": [
+                {
+                    "name": "converter_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.29179476573585,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 9.701540037939651,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 10.93953219613655,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 14.06046780386345,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.853854098022689,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.146145901977313,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.2917947657295334,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 9.701540037945968,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 10.939532196127429,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 14.060467803872571,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.853769184541694,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.146230815458306,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.291794765736194,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 9.701540037939306,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 10.939532196137046,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 14.060467803862954,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.8700759267478,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.129924073252198,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "three_leg_zero_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 1.3322676295501878e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.3322676295501878e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.4106387324258476e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.4106387324258476e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 5.329070518200751e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -5.329070518200751e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 3.552713678800501e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -3.552713678800501e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 6.661338147750939e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -6.661338147750939e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.1990440790417472e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.1990440790417472e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 6.530527749616485e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -6.530527749616485e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.482534153247273e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -2.482534153247273e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 3.3307142486596306e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -3.3307142486596306e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.0014830212433605e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -2.0014830212433605e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "poc_apparent_power",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 4051.383893365547,
+                    "lower": null,
+                    "upper": 10000,
+                    "margin": 5948.616106634453,
+                    "tolerance": 0.0101
+                },
+                {
+                    "name": "dc_energy_quadrature",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.4779288903810084e-12,
+                    "lower": 0,
+                    "upper": 1.0e-6,
+                    "margin": 1.4779288903810084e-12,
+                    "tolerance": 1.000000001e-5
+                },
+                {
+                    "name": "dc_energy_positive_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 847.8748523860281,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 847.8748523860281,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_energy_maximum_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 852.1224943055774,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 852.1224943055774,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_frozen_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 10.209205432692857,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 10.209205432692857,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_ac_variation_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 5.221117719303468,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 5.221117719303468,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 15.430323151996324,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 15.430323151996324,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_voltage_min",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 832.4445292340318,
+                    "lower": 800,
+                    "upper": null,
+                    "margin": 32.44452923403185,
+                    "tolerance": 1.8e-5
+                },
+                {
+                    "name": "dc_voltage_max",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 867.5528174575737,
+                    "lower": null,
+                    "upper": 900,
+                    "margin": 32.447182542426276,
+                    "tolerance": 1.9e-5
+                },
+                {
+                    "name": "dc_voltage_ripple",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 2.1238193023738665,
+                    "lower": null,
+                    "upper": 50,
+                    "margin": 47.87618069762613,
+                    "tolerance": 1.0500000000000001e-5
+                },
+                {
+                    "name": "capacitor_low_frequency_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.03774355162354342,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.03774355162354342,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_carrier_prediction",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.995828046846529,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.995828046846529,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_frozen_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.891125853568737,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.891125853568737,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_ac_induced_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.4487993868994595,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.4487993868994595,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_damping_reserve",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.07007522221234767,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.07007522221234767,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_modulation",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 78.33149631961913,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 78.33149631961913,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_quadrature",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 1.0596113284577768e-6,
+                    "lower": 0,
+                    "upper": 0.0001,
+                    "margin": 1.0596113284577768e-6,
+                    "tolerance": 1.0000001e-5
+                },
+                {
+                    "name": "allocation_pwm_actual_capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.9960657973351394,
+                    "lower": 0,
+                    "upper": 13,
+                    "margin": 2.9960657973351394,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 3.4795025563925557,
+                    "lower": null,
+                    "upper": 13,
+                    "margin": 9.520497443607445,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "dc_source_power_max",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.00010005059141349193,
+                    "lower": null,
+                    "upper": 0,
+                    "margin": -0.00010005059141349193,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "dc_source_power_min",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.00010005059141349193,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.00010005059141349193,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "continuous_rail_headroom",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 70.70273117695507,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 70.70273117695507,
+                    "tolerance": 1.0e-5
+                }
+            ],
+            "rail": {
+                "lower_V": 70.70273117695507,
+                "upper_V": 70.70273196893493,
+                "branch": "phase_2",
+                "evaluations": 464,
+                "angle_rad": 3.1489749361314923,
+                "converged": true
+            }
+        },
+        "pv_ld2050_load_a": {
+            "checked": true,
+            "passed": true,
+            "checks": [
+                {
+                    "name": "converter_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.22837431912564,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 9.76496048454986,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 10.84790620507109,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 14.15209379492891,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.763227126855907,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.236772873144094,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.228374319115107,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 9.764960484560394,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 10.847906205055871,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 14.152093794944129,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.76275380613136,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.23724619386864,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.228374319125278,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 9.764960484550222,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 10.847906205070567,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 14.152093794929433,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.77908214404407,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.220917855955932,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "three_leg_zero_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 8.881784197001252e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -8.881784197001252e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.1554856477198506e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.1554856477198506e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.7763568394002505e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.7763568394002505e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.2434497875801753e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.2434497875801753e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 4.3737714791252564e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -4.3737714791252564e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.0658177176412646e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.0658177176412646e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 3.0927234722497852e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -3.0927234722497852e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.0014830212433605e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -2.0014830212433605e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 4.441739050683927e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -4.441739050683927e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.0014830212433605e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -2.0014830212433605e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "poc_apparent_power",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 3999.8864364142783,
+                    "lower": null,
+                    "upper": 10000,
+                    "margin": 6000.113563585722,
+                    "tolerance": 0.0101
+                },
+                {
+                    "name": "dc_energy_quadrature",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.1368683772161603e-13,
+                    "lower": 0,
+                    "upper": 1.0e-6,
+                    "margin": 1.1368683772161603e-13,
+                    "tolerance": 1.000000001e-5
+                },
+                {
+                    "name": "dc_energy_positive_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 847.918894028066,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 847.918894028066,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_energy_maximum_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 852.0785614329192,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 852.0785614329192,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_frozen_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 10.10183122441024,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 10.10183122441024,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_ac_variation_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 5.221117719303468,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 5.221117719303468,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 15.322948943713708,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 15.322948943713708,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_voltage_min",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 832.5959450843523,
+                    "lower": 800,
+                    "upper": null,
+                    "margin": 32.59594508435225,
+                    "tolerance": 1.8e-5
+                },
+                {
+                    "name": "dc_voltage_max",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 867.4015103766329,
+                    "lower": null,
+                    "upper": 900,
+                    "margin": 32.59848962336707,
+                    "tolerance": 1.9e-5
+                },
+                {
+                    "name": "dc_voltage_ripple",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 2.079832145889108,
+                    "lower": null,
+                    "upper": 50,
+                    "margin": 47.92016785411089,
+                    "tolerance": 1.0500000000000001e-5
+                },
+                {
+                    "name": "capacitor_low_frequency_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.03696183068287079,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.03696183068287079,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_carrier_prediction",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.9652901229388178,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.9652901229388178,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_frozen_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.8602443516604095,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.8602443516604095,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_ac_induced_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.44865631688384955,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.44865631688384955,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_damping_reserve",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.0700716092709706,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.0700716092709706,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_modulation",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 78.40019181452152,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 78.40019181452152,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_quadrature",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.656414169077692e-6,
+                    "lower": 0,
+                    "upper": 0.0001,
+                    "margin": 2.656414169077692e-6,
+                    "tolerance": 1.0000001e-5
+                },
+                {
+                    "name": "allocation_pwm_actual_capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.965520475418428,
+                    "lower": 0,
+                    "upper": 13,
+                    "margin": 2.965520475418428,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 3.4449843245935585,
+                    "lower": null,
+                    "upper": 13,
+                    "margin": 9.555015675406441,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "dc_source_power_max",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.0001000765594767472,
+                    "lower": null,
+                    "upper": 0,
+                    "margin": -0.0001000765594767472,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "dc_source_power_min",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.0001000765594767472,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.0001000765594767472,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "continuous_rail_headroom",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 70.82430169669976,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 70.82430169669976,
+                    "tolerance": 1.0e-5
+                }
+            ],
+            "rail": {
+                "lower_V": 70.82430169669976,
+                "upper_V": 70.82430248843133,
+                "branch": "phase_2",
+                "evaluations": 438,
+                "angle_rad": 3.148112071938307,
+                "converged": true
+            }
+        },
+        "pv_ld2804_load_c": {
+            "checked": true,
+            "passed": true,
+            "checks": [
+                {
+                    "name": "converter_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.2456304219699215,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 9.747704381705578,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 10.87284079023774,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 14.12715920976226,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.787972198334417,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.212027801665585,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.245630421961667,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 9.747704381713834,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 10.872840790225812,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 14.127159209774188,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.787591322975917,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.212408677024083,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.245630421973477,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 9.747704381702023,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 10.872840790242876,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 14.127159209757124,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.803914139820335,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.196085860179664,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "three_leg_zero_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 1.9860273225978185e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.9860273225978185e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.1546319456101628e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.1546319456101628e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 0,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": 0,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 6.764165321960921e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -6.764165321960921e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 3.800791407964896e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -3.800791407964896e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.3766765505351941e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.3766765505351941e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 9.278170416749356e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -9.278170416749356e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.551115123125783e-17,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -5.551115123125783e-17,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.220513810852149e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -2.220513810852149e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 4.577566798522237e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -4.577566798522237e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "poc_apparent_power",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 4013.665824757944,
+                    "lower": null,
+                    "upper": 10000,
+                    "margin": 5986.3341752420565,
+                    "tolerance": 0.0101
+                },
+                {
+                    "name": "dc_energy_quadrature",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.2505552149377763e-12,
+                    "lower": 0,
+                    "upper": 1.0e-6,
+                    "margin": 1.2505552149377763e-12,
+                    "tolerance": 1.000000001e-5
+                },
+                {
+                    "name": "dc_energy_positive_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 847.9078296161592,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 847.9078296161592,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_energy_maximum_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 852.0895987329563,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 852.0895987329563,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_frozen_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 10.131051441405903,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 10.131051441405903,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_ac_variation_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 5.221117719303468,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 5.221117719303468,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 15.352169160709371,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 15.352169160709371,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_voltage_min",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 832.5556604554498,
+                    "lower": 800,
+                    "upper": null,
+                    "margin": 32.55566045544981,
+                    "tolerance": 1.8e-5
+                },
+                {
+                    "name": "dc_voltage_max",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 867.4417678936658,
+                    "lower": null,
+                    "upper": 900,
+                    "margin": 32.55823210633423,
+                    "tolerance": 1.9e-5
+                },
+                {
+                    "name": "dc_voltage_ripple",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 2.0908829769172113,
+                    "lower": null,
+                    "upper": 50,
+                    "margin": 47.909117023082786,
+                    "tolerance": 1.0500000000000001e-5
+                },
+                {
+                    "name": "capacitor_low_frequency_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.03715822132067076,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.03715822132067076,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_carrier_prediction",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.9734966358705472,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.9734966358705472,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_frozen_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.8685485184022284,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.8685485184022284,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_ac_induced_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.4486658156713166,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.4486658156713166,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_damping_reserve",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.07007251656251401,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.07007251656251401,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_modulation",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 78.40333719072072,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 78.40333719072072,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_quadrature",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.1292483749491e-6,
+                    "lower": 0,
+                    "upper": 0.0001,
+                    "margin": 2.1292483749491e-6,
+                    "tolerance": 1.0000001e-5
+                },
+                {
+                    "name": "allocation_pwm_actual_capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.9737288001674225,
+                    "lower": 0,
+                    "upper": 13,
+                    "margin": 2.9737288001674225,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 3.45426105912554,
+                    "lower": null,
+                    "upper": 13,
+                    "margin": 9.545738940874461,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "dc_source_power_max",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.00010007528578626079,
+                    "lower": null,
+                    "upper": 0,
+                    "margin": -0.00010007528578626079,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "dc_source_power_min",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.00010007528578626079,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.00010007528578626079,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "continuous_rail_headroom",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 70.81306611194398,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 70.81306611194398,
+                    "tolerance": 1.0e-5
+                }
+            ],
+            "rail": {
+                "lower_V": 70.81306611194398,
+                "upper_V": 70.81306690369166,
+                "branch": "phase_2",
+                "evaluations": 436,
+                "angle_rad": 3.1483038195367925,
+                "converged": true
+            }
+        },
+        "pv_ld626_load_c": {
+            "checked": true,
+            "passed": true,
+            "checks": [
+                {
+                    "name": "converter_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.575136299164727,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 10.418198504510773,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 9.901486219654734,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 15.098513780345266,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.816207727024862,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 18.18379227297514,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.575136299154259,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 10.418198504521241,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 9.901486219639525,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 15.098513780360475,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.815507666168998,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 18.184492333831002,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.575136299164336,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 10.418198504511164,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 9.901486219654165,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 15.098513780345835,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.831847061458237,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 18.168152938541763,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "three_leg_zero_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 1.2560739669470201e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.2560739669470201e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 7.32410687763558e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -7.32410687763558e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 9.769962616701378e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -9.769962616701378e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 8.188600426433445e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -8.188600426433445e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 7.361875398226483e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -7.361875398226483e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 8.43769498715119e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -8.43769498715119e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.831026719408895e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.831026719408895e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 3.3766115072321297e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -3.3766115072321297e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 1.1107649934270853e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.1107649934270853e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 1.2412670766236366e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.2412670766236366e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "poc_apparent_power",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 3494.6454698673024,
+                    "lower": null,
+                    "upper": 10000,
+                    "margin": 6505.354530132698,
+                    "tolerance": 0.0101
+                },
+                {
+                    "name": "dc_energy_quadrature",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 5.684341886080801e-13,
+                    "lower": 0,
+                    "upper": 1.0e-6,
+                    "margin": 5.684341886080801e-13,
+                    "tolerance": 1.000000001e-5
+                },
+                {
+                    "name": "dc_energy_positive_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 848.1584763215009,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 848.1584763215009,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_energy_maximum_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 851.8395310044646,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 851.8395310044646,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_frozen_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 8.992745304000433,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 8.992745304000433,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_ac_variation_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 5.221117719303468,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 5.221117719303468,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 14.213863023303901,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 14.213863023303901,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_voltage_min",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 833.9446132981969,
+                    "lower": 800,
+                    "upper": null,
+                    "margin": 33.94461329819694,
+                    "tolerance": 1.8e-5
+                },
+                {
+                    "name": "dc_voltage_max",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 866.0533940277685,
+                    "lower": null,
+                    "upper": 900,
+                    "margin": 33.94660597223151,
+                    "tolerance": 1.9e-5
+                },
+                {
+                    "name": "dc_voltage_ripple",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.8405262627829673,
+                    "lower": null,
+                    "upper": 50,
+                    "margin": 48.159473737217034,
+                    "tolerance": 1.0500000000000001e-5
+                },
+                {
+                    "name": "capacitor_low_frequency_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.03270899009073416,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.03270899009073416,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_carrier_prediction",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.661490024711699,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.661490024711699,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_frozen_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.5519669478424745,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.5519669478424745,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_ac_induced_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.45057294836435496,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.45057294836435496,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_damping_reserve",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.07005195200415615,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.07005195200415615,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_modulation",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 76.89893932217257,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 76.89893932217257,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_quadrature",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.335903042220536e-7,
+                    "lower": 0,
+                    "upper": 0.0001,
+                    "margin": 6.335903042220536e-7,
+                    "tolerance": 1.0000001e-5
+                },
+                {
+                    "name": "allocation_pwm_actual_capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.6616910094285244,
+                    "lower": 0,
+                    "upper": 13,
+                    "margin": 2.6616910094285244,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 3.1029619621145375,
+                    "lower": null,
+                    "upper": 13,
+                    "margin": 9.897038037885462,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "dc_source_power_max",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.0001000501565755485,
+                    "lower": null,
+                    "upper": 0,
+                    "margin": -0.0001000501565755485,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "dc_source_power_min",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.0001000501565755485,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.0001000501565755485,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "continuous_rail_headroom",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 69.87133613904398,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 69.87133613904398,
+                    "tolerance": 1.0e-5
+                }
+            ],
+            "rail": {
+                "lower_V": 69.87133613904398,
+                "upper_V": 69.87133693353499,
+                "branch": "phase_2",
+                "evaluations": 448,
+                "angle_rad": 3.1474409553436065,
+                "converged": true
+            }
+        },
+        "pv_ld24_load_a": {
+            "checked": true,
+            "passed": true,
+            "checks": [
+                {
+                    "name": "converter_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.650086128537127,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 10.343248675138373,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 10.010350379227216,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 14.989649620772784,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.924231543862681,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 18.075768456137318,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.650086128528834,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 10.343248675146667,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 10.010350379215174,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 14.989649620784826,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.923883119440332,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 18.076116880559667,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.650086128540664,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 10.343248675134836,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 10.01035037923235,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 14.98964962076765,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.940197978746113,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 18.059802021253887,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "three_leg_zero_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 9.930136612989092e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -9.930136612989092e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 8.296271088900922e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -8.296271088900922e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.1546319456101628e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.1546319456101628e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 8.881784197001252e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -8.881784197001252e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 2.286089127109703e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -2.286089127109703e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.1102542492086346e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.1102542492086346e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.284984234238199e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.284984234238199e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.7755575615628914e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -2.7755575615628914e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.2237639395331597e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -2.2237639395331597e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.7755575615628914e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -2.7755575615628914e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "poc_apparent_power",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 3554.6056676279272,
+                    "lower": null,
+                    "upper": 10000,
+                    "margin": 6445.394332372072,
+                    "tolerance": 0.0101
+                },
+                {
+                    "name": "dc_energy_quadrature",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.1368683772161603e-13,
+                    "lower": 0,
+                    "upper": 1.0e-6,
+                    "margin": 1.1368683772161603e-13,
+                    "tolerance": 1.000000001e-5
+                },
+                {
+                    "name": "dc_energy_positive_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 848.1156837971621,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 848.1156837971621,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_energy_maximum_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 851.8822298952971,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 851.8822298952971,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_frozen_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 9.120320491002898,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 9.120320491002898,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_ac_variation_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 5.221117719303468,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 5.221117719303468,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 14.341438210306366,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 14.341438210306366,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_voltage_min",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 833.7742455868557,
+                    "lower": 800,
+                    "upper": null,
+                    "margin": 33.77424558685573,
+                    "tolerance": 1.8e-5
+                },
+                {
+                    "name": "dc_voltage_max",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 866.2236681056035,
+                    "lower": null,
+                    "upper": 900,
+                    "margin": 33.77633189439655,
+                    "tolerance": 1.9e-5
+                },
+                {
+                    "name": "dc_voltage_ripple",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.8832718934518742,
+                    "lower": null,
+                    "upper": 50,
+                    "margin": 48.11672810654812,
+                    "tolerance": 1.0500000000000001e-5
+                },
+                {
+                    "name": "capacitor_low_frequency_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.03346864679038198,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.03346864679038198,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_carrier_prediction",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.697334053640834,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.697334053640834,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_frozen_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.588343539616237,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.588343539616237,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_ac_induced_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.45063345272465277,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.45063345272465277,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_damping_reserve",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.07005546396145779,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.07005546396145779,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_modulation",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 76.89053486043224,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 76.89053486043224,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_quadrature",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 4.7575412165379305e-6,
+                    "lower": 0,
+                    "upper": 0.0001,
+                    "margin": 4.7575412165379305e-6,
+                    "tolerance": 1.0000001e-5
+                },
+                {
+                    "name": "allocation_pwm_actual_capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.697541685914876,
+                    "lower": 0,
+                    "upper": 13,
+                    "margin": 2.697541685914876,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 3.1431360976809843,
+                    "lower": null,
+                    "upper": 13,
+                    "margin": 9.856863902319017,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "dc_source_power_max",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.00010004156509069162,
+                    "lower": null,
+                    "upper": 0,
+                    "margin": -0.00010004156509069162,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "dc_source_power_min",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.00010004156509069162,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.00010004156509069162,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "continuous_rail_headroom",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 69.79997713521585,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 69.79997713521585,
+                    "tolerance": 1.0e-5
+                }
+            ],
+            "rail": {
+                "lower_V": 69.79997713521585,
+                "upper_V": 69.79997789233877,
+                "branch": "phase_2",
+                "evaluations": 458,
+                "angle_rad": 3.148351756436414,
+                "converged": true
+            }
+        },
+        "pv_ld868_load_a": {
+            "checked": true,
+            "passed": true,
+            "checks": [
+                {
+                    "name": "converter_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.986580792516309,
+                    "lower": null,
+                    "upper": 16.018373258501523,
+                    "margin": 10.031792465985214,
+                    "tolerance": 1.0160183732585016e-5
+                },
+                {
+                    "name": "converter_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 10.907703583673682,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 14.092296416326318,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.37153956821895,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.62846043178105,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.25371651596762,
+                    "lower": null,
+                    "upper": 16.018373258501523,
+                    "margin": 9.764656742533903,
+                    "tolerance": 1.0160183732585016e-5
+                },
+                {
+                    "name": "converter_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 11.29843828598432,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 13.70156171401568,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.75986162088291,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.24013837911709,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 4.851933582956613,
+                    "lower": null,
+                    "upper": 16.018373258501523,
+                    "margin": 11.166439675544911,
+                    "tolerance": 1.0160183732585016e-5
+                },
+                {
+                    "name": "converter_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 9.23102772517653,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 15.76897227482347,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.705193830071405,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 19.294806169928595,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "neutral_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.807582162581117,
+                    "lower": null,
+                    "upper": 16.018373258501523,
+                    "margin": 13.210791095920406,
+                    "tolerance": 1.0160183732585016e-5
+                },
+                {
+                    "name": "neutral_peak_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.161198602075624,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 18.838801397924378,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 7.640399661428378e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -7.640399661428378e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 7.105427357601002e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -7.105427357601002e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.1348195573628883e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.1348195573628883e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 4.440892098500626e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -4.440892098500626e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 9.32603861714756e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -9.32603861714756e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 5.687116766346677e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -5.687116766346677e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 1.5700924586837752e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.5700924586837752e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.204170427930421e-18,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -5.204170427930421e-18,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 1.5700924586837752e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.5700924586837752e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "poc_apparent_power",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 3536.523070614047,
+                    "lower": null,
+                    "upper": 10000,
+                    "margin": 6463.476929385954,
+                    "tolerance": 0.0101
+                },
+                {
+                    "name": "dc_energy_quadrature",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 3.410605131648481e-13,
+                    "lower": 0,
+                    "upper": 1.0e-6,
+                    "margin": 3.410605131648481e-13,
+                    "tolerance": 1.000000001e-5
+                },
+                {
+                    "name": "dc_energy_positive_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 846.8044288926073,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 846.8044288926073,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_energy_maximum_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 853.1895754784717,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 853.1895754784717,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_frozen_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.7756332026877775,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 1.7756332026877775,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_ac_variation_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.7894108953219099,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 1.7894108953219099,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 3.5650440980096874,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 3.5650440980096874,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_voltage_min",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 843.2393847945976,
+                    "lower": 800,
+                    "upper": null,
+                    "margin": 43.23938479459764,
+                    "tolerance": 1.8e-5
+                },
+                {
+                    "name": "dc_voltage_max",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 856.7546195764814,
+                    "lower": null,
+                    "upper": 900,
+                    "margin": 43.245380423518554,
+                    "tolerance": 1.9e-5
+                },
+                {
+                    "name": "dc_voltage_ripple",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 3.1925676630591218,
+                    "lower": null,
+                    "upper": 50,
+                    "margin": 46.80743233694088,
+                    "tolerance": 1.0500000000000001e-5
+                },
+                {
+                    "name": "capacitor_low_frequency_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.3120530470637467,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.3120530470637467,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_carrier_prediction",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.765447519436108,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.765447519436108,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_frozen_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.6121254036425428,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.6121254036425428,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_ac_induced_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.5355074588030762,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.5355074588030762,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_damping_reserve",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.09899531420376136,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.09899531420376136,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_modulation",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 78.61386957813073,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 78.61386957813073,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_quadrature",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.163562744936456e-6,
+                    "lower": 0,
+                    "upper": 0.0001,
+                    "margin": 5.163562744936456e-6,
+                    "tolerance": 1.0000001e-5
+                },
+                {
+                    "name": "allocation_pwm_actual_capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.7829978596716693,
+                    "lower": 0,
+                    "upper": 13,
+                    "margin": 2.7829978596716693,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 3.5385837739499215,
+                    "lower": null,
+                    "upper": 13,
+                    "margin": 9.461416226050078,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "dc_source_power_max",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.00010003648468170923,
+                    "lower": null,
+                    "upper": 0,
+                    "margin": -0.00010003648468170923,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "dc_source_power_min",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.00010003648468170923,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.00010003648468170923,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "continuous_rail_headroom",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 76.8510889063284,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 76.8510889063284,
+                    "tolerance": 1.0e-5
+                }
+            ],
+            "rail": {
+                "lower_V": 76.8510889063284,
+                "upper_V": 76.8510897011073,
+                "branch": "phase_2",
+                "evaluations": 452,
+                "angle_rad": 3.153481004695907,
+                "converged": true
+            }
+        },
+        "pv_ld248_load_b": {
+            "checked": true,
+            "passed": true,
+            "checks": [
+                {
+                    "name": "converter_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.166320167503033,
+                    "lower": null,
+                    "upper": 16.018373258501523,
+                    "margin": 9.85205309099849,
+                    "tolerance": 1.0160183732585016e-5
+                },
+                {
+                    "name": "converter_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 11.17073501588758,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 13.82926498411242,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.632973883282925,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.367026116717074,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.325633444118016,
+                    "lower": null,
+                    "upper": 16.018373258501523,
+                    "margin": 9.692739814383508,
+                    "tolerance": 1.0160183732585016e-5
+                },
+                {
+                    "name": "converter_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 11.403433799114676,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 13.596566200885324,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.864232772350779,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.13576722764922,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 4.8778237495410135,
+                    "lower": null,
+                    "upper": 16.018373258501523,
+                    "margin": 11.14054950896051,
+                    "tolerance": 1.0160183732585016e-5
+                },
+                {
+                    "name": "converter_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 9.26968909375001,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 15.73031090624999,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.743659037649104,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 19.256340962350897,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "neutral_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.8479344415870353,
+                    "lower": null,
+                    "upper": 16.018373258501523,
+                    "margin": 13.170438816914487,
+                    "tolerance": 1.0160183732585016e-5
+                },
+                {
+                    "name": "neutral_peak_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.285895947403591,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 18.714104052596408,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 5.9580819677934555e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -5.9580819677934555e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.5987597044060495e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.5987597044060495e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 5.773159728050814e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -5.773159728050814e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 8.484312441289354e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -8.484312441289354e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.7763568394002505e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.7763568394002505e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.1559655780924143e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.1559655780924143e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": 0,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 1.1102230246251565e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.1102230246251565e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.0014830212433605e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -2.0014830212433605e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "poc_apparent_power",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 3611.7854894266575,
+                    "lower": null,
+                    "upper": 10000,
+                    "margin": 6388.2145105733425,
+                    "tolerance": 0.0101
+                },
+                {
+                    "name": "dc_energy_quadrature",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.5916157281026244e-12,
+                    "lower": 0,
+                    "upper": 1.0e-6,
+                    "margin": 1.5916157281026244e-12,
+                    "tolerance": 1.000000001e-5
+                },
+                {
+                    "name": "dc_energy_positive_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 846.6188540048362,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 846.6188540048362,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_energy_maximum_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 853.3744345108697,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 853.3744345108697,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_frozen_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.8133736614410232,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 1.8133736614410232,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_ac_variation_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.7894108953219099,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 1.7894108953219099,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 3.6027845567629333,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 3.6027845567629333,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_voltage_min",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 843.0160694480733,
+                    "lower": 800,
+                    "upper": null,
+                    "margin": 43.01606944807327,
+                    "tolerance": 1.8e-5
+                },
+                {
+                    "name": "dc_voltage_max",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 856.9772190676326,
+                    "lower": null,
+                    "upper": 900,
+                    "margin": 43.02278093236737,
+                    "tolerance": 1.9e-5
+                },
+                {
+                    "name": "dc_voltage_ripple",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 3.3777835853405653,
+                    "lower": null,
+                    "upper": 50,
+                    "margin": 46.622216414659434,
+                    "tolerance": 1.0500000000000001e-5
+                },
+                {
+                    "name": "capacitor_low_frequency_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.3301567870437294,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.3301567870437294,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_carrier_prediction",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.814198667334604,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.814198667334604,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_frozen_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.6618128916570183,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.6618128916570183,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_ac_induced_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.5356910490880626,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.5356910490880626,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_damping_reserve",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.0990167636190232,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.0990167636190232,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_modulation",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 78.52577244454227,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 78.52577244454227,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_quadrature",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 3.1091894796553277e-6,
+                    "lower": 0,
+                    "upper": 0.0001,
+                    "margin": 3.1091894796553277e-6,
+                    "tolerance": 1.0000001e-5
+                },
+                {
+                    "name": "allocation_pwm_actual_capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.83349918709339,
+                    "lower": 0,
+                    "upper": 13,
+                    "margin": 2.83349918709339,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 3.5881773470959177,
+                    "lower": null,
+                    "upper": 13,
+                    "margin": 9.411822652904082,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "dc_source_power_max",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.00010002316903978681,
+                    "lower": null,
+                    "upper": 0,
+                    "margin": -0.00010002316903978681,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "dc_source_power_min",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.00010002316903978681,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.00010002316903978681,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "continuous_rail_headroom",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 76.74454580610053,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 76.74454580610053,
+                    "tolerance": 1.0e-5
+                }
+            ],
+            "rail": {
+                "lower_V": 76.74454580610053,
+                "upper_V": 76.74454628740712,
+                "branch": "phase_1",
+                "evaluations": 464,
+                "angle_rad": 1.0203369084420584,
+                "converged": true
+            }
+        },
+        "pv_ld1291_load_b": {
+            "checked": true,
+            "passed": true,
+            "checks": [
+                {
+                    "name": "converter_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.7541788298997245,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 10.239155973775777,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 10.16141548754375,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 14.83858451245625,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.074074332765537,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.925925667234463,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.754178829897364,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 10.239155973778136,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 10.161415487540324,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 14.838584512459676,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.0742150075533194,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.92578499244668,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.754178829900856,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 10.239155973774643,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 10.161415487545389,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 14.838584512454611,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 7.090506869159378,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 17.909493130840623,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "three_leg_zero_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 1.2560739669470201e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.2560739669470201e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 7.640399661428378e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -7.640399661428378e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.4210854715202004e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.4210854715202004e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 7.160723346098895e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -7.160723346098895e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.0480881692492569e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.0480881692492569e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 3.109120064723846e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -3.109120064723846e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 9.565974336450906e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -9.565974336450906e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 1.1102230246251565e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.1102230246251565e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 1.734723475976807e-18,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.734723475976807e-18,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.220446049250313e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -2.220446049250313e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "poc_apparent_power",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 3638.08315222001,
+                    "lower": null,
+                    "upper": 10000,
+                    "margin": 6361.91684777999,
+                    "tolerance": 0.0101
+                },
+                {
+                    "name": "dc_energy_quadrature",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.1368683772161603e-13,
+                    "lower": 0,
+                    "upper": 1.0e-6,
+                    "margin": 1.1368683772161603e-13,
+                    "tolerance": 1.000000001e-5
+                },
+                {
+                    "name": "dc_energy_positive_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 848.0529976047192,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 848.0529976047192,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_energy_maximum_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 851.9447750487392,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 851.9447750487392,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_frozen_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 9.29734991481334,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 9.29734991481334,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_ac_variation_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 5.221117719303468,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 5.221117719303468,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 14.518467634116808,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 14.518467634116808,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_voltage_min",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 833.5345299706023,
+                    "lower": 800,
+                    "upper": null,
+                    "margin": 33.53452997060231,
+                    "tolerance": 1.8e-5
+                },
+                {
+                    "name": "dc_voltage_max",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 866.463242682856,
+                    "lower": null,
+                    "upper": 900,
+                    "margin": 33.53675731714395,
+                    "tolerance": 1.9e-5
+                },
+                {
+                    "name": "dc_voltage_ripple",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.9458874472522971,
+                    "lower": null,
+                    "upper": 50,
+                    "margin": 48.0541125527477,
+                    "tolerance": 1.0500000000000001e-5
+                },
+                {
+                    "name": "capacitor_low_frequency_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.03458142321029202,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.03458142321029202,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_carrier_prediction",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.7471800910689717,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.7471800910689717,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_frozen_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.638902053870177,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.638902053870177,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_ac_induced_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.4507379289941313,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.4507379289941313,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_damping_reserve",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.07006060726662218,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.07006060726662218,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_modulation",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 76.86110661535298,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 76.86110661535298,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_quadrature",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 1.3401476062213646e-6,
+                    "lower": 0,
+                    "upper": 0.0001,
+                    "margin": 1.3401476062213646e-6,
+                    "tolerance": 1.0000001e-5
+                },
+                {
+                    "name": "allocation_pwm_actual_capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.7473977374229914,
+                    "lower": 0,
+                    "upper": 13,
+                    "margin": 2.7473977374229914,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 3.1990742809512906,
+                    "lower": null,
+                    "upper": 13,
+                    "margin": 9.80092571904871,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "dc_source_power_max",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.00010001480256960349,
+                    "lower": null,
+                    "upper": 0,
+                    "margin": -0.00010001480256960349,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "dc_source_power_min",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.00010001480256960349,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.00010001480256960349,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "continuous_rail_headroom",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 69.68317414695674,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 69.68317414695674,
+                    "tolerance": 1.0e-5
+                }
+            ],
+            "rail": {
+                "lower_V": 69.68317414695674,
+                "upper_V": 69.68317494176878,
+                "branch": "phase_2",
+                "evaluations": 450,
+                "angle_rad": 3.149358431328464,
+                "converged": true
+            }
+        },
+        "pv_ld2186_load_b": {
+            "checked": true,
+            "passed": true,
+            "checks": [
+                {
+                    "name": "converter_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.582289779153823,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 10.411045024521677,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 9.911880067710253,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 15.088119932289747,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.826518283603639,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 18.17348171639636,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.582289779143346,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 10.411045024532154,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 9.911880067695032,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 15.088119932304968,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.825851559118947,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 18.174148440881055,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "converter_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 5.582289779153436,
+                    "lower": null,
+                    "upper": 15.9933348036755,
+                    "margin": 10.411045024522064,
+                    "tolerance": 1.0159933348036755e-5
+                },
+                {
+                    "name": "converter_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 9.911880067709692,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 15.088119932290308,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "grid_peak_current_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 6.842188466226531,
+                    "lower": null,
+                    "upper": 25,
+                    "margin": 18.15781153377347,
+                    "tolerance": 1.025e-5
+                },
+                {
+                    "name": "three_leg_zero_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 9.930136612989092e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -9.930136612989092e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 8.005932084973442e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -8.005932084973442e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 6.217248937900877e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -6.217248937900877e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "converter_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 8.881784197001252e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -8.881784197001252e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_1",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.1322097734007351e-15,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.1322097734007351e-15,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_2",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.0658177176412646e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.0658177176412646e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "grid_filter_kvl_3",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.2813339763665173e-14,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.2813339763665173e-14,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_1",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.7755575615628914e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -2.7755575615628914e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_2",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 1.1103585416259206e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -1.1103585416259206e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "filter_kcl_3",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.0014830212433605e-16,
+                    "lower": 0,
+                    "upper": 0,
+                    "margin": -2.0014830212433605e-16,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "poc_apparent_power",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 3500.3753347897373,
+                    "lower": null,
+                    "upper": 10000,
+                    "margin": 6499.624665210263,
+                    "tolerance": 0.0101
+                },
+                {
+                    "name": "dc_energy_quadrature",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.8189894035458565e-12,
+                    "lower": 0,
+                    "upper": 1.0e-6,
+                    "margin": 1.8189894035458565e-12,
+                    "tolerance": 1.000000001e-5
+                },
+                {
+                    "name": "dc_energy_positive_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 848.154469936849,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 848.154469936849,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_energy_maximum_voltage",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 851.8435287139331,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 851.8435287139331,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_frozen_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 9.004925594690494,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 9.004925594690494,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_ac_variation_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 5.221117719303468,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 5.221117719303468,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_switching_voltage_bound",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 14.226043313993962,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 14.226043313993962,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "dc_voltage_min",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 833.928426622855,
+                    "lower": 800,
+                    "upper": null,
+                    "margin": 33.928426622855,
+                    "tolerance": 1.8e-5
+                },
+                {
+                    "name": "dc_voltage_max",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 866.069572027927,
+                    "lower": null,
+                    "upper": 900,
+                    "margin": 33.93042797207295,
+                    "tolerance": 1.9e-5
+                },
+                {
+                    "name": "dc_voltage_ripple",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 1.8445283027915134,
+                    "lower": null,
+                    "upper": 50,
+                    "margin": 48.15547169720848,
+                    "tolerance": 1.0500000000000001e-5
+                },
+                {
+                    "name": "capacitor_low_frequency_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.032780112597141246,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.032780112597141246,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_carrier_prediction",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.6649155316525355,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.6649155316525355,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_frozen_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.555443783714757,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 2.555443783714757,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_ac_induced_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.45058002201550007,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.45058002201550007,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_damping_reserve",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 0.07005228131237935,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.07005228131237935,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_modulation",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 76.897130340437,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 76.897130340437,
+                    "tolerance": 1.0e-5
+                },
+                {
+                    "name": "allocation_pwm_quadrature",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 1.1339721872616337e-6,
+                    "lower": 0,
+                    "upper": 0.0001,
+                    "margin": 1.1339721872616337e-6,
+                    "tolerance": 1.0000001e-5
+                },
+                {
+                    "name": "allocation_pwm_actual_capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 2.665117131877096,
+                    "lower": 0,
+                    "upper": 13,
+                    "margin": 2.665117131877096,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "capacitor_current",
+                    "passed": true,
+                    "unit": "A",
+                    "value": 3.1067986893532082,
+                    "lower": null,
+                    "upper": 13,
+                    "margin": 9.893201310646791,
+                    "tolerance": 1.0130000000000001e-5
+                },
+                {
+                    "name": "dc_source_power_max",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.00010004993163192921,
+                    "lower": null,
+                    "upper": 0,
+                    "margin": -0.00010004993163192921,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "dc_source_power_min",
+                    "passed": true,
+                    "unit": "VA",
+                    "value": 0.00010004993163192921,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 0.00010004993163192921,
+                    "tolerance": 0.01
+                },
+                {
+                    "name": "continuous_rail_headroom",
+                    "passed": true,
+                    "unit": "V",
+                    "value": 69.86346371380934,
+                    "lower": 0,
+                    "upper": null,
+                    "margin": 69.86346371380934,
+                    "tolerance": 1.0e-5
+                }
+            ],
+            "rail": {
+                "lower_V": 69.86346371380934,
+                "upper_V": 69.8634645083134,
+                "branch": "phase_2",
+                "evaluations": 444,
+                "angle_rad": 3.1475368291428496,
+                "converged": true
+            }
+        }
+    },
+    "solve": {
+        "has_primal": true,
+        "termination_status": "LOCALLY_SOLVED",
+        "primal_status": "FEASIBLE_POINT",
+        "publishable": true,
+        "optimal": true,
+        "feasible": true
+    },
+    "accepted": true,
+    "network_accepted": true,
+    "reason": "CONVERGED"
+}
