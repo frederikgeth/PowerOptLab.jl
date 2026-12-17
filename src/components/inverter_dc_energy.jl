@@ -6,7 +6,6 @@ function _validate_dc_energy_model(inv)
         return
     end
     inv.topology in (:THREE_LEG,:FOUR_LEG) || throw(ArgumentError("nonlinear DC energy currently requires a monolithic three/four-leg link"))
-    _spwm_half_rail_phases(inv) && throw(ArgumentError("nonlinear DC energy rails implement the centered-PWM hull; pwm_strategy=:SPWM is not supported"))
     inv.dc_source_r===nothing && inv.dc_source_l==0 ||
         throw(ArgumentError("nonlinear DC energy uses constant input power; a finite small-signal source branch is not supported"))
     inv.v_dc!==nothing && inv.c_dc!==nothing || throw(ArgumentError("nonlinear energy requires v_dc and c_dc"))
@@ -121,7 +120,7 @@ function _stamp_dc_energy!(m,inv,er,ei;switching_reserve=0.)
         switching_reserve=switching_reserve,lifts=lifts)
 end
 
-function _stamp_dc_energy_rail!(m,inv,ur,ui,energy,theta)
+function _stamp_dc_energy_rail!(m,inv,ur,ui,energy,theta;poc=(ur,ui))
     c,s=cos(theta),sin(theta)
     if inv.pwm_dc_voltage_envelope
         # A positive lift avoids square-root domain failures at infeasible NLP
@@ -135,9 +134,10 @@ function _stamp_dc_energy_rail!(m,inv,ur,ui,energy,theta)
             value=sg*sqrt(2)*((ur[a]-ur[b])*c-(ui[a]-ui[b])*s)/inv.v_dc
             JuMP.@constraint(m,value<=rail)
         end
-        if inv.topology===:FOUR_LEG
+        if _has_phase_rail_rows(inv)
+            fraction=_phase_rail_fraction(inv)
             for k in 1:3,sg in (-1.,1.)
-                JuMP.@constraint(m,sg*sqrt(2)*(ur[k]*c-ui[k]*s)/inv.v_dc<=rail)
+                JuMP.@constraint(m,sg*sqrt(2)*(_nlp_pole_re(inv,ur,poc[1],k)*c-_nlp_pole_re(inv,ui,poc[2],k)*s)/inv.v_dc<=fraction*rail)
             end
         end
         return
@@ -148,12 +148,25 @@ function _stamp_dc_energy_rail!(m,inv,ur,ui,energy,theta)
         value=sqrt(2)*((ur[a]-ur[b])*c-(ui[a]-ui[b])*s)
         JuMP.@constraint(m,value^2/inv.v_dc^2<=squared/inv.v_dc^2)
     end
-    if inv.topology===:FOUR_LEG
+    if _has_phase_rail_rows(inv)
+        fraction=_phase_rail_fraction(inv)
         for k in 1:3
-            value=sqrt(2)*(ur[k]*c-ui[k]*s)
-            JuMP.@constraint(m,value^2/inv.v_dc^2<=squared/inv.v_dc^2)
+            value=sqrt(2)*(_nlp_pole_re(inv,ur,poc[1],k)*c-_nlp_pole_re(inv,ui,poc[2],k)*s)
+            JuMP.@constraint(m,value^2/inv.v_dc^2<=fraction^2*squared/inv.v_dc^2)
         end
     end
+end
+
+# Rail choices of the nonlinear-energy margins. A phase row bounds the pole
+# voltage by `fraction` of the rail; it is evaluated on the scaled phasor
+# z/fraction against the whole rail and the margin is scaled back by `fraction`.
+function _dc_energy_rail_choices(inv,u)
+    choices=[("line_$(a)_$(b)",u[a]-u[b],1.) for (a,b) in ((1,2),(2,3),(3,1))]
+    if _has_phase_rail_rows(inv)
+        fraction=_phase_rail_fraction(inv)
+        append!(choices,[("phase_$k",_pole_phasor(inv,u,k)/fraction,fraction) for k in 1:3])
+    end
+    choices
 end
 
 function _dc_energy_rail_margin(inv,u,state;switching_voltage=0.,atol=1e-6)
@@ -161,10 +174,8 @@ function _dc_energy_rail_margin(inv,u,state;switching_voltage=0.,atol=1e-6)
     if inv.pwm_dc_voltage_envelope
         return _dc_carrier_rail_margin(inv,u,state,switching_voltage;atol)
     end
-    choices=[("line_$(a)_$(b)",u[a]-u[b]) for (a,b) in ((1,2),(2,3),(3,1))]
-    inv.topology===:FOUR_LEG && append!(choices,[("phase_$k",u[k]) for k in 1:3])
     values=NamedTuple[];d=state.energy_coordinate;m=inv.m_max
-    for (name,z) in choices
+    for (name,z,fraction) in _dc_energy_rail_choices(inv,u)
         constant=m^2*state.center_V2-abs2(z)
         cosine=m^2*2inv.v_dc*real(d)-(real(z)^2-imag(z)^2)
         sine=-m^2*2inv.v_dc*imag(d)+2real(z)*imag(z)
@@ -174,7 +185,8 @@ function _dc_energy_rail_margin(inv,u,state;switching_voltage=0.,atol=1e-6)
         bus=sqrt(state.center_V2+2inv.v_dc*real(d*cis(2theta)))
         upper=m*bus-abs(sqrt(2)*real(z*cis(theta)))
         denom=squared_lower>=0 ? m*state.maximum_V+sqrt(2)*abs(z) : m*state.minimum_V
-        push!(values,(lower=squared_lower/denom,upper=upper+pad/max(1.,denom),theta=theta,name=name))
+        push!(values,(lower=fraction*squared_lower/denom,
+            upper=fraction*(upper+pad/max(1.,denom)),theta=theta,name=name))
     end
     index=argmin([r.upper for r in values])
     (lower_V=minimum(r.lower for r in values),upper_V=values[index].upper,
@@ -214,11 +226,9 @@ end
 function _dc_carrier_rail_margin(inv,u,state,reserve;atol=1e-6)
     isfinite(reserve) && reserve>=0 && state.minimum_V>0 ||
         return (lower_V=-Inf,upper_V=Inf,angle_rad=NaN,branch="dc_carrier_unresolved",converged=false,evaluations=0)
-    choices=[("line_$(a)_$(b)",u[a]-u[b]) for (a,b) in ((1,2),(2,3),(3,1))]
-    inv.topology===:FOUR_LEG && append!(choices,[("phase_$k",u[k]) for k in 1:3])
     dr,di=reim(state.energy_coordinate);B=2inv.v_dc*dr;C=-2inv.v_dc*di;H=hypot(B,C)
     results=[]
-    for (name,z) in choices
+    for (name,z,fraction) in _dc_energy_rail_choices(inv,u)
         energy(t)=state.center_V2+B*cos(2t)+C*sin(2t)
         value(t)=inv.m_max*(sqrt(energy(t))-reserve)-sqrt(2)*real(z*cis(t))
         gradient(t)=inv.m_max*(-B*sin(2t)+C*cos(2t))/sqrt(energy(t))+
@@ -227,7 +237,8 @@ function _dc_carrier_rail_margin(inv,u,state,reserve;atol=1e-6)
         pad=128eps(Float64)*max(1.,inv.m_max*(state.maximum_V+reserve)+sqrt(2)*abs(z))
         # E(t+pi)=E(t) and voltage(t+pi)=-voltage(t): one signed branch over
         # a complete cycle covers both absolute-voltage signs exactly.
-        bound=_smooth_periodic_minimum(value,gradient,curvature,pad;atol)
+        bound=_smooth_periodic_minimum(value,gradient,curvature,pad;atol=atol/fraction)
+        bound=merge(bound,(lower=fraction*bound.lower,upper=fraction*bound.upper))
         push!(results,(name=name,bound=bound))
     end
     index=argmin([r.bound.upper for r in results])

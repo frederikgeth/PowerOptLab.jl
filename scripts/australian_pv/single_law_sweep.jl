@@ -2,7 +2,8 @@
 # volt-var/volt-watt law, swept over the upstream source voltage.
 #
 # Study changes relative to the matched benchmark (declared, not measured):
-#   - every one of the 12 customers has a 6 kVA three-phase inverter with 5 kW PV;
+#   - every one of the 12 customers has a 10 kVA three-phase inverter (CSIRO
+#     fixture) with an 8.33 kW PV array (5/6 of rating, as in the benchmark);
 #   - each customer bus also carries a fixed single-phase PV export on phase C
 #     (unity PF, no volt-var), standing in for neighbouring single-phase rooftops;
 #   - source voltage swept; 2 % negative-sequence source voltage rotated -120 deg so
@@ -14,7 +15,7 @@ include("run_engineering_benchmark.jl")
 
 const SWEEP_LAWS=("mean_vv_vw","worst_vv_vw","phase_vv_vw")
 
-function single_law_fleet(net,case,label;limits=ENGINEERING_OPERATING_LIMITS,p_available=5000.)
+function single_law_fleet(net,case,label;limits=ENGINEERING_OPERATING_LIMITS,p_available=pv_peak_W())
     four=four_leg_fleet(net,case.pv_fraction)
     devices=Dict{String,ControlledDevice}();requests=Dict{String,InverterControlRequest}()
     modes=Dict{String,Symbol}();labels=Dict{String,String}()
@@ -22,7 +23,7 @@ function single_law_fleet(net,case,label;limits=ENGINEERING_OPERATING_LIMITS,p_a
         labels[id]=label
         base=label=="phase_vv_vw" ? four.devices[id].device : plant(id,net["ibr"][id]["bus"];settings=TERMINAL_CONTROL_SETTINGS)
         fields=NamedTuple{fieldnames(AdvancedInverter)}(Tuple(getfield(base,k) for k in fieldnames(AdvancedInverter)))
-        inv=AdvancedInverter(;merge(fields,(pwm_strategy=:CENTERED,f_sw=10000.,dc_energy_model=:nonlinear))...)
+        inv=AdvancedInverter(;merge(fields,(pwm_strategy=:SPWM,f_sw=HARDWARE.f_sw,dc_energy_model=:nonlinear))...)
         law=label=="phase_vv_vw" ? four.devices[id].controller :
             controller(label;design=(kappa=0.,phi2=0.),settings=TERMINAL_CONTROL_SETTINGS)
         devices[id]=ControlledDevice(engineering_plant(inv;limits),law)
@@ -72,7 +73,7 @@ function run_single_law_sweep(output;phase_c_pv=4000.,sources=(1.00,1.01,1.02,1.
         write_csv(joinpath(output,"devices.csv"),rows);write_csv(joinpath(output,"cases.csv"),cases)
     end
     write_engineering_json(joinpath(output,"environment.json"),Dict("laws"=>SWEEP_LAWS,"sources_pu"=>sources,
-        "phase_c_single_phase_pv_W_per_bus"=>phase_c_pv,"p_available_W_per_site"=>5000.,
+        "phase_c_single_phase_pv_W_per_bus"=>phase_c_pv,"p_available_W_per_site"=>pv_peak_W(),
         "load_phase_shares"=>(.60,.25,.15),"source_vuf"=>source_vuf,"source_negative_angle_rad"=>source_angle,"control_settings"=>TERMINAL_CONTROL_SETTINGS,
         "git_revision"=>strip(read(`git -C $(normpath(joinpath(ROOT,"..",".."))) rev-parse HEAD`,String))))
     cases

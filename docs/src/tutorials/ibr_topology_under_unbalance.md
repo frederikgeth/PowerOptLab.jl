@@ -69,15 +69,19 @@ common = (
 
 devices = [
     AdvancedInverter(; id="three-leg", topology=:THREE_LEG,
-        v_dc=700.0, c_dc=1.1e-3, common...),
+        v_dc=700.0, c_dc=1.1e-3, modulation=:svm, common...),
     AdvancedInverter(; id="four-leg", topology=:FOUR_LEG,
-        v_dc=700.0, c_dc=1.1e-3, In_max=40.0, common...),
+        v_dc=700.0, c_dc=1.1e-3, In_max=40.0, modulation=:svm, common...),
     AdvancedInverter(; id="split-dc", topology=:SPLIT_DC,
         v_dc=800.0, c_dc=2.8e-3, In_max=21.0, common...),
 ]
 ```
 
-The split-link unit uses a higher DC voltage because each phase is constrained
+The three- and four-leg bridges use space-vector modulation
+(`modulation=:svm`), whose zero-sequence injection gives them the full hexagon on
+a 700 V link. With the default sinusoidal modulation each phase is limited to
+half the rail and leaves no switching headroom at this operating point. The
+split-link unit uses a higher DC voltage because each phase is constrained
 against a half bus. This is a physical utilization penalty, not a numerical
 adjustment intended to equalize the answers.
 
@@ -135,7 +139,7 @@ leg rating:
 ```julia
 sequence_limited = AdvancedInverter(; id="four-leg-sequence-limited",
     topology=:FOUR_LEG, v_dc=700.0, c_dc=1.1e-3, In_max=40.0,
-    i_negative_max=0.5, common...)
+    i_negative_max=0.5, modulation=:svm, common...)
 
 r_sequence = solve_advanced_inverter(unbalanced, sequence_limited)
 @assert solve_status(r_sequence).publishable

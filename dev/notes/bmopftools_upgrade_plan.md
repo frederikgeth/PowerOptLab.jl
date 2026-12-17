@@ -232,6 +232,37 @@ already tuned for it in #90.
   `precompile_workload = false` for BMOPFTools in CI to save the extra ~45 s
   per job, if CI time matters.
 
+## 3. 4a0424a5 → e69d7722
+
+Pin bumped in this PR (`claude/poweroptlab-inverter-specs-bbff86`), together
+with the CSIRO inverter specification work. 42 upstream commits.
+
+### Upstream changes that touch PowerOptLab
+
+- **Finding codes renamed (breaking, #742).** Codes whose severity broke the
+  new severity rules (#740) moved from `W.SOL.*` to `E.SOL.*`/`I.SOL.*`.
+  PowerOptLab matches no Finding code by string, so nothing changes here.
+- **Two-terminal `THREE_LEG` IBR built as one coil (#754).** This affects
+  native BMOPFTools IBRs only; PowerOptLab replaces study IBRs with its own
+  `AdvancedInverter` stamps.
+- **Zero generator/IBR ratings are valid off ratings (#757, #765).** No
+  PowerOptLab fixture uses a zero rating.
+- **Inferred current ratings become scale hints (#747) and
+  `OpfScaling(:zonal_ampacity)` is added (#745).** The default scaling is
+  unchanged, so PowerOptLab call sites keep their solver paths.
+- **POUNCE: FERAL's inner refinement off in `solve_opf` (#771).** PowerOptLab
+  does not use POUNCE.
+- **Precompiled OPF path (#741).** This makes the first solve faster. Model
+  building is unchanged.
+- The rest is documentation, figures and global-bound internals.
+
+### Verification
+
+- Full suite at the bumped pin together with the inverter changes (Julia
+  1.12, macOS).
+- The Australian-PV evidence was regenerated in the same PR, for the CSIRO
+  hardware rather than for the pin; see the study README.
+
 ## How to repeat the check for a later pin
 
 ```sh

@@ -11,7 +11,7 @@ function _pcc_review_grid(v)
     """; from_string=true)
 end
 
-_pcc_review_plant(; kwargs...) = AdvancedInverter(;
+_pcc_review_plant(; kwargs...) = ideal_inverter(;
     id="pv", bus="poc", phase_terminals=["a","b","c"], neutral="n",
     topology=:THREE_LEG, power_limit_location=:poc, s_max=10e3,
     v_dc=800., c_dc=2e-3, r_filter=.2, x_filter=.5,

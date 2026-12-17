@@ -12,7 +12,7 @@ function engineering_solver_fixture(available)
     net["ibr"]=Dict{String,Any}("pv"=>Dict{String,Any}("bus"=>"poc",
         "topology"=>"FOUR_LEG","terminal_map"=>["a","b","c","n"]))
     spec=ControlledInverterFleetSpec(Dict("pv"=>controlled),
-        Dict("pv"=>InverterControlRequest(p_available=available,p_rated=6000.,q_scale=6000.)))
+        Dict("pv"=>InverterControlRequest(p_available=available,p_rated=HARDWARE.s_max,q_scale=HARDWARE.s_max)))
     net,(spec=spec,modes=Dict("pv"=>:energized),labels=Dict("pv"=>"phase_vv_vw"))
 end
 
@@ -69,7 +69,7 @@ end
 end
 
 @testset "Rated-capability gate: declared fixture passes, legacy fixture fails" begin
-    net,mixed=engineering_solver_fixture(5000.)
+    net,mixed=engineering_solver_fixture(pv_peak_W())
     base=mixed.spec.devices["pv"].device
     declared=rated_capability(base)
     @test all(r.accepted for r in declared)
@@ -78,7 +78,8 @@ end
     legacy=rated_capability(engineering_plant(base;limits=ENGINEERING_LEGACY_LIMITS))
     @test !any(r.accepted for r in legacy)
     @test all(occursin("capacitor_current",r.limiting) for r in legacy)
-    @test maximum(r.s_poc_VA for r in legacy)<1500.
+    # NaN-safe: most legacy corners have no feasible operating point at all.
+    @test all(r->!(r.s_poc_VA>=1500.),legacy)
 end
 
 @testset "Equal-service OPF reproduces the local fixed point on the LV feeder" begin

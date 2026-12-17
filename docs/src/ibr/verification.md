@@ -444,7 +444,7 @@ in `studies/australian_pv/HISTORY.md`.
 
 The carrier-domain and DC-boundary experiments
 (`studies/australian_pv/engineering_domain.md`, `engineering_boundary.md`) check
-the carrier approximations across P/Q, sequence and modulation under the original
+the carrier approximations across P/Q, sequence and modulation under the declared
 fixture limits; those limits only decide which points are labeled infeasible.
 
 ## Further higher-fidelity validation

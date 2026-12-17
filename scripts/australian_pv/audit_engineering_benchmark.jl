@@ -40,9 +40,7 @@ function audit_engineering_benchmark(output;python="python3")
         require(env["local_solver_options"]==canonical(ENGINEERING_OPTIONS),"local solver profile changed")
         require(env["coordinated_solver_options"]==canonical(ENGINEERING_COORDINATED_OPTIONS),"coordinated solver profile changed")
         require(env["planning_voltage_max_V"]==253.,"planning ceiling changed")
-        for field in keys(HARDWARE)
-            require(env["hardware"][string(field)]==getproperty(HARDWARE,field),"hardware changed: $field")
-        end
+        require(env["hardware"]==canonical(HARDWARE),"hardware changed")
         for field in keys(fixture)
             require(env["operating_limits"][string(field)]==getproperty(fixture,field),"engineering ceiling changed")
         end

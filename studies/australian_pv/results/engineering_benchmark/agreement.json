@@ -1,9 +1,9 @@
 {
     "night": {
-        "max_voltage_difference_V": 1.4271322967523244e-8,
-        "max_site_P_difference_W": 9.950968973271301e-7,
+        "max_voltage_difference_V": 1.4389631257639499e-8,
+        "max_site_P_difference_W": 1.6153391868556355e-6,
         "accepted": true,
-        "max_site_Q_difference_var": 5.4257426199910697e-5,
+        "max_site_Q_difference_var": 5.305234753905097e-5,
         "tolerance": {
             "reactive_var": 0.5,
             "power_W": 0.5,
@@ -11,10 +11,10 @@
         }
     },
     "nominal": {
-        "max_voltage_difference_V": 1.481919260666872e-8,
-        "max_site_P_difference_W": 7.796218142175348e-7,
+        "max_voltage_difference_V": 1.4194122411035515e-8,
+        "max_site_P_difference_W": 1.4301597275334643e-6,
         "accepted": true,
-        "max_site_Q_difference_var": 5.1072850055788876e-5,
+        "max_site_Q_difference_var": 5.495261052601563e-5,
         "tolerance": {
             "reactive_var": 0.5,
             "power_W": 0.5,
@@ -22,10 +22,10 @@
         }
     },
     "oversized_dc": {
-        "max_voltage_difference_V": 1.883248879914591e-8,
-        "max_site_P_difference_W": 4.7686878133390564e-5,
+        "max_voltage_difference_V": 1.9399843726428463e-8,
+        "max_site_P_difference_W": 5.058673741586972e-5,
         "accepted": true,
-        "max_site_Q_difference_var": 9.898048347167787e-5,
+        "max_site_Q_difference_var": 0.0001001306454782025,
         "tolerance": {
             "reactive_var": 0.5,
             "power_W": 0.5,
@@ -33,10 +33,10 @@
         }
     },
     "high_source": {
-        "max_voltage_difference_V": 1.4314220295008877e-8,
-        "max_site_P_difference_W": 1.1431347957113758e-6,
+        "max_voltage_difference_V": 1.4186910680925716e-8,
+        "max_site_P_difference_W": 1.4589984402846312e-6,
         "accepted": true,
-        "max_site_Q_difference_var": 5.1928573611803586e-5,
+        "max_site_Q_difference_var": 5.8485120462137274e-5,
         "tolerance": {
             "reactive_var": 0.5,
             "power_W": 0.5,
@@ -44,10 +44,10 @@
         }
     },
     "rotated_unbalance": {
-        "max_voltage_difference_V": 1.733101925505121e-8,
-        "max_site_P_difference_W": 1.245635985469562e-6,
+        "max_voltage_difference_V": 1.79313585544797e-8,
+        "max_site_P_difference_W": 1.947784994627e-6,
         "accepted": true,
-        "max_site_Q_difference_var": 5.192866126435547e-5,
+        "max_site_Q_difference_var": 5.625598510050622e-5,
         "tolerance": {
             "reactive_var": 0.5,
             "power_W": 0.5,

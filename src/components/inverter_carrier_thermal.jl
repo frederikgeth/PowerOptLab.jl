@@ -24,6 +24,16 @@ function _carrier_centered_duties(x,n)
         [low+r,low+r*x[2],low+r*x[2]*x[3],low]
 end
 
+# Sinusoidal PWM puts every pole in [lo, lo+m] with lo=(1-m)/2 and no common
+# mode. Ordered duties d1>=...>=dn are lo+m*x1*...*xj with x in [0,1]^n, which
+# covers that box (a superset of the three-leg sum-zero and four-leg fixed
+# neutral sets, so the bound stays an upper bound). Each duty is multilinear,
+# so the variance keeps degree <=3 in each coordinate.
+function _carrier_sinusoidal_duties(x,n,m)
+    low=(1-m)/2
+    [low+m*prod(x[1:j]) for j in 1:n]
+end
+
 function _carrier_permutations(v)
     isempty(v) && return [Int[]]
     [[k;p] for k in v for p in _carrier_permutations(filter(!=(k),v))]
@@ -72,16 +82,22 @@ function _carrier_bernstein_split(A,axis)
     left,right
 end
 
-function _carrier_ac_variance_bound(K,m_max;max_boxes=20000)
+function _carrier_ac_variance_bound(K,m_max;max_boxes=20000,duty_set::Symbol=:centered)
     n=size(K,1);n in (3,4) || throw(ArgumentError("three/four physical legs required"))
-    q=Rational{BigInt};T=_carrier_bernstein_transform();shape=ntuple(_->6,n-1)
+    duty_set in (:centered,:sinusoidal) || throw(ArgumentError("duty_set must be :centered or :sinusoidal"))
+    dims=duty_set===:centered ? n-1 : n
+    q=Rational{BigInt};T=_carrier_bernstein_transform();shape=ntuple(_->6,dims)
     boxes=Tuple{Array{Float64},Int}[];sample_max=zero(q)
     for order in _carrier_permutations(collect(1:n))
         ordered=q.(K[order,order])
         A=Array{q}(undef,shape)
         for index in CartesianIndices(A)
-            x=q.(collect(Tuple(index)).-1)./5;x[1]*=q(m_max)
-            d=_carrier_centered_duties(x,n)
+            x=q.(collect(Tuple(index)).-1)./5
+            d=if duty_set===:centered
+                x[1]*=q(m_max);_carrier_centered_duties(x,n)
+            else
+                _carrier_sinusoidal_duties(x,n,q(m_max))
+            end
             A[index]=_carrier_ac_bridge_variance(d,ordered)
         end
         sample_max=max(sample_max,maximum(A))
@@ -94,7 +110,7 @@ function _carrier_ac_variance_bound(K,m_max;max_boxes=20000)
     while subdivisions<max_boxes
         upper,index=findmax([maximum(b[1]) for b in boxes])
         upper<=target && return (variance=upper,subdivisions=subdivisions)
-        A,depth=boxes[index];axis=mod(depth,n-1)+1
+        A,depth=boxes[index];axis=mod(depth,dims)+1
         left,right=_carrier_bernstein_split(A,axis)
         boxes[index]=(left,depth+1);push!(boxes,(right,depth+1));subdivisions+=1
     end
@@ -108,17 +124,32 @@ function _carrier_thermal_bound(inv)
     geometry=_switching_envelope_geometry(inv)
     K=inv.topology===:THREE_LEG ? geometry.gate_map :
         [geometry.gate_map;geometry.neutral_gate_map']
-    key=(Tuple(vec(K)),inv.m_max,inv.f_sw,geometry.damping_rate)
+    duty_set=inv.pwm_strategy===:SPWM ? :sinusoidal : :centered
+    lcl=geometry.lcl ? (inv.r_filter,inv.x_filter,inv.r_filter_neutral,inv.x_filter_neutral,
+        inv.r_filter_grid,inv.x_filter_grid,inv.r_filter_grid_neutral,inv.x_filter_grid_neutral,
+        inv.r_filter_matrix,inv.x_filter_matrix,inv.r_filter_grid_matrix,inv.x_filter_grid_matrix,
+        inv.c_filter_mid,inv.r_filter_damping,inv.c_filter_star,inv.f) : nothing
+    key=(Tuple(vec(K)),inv.m_max,inv.f_sw,geometry.damping_rate,duty_set,lcl)
     lock(_CARRIER_THERMAL_LOCK) do
         get!(_CARRIER_THERMAL_CACHE,key) do
-            proof=_carrier_ac_variance_bound(K,inv.m_max)
-            # For each periodic passive R/L output, the difference from its
-            # lossless primitive is <= alpha/omega_sw times that primitive
-            # in L2. Since sum(i_leg)=0, g'i=(g-1/2)'i. Mean subtraction is
-            # an L2 contraction, giving this separate damping residual.
-            residual=geometry.damping_rate/(2pi*inv.f_sw)*sum(abs,K)/(16inv.f_sw)
-            (variance_per_V2=proof.variance/inv.f_sw^2,
-                damping_rms_per_V=residual,damping_ratio=geometry.damping_rate/(2pi*inv.f_sw),
+            proof=_carrier_ac_variance_bound(K,inv.m_max;duty_set)
+            variance=proof.variance/inv.f_sw^2
+            if geometry.lcl
+                # The LCL network differs from its lossless converter arm by a
+                # bounded harmonic residual; any positive Young weight is valid,
+                # and this one is optimal at zero frozen-current variance.
+                residual=_lcl_thermal_residual(inv)
+                ratio=residual>0 ? residual/sqrt(max(variance,eps())) : 0.
+            else
+                # For each periodic passive R/L output, the difference from its
+                # lossless primitive is <= alpha/omega_sw times that primitive
+                # in L2. Since sum(i_leg)=0, g'i=(g-1/2)'i. Mean subtraction is
+                # an L2 contraction, giving this separate damping residual.
+                residual=geometry.damping_rate/(2pi*inv.f_sw)*sum(abs,K)/(16inv.f_sw)
+                ratio=geometry.damping_rate/(2pi*inv.f_sw)
+            end
+            (variance_per_V2=variance,
+                damping_rms_per_V=residual,damping_ratio=ratio,
                 subdivisions=proof.subdivisions)
         end
     end

@@ -30,7 +30,7 @@ _relaxation_feeder(r) = parse_bmopf("""
             screen_fixed_point_gain(x -> 1.5 .* x, [1.0]; step=1e-6))
     end
 
-    inverter = AdvancedInverter(id="pv", bus="poc", phase_terminals=["a", "b", "c"],
+    inverter = ideal_inverter(id="pv", bus="poc", phase_terminals=["a", "b", "c"],
         neutral="n", topology=:THREE_LEG, s_max=20e3, i_max=40.0, v_dc=700.0,
         c_dc=1.1e-3, r_filter=0.05, x_filter=0.15, m_max=0.96)
     volt_watt = PiecewiseLinearLaw([200.0, 240.0, 244.0, 260.0], [1.0, 1.0, 0.0, 0.0];

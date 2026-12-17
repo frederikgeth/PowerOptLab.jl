@@ -1,4 +1,4 @@
-_replay_test_plant(id="pv";kwargs...)=AdvancedInverter(;
+_replay_test_plant(id="pv";kwargs...)=ideal_inverter(;
     id,bus="poc",phase_terminals=["a","b","c"],neutral=nothing,topology=:THREE_LEG,
     s_max=20000.,v_dc=750.,c_dc=.05,m_max=.96,n_samples=6,c_loss=.01,kwargs...)
 

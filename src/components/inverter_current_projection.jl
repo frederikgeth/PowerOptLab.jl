@@ -55,7 +55,7 @@ end
 function _projection_requested_state(inv,v,current,target,charge)
     Zc=_projection_phase_impedance(inv,:converter)
     Zg=_projection_phase_impedance(inv,:grid)
-    Y=complex(_mid_filter_admittance(inv)...)
+    Y=_mid_filter_matrix(inv,3)
     if target===:grid
         ig=current
         vm=v+Zg*ig

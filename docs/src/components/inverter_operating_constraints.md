@@ -144,7 +144,7 @@ Voltage feasibility can require changing the direction of current, rather than
 scaling it toward zero. For example, a synthetic balanced 253 V boundary with a
 620 V DC link rejects a 4.8 kW unity-PF command but admits a point near
 1.886 kW / -5.956 kvar on the same 6 kVA plant. These values are a regression
-fixture, not changes to the Australian study's 750 V hardware.
+fixture, not changes to the Australian study's 850 V hardware.
 Reproduce this case, a feasible nominal request and energized zero-PV operation
 with the same fixed plant:
 
@@ -296,8 +296,9 @@ actual frozen-current RMS and modulation feasibility after each solve.
 
 AC switching ripple also produces bridge DC current at zero fundamental
 current. The allocation includes an all-duty bound on that contribution,
-plus a passive-damping residual. It requires an L filter with proportional
-passive R/L; LCL dynamics are rejected by this embedded thermal model. The
+plus a passive-damping residual. An L filter needs proportional passive R/L.
+An LCL filter adds a residual that bounds its deviation from the lossless
+converter arm, including the damping branch. The
 bound is computed once per filter geometry with exact rational event integrals
 and outward-rounded Bernstein subdivision. It enters the smooth NLP as a bus
 voltage squared coefficient. See the [derivation](../ibr/foundations.md).
@@ -477,7 +478,7 @@ determine which feasible point is selected.
 | DC 2ω ripple and finite line-frequency source | Plant ripple circuit and backoff | Same hard circuit/capability constraints | Implemented; source impedance here differs from signed DC power bounds |
 | Four-leg / split-link neutral, midpoint, capacitor heating, ESR | Physical plant; controller wrapper remains three-leg | THREE_LEG, FOUR_LEG, SPLIT_DC plants; common/individual bank bounds compose | Implemented for three-phase optimization; split midpoint balancing remains bounded by configured charge authority |
 | Semiconductor and capacitor losses | Same physical loss equations | Same physical loss equations under either power direction | Implemented; no objective-dependent inflatable loss epigraph |
-| Carrier PWM reserve closure | Plant solver has post-solve carrier iteration/audits | Fixed reserves; embedded `:CENTERED` thermal allocation on monolithic three/four-leg plants | Not supported: automatic AC reserve closure, split-link PWM allocation, LCL filters in the embedded bound |
+| Carrier PWM reserve closure | Plant solver has post-solve carrier iteration/audits | Fixed reserves; embedded `:CENTERED` (SVM) or `:SPWM` (sinusoidal) thermal allocation on monolithic three/four-leg L or LCL plants | Not supported: automatic AC reserve closure, split-link PWM allocation |
 | Single phase / grid forming | Plant supports legacy single phase and fixed balanced internal EMF; not `SequenceController` | Wrapper rejects both | Dedicated operating laws remain future work; no GFM droop or dynamic-stability claim |
 | Curve encoding | Smooth local/global encodings and separate exact numeric evaluator | Same smooth voltage encodings, exact residual audit | Exact PWL graphs in complete inverter models remain future work |
 | Objective / fleet / time coupling | Objective should not change prescribed operation; forward fleet/study APIs exist | Caller chooses objective and can stamp devices in a shared model | Composition implemented; dedicated constrained-fleet/DOE/time APIs remain future work |

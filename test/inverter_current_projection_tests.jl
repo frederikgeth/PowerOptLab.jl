@@ -1,9 +1,9 @@
 using LinearAlgebra
 
-_projection_test_plant(;kwargs...)=AdvancedInverter(;
+_projection_test_plant(;topology=:THREE_LEG,kwargs...)=AdvancedInverter(;
     id="pv",bus="poc",phase_terminals=["a","b","c"],neutral="n",
-    topology=:THREE_LEG,s_max=6000.,i_max=10.,v_dc=900.,c_dc=300e-6,
-    m_max=.96,kwargs...)
+    topology,s_max=6000.,i_max=10.,v_dc=900.,c_dc=300e-6,
+    m_max=.96,modulation=ideal_hull(topology),kwargs...)
 
 const _PROJECTION_A=cis(2pi/3)
 _projection_balanced(x)=x.*[1,_PROJECTION_A^2,_PROJECTION_A]

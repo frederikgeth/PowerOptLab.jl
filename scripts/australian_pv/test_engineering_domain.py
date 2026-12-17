@@ -1,4 +1,4 @@
-"""Corruption gates for the saved carrier-domain evidence."""
+"""Corruption gates for the saved LCL carrier-domain evidence."""
 import copy
 import json
 import os
@@ -52,6 +52,26 @@ class CarrierDomainEvidenceTests(unittest.TestCase):
 
     def test_inflated_analytical_bound(self):
         self.env["cases"][0]["phase_rms_bound_A"][0] *= 2
+        self.rejected()
+
+    def test_inflated_grid_bound_on_one_case(self):
+        self.env["cases"][0]["grid_peak_bound_A"][0] *= 2
+        self.rejected()
+
+    def test_shrunk_envelope(self):
+        name = self.env["cases"][0]["topology"]
+        self.env["envelopes"][name]["grid_peak_A"] = [1e-4]*3
+        for row in self.env["cases"]:
+            if row["topology"] == name:
+                row["grid_peak_bound_A"] = [1e-4]*3
+        self.rejected()
+
+    def test_perturbed_lcl_reference(self):
+        self.env["cases"][0]["reference_grid_rms_A"][0] += .01
+        self.rejected()
+
+    def test_wrong_hardware(self):
+        self.env["hardware"]["l_grid"] = 1e-3
         self.rejected()
 
     def test_perturbed_reference_current(self):

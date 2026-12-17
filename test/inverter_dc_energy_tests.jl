@@ -1,5 +1,5 @@
 _energy_bal(x)=x.*ComplexF64[1,cis(-2pi/3),cis(2pi/3)]
-_energy_inv(;kwargs...)=AdvancedInverter(;id="pv",bus="poc",topology=:THREE_LEG,
+_energy_inv(;kwargs...)=ideal_inverter(;id="pv",bus="poc",topology=:THREE_LEG,
     phase_terminals=["a","b","c"],neutral=nothing,s_max=6000.,i_max=10.,
     v_dc=750.,c_dc=300e-6,i_cap_max=1.,dv2_max=7.5,power_limit_location=:poc,
     dc_energy_model=:nonlinear,kwargs...)

@@ -1,172 +1,244 @@
 {
   "cases": [
     {
-      "capacitor_current_rating_A": 7,
+      "capacitor_current_rating_A": 13,
       "case_id": "night_opf_vv_released_mean_vv_vw_pv_ld1970_load_c",
       "converter_voltage": [
         [
-          127.69002039642194,
-          -216.8964334053977
+          127.70404862383953,
+          -217.34105680793846
         ],
         [
-          -252.25175185088077,
-          2.275787934344829
+          -252.63884326968213,
+          2.4806423076527837
         ],
         [
-          124.30467643997362,
-          215.29446756409956
+          124.65968923259568,
+          215.53422199955406
         ]
       ],
       "current": [
         [
-          -0.010045135318776151,
-          0.01740197119712479
+          -0.01296434127500669,
+          0.02365106534289422
         ],
         [
-          0.020093116792023247,
-          -1.643228049954188e-06
+          0.026964594051015447,
+          -0.0005980837839601798
         ],
         [
-          -0.010047981473247095,
-          -0.017400327969074838
+          -0.014000252776008762,
+          -0.02305298155893404
         ]
       ],
-      "dc_2omega_peak_rating_V": 7.5,
-      "dc_capacitance_F": 0.0003,
+      "dc_2omega_peak_rating_V": 50,
+      "dc_capacitance_F": 4e-05,
       "dc_energy_model": "nonlinear",
-      "dc_switching_voltage_bound_V": 1.5179303060733245,
-      "dc_voltage_V": 750,
-      "dc_voltage_max_rating_V": 765,
-      "dc_voltage_min_rating_V": 735,
+      "dc_switching_voltage_bound_V": 5.265816633823517,
+      "dc_voltage_V": 850,
+      "dc_voltage_max_rating_V": 900,
+      "dc_voltage_min_rating_V": 800,
       "device_id": "pv_ld1970_load_c",
       "expect_averaged_hardware_accepted": true,
       "expect_switched_hardware_accepted": true,
+      "filter_capacitance_F": 9.945e-06,
+      "filter_damping_R_ohm": 3.49,
+      "filter_star": "floating",
+      "filter_voltage": [
+        [
+          127.73827544963068,
+          -217.32706276771856
+        ],
+        [
+          -252.64383748824574,
+          2.4440039869168064
+        ],
+        [
+          124.6304566253681,
+          215.55686628007018
+        ]
+      ],
       "frequency_Hz": 50,
       "fundamental_reference_accepted": true,
+      "grid_current": [
+        [
+          -0.6969375038086139,
+          -0.36827196413765995
+        ],
+        [
+          0.04250056439831621,
+          0.7882846607155886
+        ],
+        [
+          0.6544369394102977,
+          -0.4200126965779286
+        ]
+      ],
       "grid_current_rating_A": null,
-      "grid_peak_rating_A": 23,
+      "grid_neutral_L_H": 0,
+      "grid_neutral_R_ohm": 0,
+      "grid_peak_rating_A": 25,
+      "grid_phase_L_H": 0.0014,
+      "grid_phase_R_ohm": 0.05,
       "grid_voltage": [
         [
-          127.71436297247605,
-          -216.88545012462941
+          127.611147855233,
+          -217.002120045635
         ],
         [
-          -252.2544113387456,
-          2.2492150047042876
+          -252.29925681459983,
+          2.385897029356823
         ],
         [
-          124.28299335178434,
-          215.31005721297186
+          124.41300354611987,
+          215.2900305155466
         ]
       ],
       "local_controller": "mean_vv_vw",
-      "mean_converter_loss_W": 15.1209220611659,
-      "modulation_utilization": 0.96,
+      "mean_converter_loss_W": 20.32380747690224,
+      "modulation": "sinusoidal",
+      "modulation_utilization": 0.9888,
       "neutral_L_H": 0,
       "neutral_R_ohm": 0,
       "neutral_current_rating_A": null,
       "neutral_peak_rating_A": null,
       "p_available_W": 0,
-      "p_dc_W": 9.995852644095748e-05,
-      "parent_capacitor_model_A": 0.39513920392661356,
+      "p_dc_W": 9.998455144000218e-05,
+      "parent_capacitor_model_A": 0.9715721751993668,
       "parent_case_id": "night",
       "parent_mode": "opf_vv_released",
-      "parent_point_sha256": "c01353213e3c5d4f47e8efce000c2bed39363bb0468234cfe58c287307736139",
-      "phase_L_H": 0.004209648244780632,
-      "phase_R_ohm": 0.13225000000000003,
-      "phase_current_rating_A": 10,
-      "phase_peak_rating_A": 23,
+      "parent_point_sha256": "a7aa71977c0f61210205cf5dfc032e742bc2ead7b13695deb1149e3e8066f738",
+      "phase_L_H": 0.004336,
+      "phase_R_ohm": 0.155,
+      "phase_current_rating_A": 15.9933348036755,
+      "phase_peak_rating_A": 25,
       "pwm_current_envelope": true,
       "pwm_dc_voltage_envelope": true,
       "reference_physical_check_count": 41,
-      "reference_pwm_strategy": "CENTERED",
+      "reference_pwm_strategy": "SPWM",
       "scope": "matched Australian fixed-POC snapshot; highest capacitor model stress in this controller group and mode",
       "topology": "THREE_LEG"
     },
     {
-      "capacitor_current_rating_A": 7,
+      "capacitor_current_rating_A": 13,
       "case_id": "night_opf_vv_released_phase_vv_vw_pv_ld1895_load_b",
       "converter_voltage": [
         [
-          127.60258165094938,
-          -216.67754504620964
+          127.6153589702406,
+          -217.1150628344221
         ],
         [
-          -252.3698850933819,
-          2.5416722456326997
+          -252.76587636484024,
+          2.738445893037725
         ],
         [
-          124.21172504563135,
-          215.56397496481026
+          124.55015040978394,
+          215.8090375314465
         ]
       ],
       "current": [
         [
-          -0.009878955412135319,
-          0.017443905414999503
+          -0.012597872931630264,
+          0.02375228440494801
         ],
         [
-          0.01997303057117686,
-          0.00012127268339296345
+          0.026694044782904477,
+          -0.0003281463463809804
         ],
         [
-          -0.010094206212408339,
-          -0.017565378964706457
+          -0.01409626271839773,
+          -0.02342426198571146
         ]
       ],
-      "dc_2omega_peak_rating_V": 7.5,
-      "dc_capacitance_F": 0.0003,
+      "dc_2omega_peak_rating_V": 50,
+      "dc_capacitance_F": 0.00022,
       "dc_energy_model": "nonlinear",
-      "dc_switching_voltage_bound_V": 2.275119493018905,
-      "dc_voltage_V": 750,
-      "dc_voltage_max_rating_V": 765,
-      "dc_voltage_min_rating_V": 735,
+      "dc_switching_voltage_bound_V": 1.7975387286680324,
+      "dc_voltage_V": 850,
+      "dc_voltage_max_rating_V": 900,
+      "dc_voltage_min_rating_V": 800,
       "device_id": "pv_ld1895_load_b",
       "expect_averaged_hardware_accepted": true,
       "expect_switched_hardware_accepted": true,
+      "filter_capacitance_F": 9.945e-06,
+      "filter_damping_R_ohm": 3.49,
+      "filter_star": "neutral",
+      "filter_voltage": [
+        [
+          127.64966680923203,
+          -217.10158362503051
+        ],
+        [
+          -252.77046100521798,
+          2.70213433205959
+        ],
+        [
+          124.52042686365075,
+          215.83187020396687
+        ]
+      ],
       "frequency_Hz": 50,
       "fundamental_reference_accepted": true,
+      "grid_current": [
+        [
+          -0.6951588643870347,
+          -0.3676227967570043
+        ],
+        [
+          0.04374548158804022,
+          0.7892201905609347
+        ],
+        [
+          0.6559085427817588,
+          -0.41977079729881783
+        ]
+      ],
       "grid_current_rating_A": null,
-      "grid_peak_rating_A": 23,
+      "grid_neutral_L_H": 0,
+      "grid_neutral_R_ohm": 0,
+      "grid_peak_rating_A": 25,
+      "grid_phase_L_H": 0.0014,
+      "grid_phase_R_ohm": 0.05,
       "grid_voltage": [
         [
-          127.62695745940006,
-          -216.66678688428559
+          127.52273580158963,
+          -216.7774556477916
         ],
         [
-          -252.37236639186506,
-          2.515242074272587
+          -252.42553110991506,
+          2.6434330548296803
         ],
         [
-          124.18982954240823,
-          215.57964777377688
+          124.3030065970937,
+          215.5643750995116
         ]
       ],
       "local_controller": "phase_vv_vw",
-      "mean_converter_loss_W": 15.120923140494398,
-      "modulation_utilization": 0.96,
-      "neutral_L_H": 0.004209648244780632,
-      "neutral_R_ohm": 0.13225000000000003,
-      "neutral_current_rating_A": 10,
-      "neutral_peak_rating_A": 23,
+      "mean_converter_loss_W": 20.3238377060121,
+      "modulation": "sinusoidal",
+      "modulation_utilization": 0.9888,
+      "neutral_L_H": 0.0018,
+      "neutral_R_ohm": 0.064,
+      "neutral_current_rating_A": 16.018373258501523,
+      "neutral_peak_rating_A": 25,
       "p_available_W": 0,
-      "p_dc_W": 7.545174500833696e-05,
-      "parent_capacitor_model_A": 0.6029973671383387,
+      "p_dc_W": 7.559843846394187e-05,
+      "parent_capacitor_model_A": 1.8973985443660988,
       "parent_case_id": "night",
       "parent_mode": "opf_vv_released",
-      "parent_point_sha256": "c01353213e3c5d4f47e8efce000c2bed39363bb0468234cfe58c287307736139",
-      "phase_L_H": 0.004209648244780632,
-      "phase_R_ohm": 0.13225000000000003,
-      "phase_current_rating_A": 10,
-      "phase_peak_rating_A": 23,
+      "parent_point_sha256": "a7aa71977c0f61210205cf5dfc032e742bc2ead7b13695deb1149e3e8066f738",
+      "phase_L_H": 0.004336,
+      "phase_R_ohm": 0.155,
+      "phase_current_rating_A": 16.018373258501523,
+      "phase_peak_rating_A": 25,
       "pwm_current_envelope": true,
       "pwm_dc_voltage_envelope": true,
       "reference_physical_check_count": 42,
-      "reference_pwm_strategy": "CENTERED",
+      "reference_pwm_strategy": "SPWM",
       "scope": "matched Australian fixed-POC snapshot; highest capacitor model stress in this controller group and mode",
       "topology": "FOUR_LEG"
     }
   ],
   "description": "Fixed-size three/four-leg night references; full records restored from current.json",
-  "inputs_sha256": "32f47b00abb497f7ac16244ff90908ef58ae2320fd3626884488876af69624de"
+  "inputs_sha256": "3320f3168e333339125b5d29913d6b020179e2c0958a13fc9bda0d1a9c1b716d"
 }

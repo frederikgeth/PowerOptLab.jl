@@ -8,7 +8,11 @@ end
 @testset "PCC fleet: matched reactive-priority voltage controls" begin
     study=AustralianPVTerminalFixture
     base=study.parse_bmopf(joinpath(study.ROOT,"networks","LV3_55bus.bmopf.json"))
-    options=study.TERMINAL_SOLVER_OPTIONS
+    # The study profile (monotone, no NLP scaling) stalls on two 1.03 pu
+    # sequence-control cases of the 10 kVA CSIRO plant even at 8000
+    # iterations; gradient-based scaling solves them in about a minute.
+    options=Tuple(merge(Dict(study.TERMINAL_SOLVER_OPTIONS),
+        Dict("nlp_scaling_method"=>"gradient-based")))
     modes=study.TERMINAL_MODES
     cases=[(mode,source,level,1e5,:loss) for mode in modes
         for source in (1.,1.03) for level in (0.,.5,1.)]
