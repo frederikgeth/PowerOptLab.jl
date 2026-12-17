@@ -1,0 +1,1286 @@
+{
+  "bundle_bytes": 17830931,
+  "bundle_sha256": "05c72aa8433c5262b258e70598349b4ca3f517b9fc08d0ae926a918d1b5a2fc0",
+  "files": {
+    "studies/australian_pv/results/engineering_benchmark/agreement.json": {
+      "bytes": 1769,
+      "sha256": "bc4f1302313a93309d069273a9f0e4f318e8dbb310d0c78f5bc72a51a4e20493"
+    },
+    "studies/australian_pv/results/engineering_benchmark/audit.json": {
+      "bytes": 356865,
+      "sha256": "7a2eee461b9445b91a7073873daa168c0a9f560924fbc2af1e3d3d508ab23131"
+    },
+    "studies/australian_pv/results/engineering_benchmark/cases.csv": {
+      "bytes": 4455,
+      "sha256": "906de99d11adf9cab1e571c24347e1305ba0eabbd3a263f7e01f9653aef5a06b"
+    },
+    "studies/australian_pv/results/engineering_benchmark/dependency_manifest.toml": {
+      "bytes": 26730,
+      "sha256": "6607d2d1c22bd07ee661404eb2dad170b46b460a126509d2c3e0080789b0def6"
+    },
+    "studies/australian_pv/results/engineering_benchmark/devices.csv": {
+      "bytes": 100088,
+      "sha256": "2352ce22bb35f459db77484052bc4456fed0a536956e91705a0ecce6a7bf4493"
+    },
+    "studies/australian_pv/results/engineering_benchmark/environment.json": {
+      "bytes": 12986,
+      "sha256": "32756941522beebb7dbe9c1b3a376fddc35531a8f2d1d4501c928601d6ed9e03"
+    },
+    "studies/australian_pv/results/engineering_benchmark/high_source_local_status.json": {
+      "bytes": 191891,
+      "sha256": "129de889c5bd3e3655f246290f2781dd8a686e3bfdf0eb347953dbaf41d2bc21"
+    },
+    "studies/australian_pv/results/engineering_benchmark/high_source_opf_equal_service_status.json": {
+      "bytes": 2421191,
+      "sha256": "e6a47586abb1e60d30f13b2e63bcdbd9c308bc5578eb7d9671582f8412ec8b9a"
+    },
+    "studies/australian_pv/results/engineering_benchmark/high_source_opf_vv_released_status.json": {
+      "bytes": 2479378,
+      "sha256": "92b8d8e72dc0f5f5f8e6195dc93954599d246b47be1329dc827e5bb8abc43cab"
+    },
+    "studies/australian_pv/results/engineering_benchmark/network_audits/high_source_local.json": {
+      "bytes": 165033,
+      "sha256": "2b8f5287c5db344ede58fe8ab5182a5f7b2da5cb018538dbb871c9d554c8caed"
+    },
+    "studies/australian_pv/results/engineering_benchmark/network_audits/high_source_opf_equal_service.json": {
+      "bytes": 197628,
+      "sha256": "cfc6f6d58eaecf45cbdc066dde7f5185c65f046e6fa7e1dd2361f27ecec85ef3"
+    },
+    "studies/australian_pv/results/engineering_benchmark/network_audits/high_source_opf_vv_released.json": {
+      "bytes": 197741,
+      "sha256": "4448cc9e79bf80292d2d0691e7b67bedabc2dd006e282ffd6a07202e46df9afb"
+    },
+    "studies/australian_pv/results/engineering_benchmark/network_audits/night_local.json": {
+      "bytes": 165028,
+      "sha256": "889efcbfe14c74ab408224c13cee2dc411df2f7e6b90332d952886ee9971cf5d"
+    },
+    "studies/australian_pv/results/engineering_benchmark/network_audits/night_opf_equal_service.json": {
+      "bytes": 197636,
+      "sha256": "a1166d220efc749776a4095964c820fa5285ceabbe51bf66eac7935dd3db79ac"
+    },
+    "studies/australian_pv/results/engineering_benchmark/network_audits/night_opf_vv_released.json": {
+      "bytes": 197892,
+      "sha256": "375f096059742f328e0742555d35d17fe3675b5cffdca898a44137a9e1340574"
+    },
+    "studies/australian_pv/results/engineering_benchmark/network_audits/nominal_local.json": {
+      "bytes": 165090,
+      "sha256": "a34843081ea7453605c2c7258a03a6b7aab5d47f4e826bd27c5d2f9ca1a0110f"
+    },
+    "studies/australian_pv/results/engineering_benchmark/network_audits/nominal_opf_equal_service.json": {
+      "bytes": 197676,
+      "sha256": "a2e8a96a3284d016b54612875af071e0244c958ae20d6a1514861efcfe419ddb"
+    },
+    "studies/australian_pv/results/engineering_benchmark/network_audits/nominal_opf_vv_released.json": {
+      "bytes": 197821,
+      "sha256": "8f5f89e38f8a439e7c52316a1ec6d32560b0e752277470a8f7b2bcba84d5c075"
+    },
+    "studies/australian_pv/results/engineering_benchmark/network_audits/oversized_dc_local.json": {
+      "bytes": 165095,
+      "sha256": "0accc2d9fb8c3de8c4d2c8907fbe8aa004b5feac639f69554dd993bc84fd5af7"
+    },
+    "studies/australian_pv/results/engineering_benchmark/network_audits/oversized_dc_opf_equal_service.json": {
+      "bytes": 197584,
+      "sha256": "f2886df0fd4e1d5d6d17943ecabf3bfdee00f0a18c33ba79e006230273552d0f"
+    },
+    "studies/australian_pv/results/engineering_benchmark/network_audits/oversized_dc_opf_vv_released.json": {
+      "bytes": 197677,
+      "sha256": "0556a7cc0316bd19d22ff127a05b2d75356fe8bda35ae0253b4bab214853502f"
+    },
+    "studies/australian_pv/results/engineering_benchmark/network_audits/rotated_unbalance_local.json": {
+      "bytes": 165057,
+      "sha256": "6b67753dd7dc641718320a0978916f69b8c6d0462c4e6b238d7eee33e0ae4f4b"
+    },
+    "studies/australian_pv/results/engineering_benchmark/network_audits/rotated_unbalance_opf_equal_service.json": {
+      "bytes": 197662,
+      "sha256": "a54a486763db59e105740b6e149babcc9123da60bec1ceddc23115a55ce04f1f"
+    },
+    "studies/australian_pv/results/engineering_benchmark/network_audits/rotated_unbalance_opf_vv_released.json": {
+      "bytes": 197690,
+      "sha256": "99daefd45e81c2f43745471786ff7948ae02065430cc0e87db514d5477873013"
+    },
+    "studies/australian_pv/results/engineering_benchmark/night_local_status.json": {
+      "bytes": 191843,
+      "sha256": "45e0de14dff3fc6e216a4b073cb74751fe6be2c3f627f93f04592c87a90dc17a"
+    },
+    "studies/australian_pv/results/engineering_benchmark/night_opf_equal_service_status.json": {
+      "bytes": 2420251,
+      "sha256": "260796ef262f0aaa75f8bccebcbf0f11f85a84799b3bb4d0945812bc6a8651ea"
+    },
+    "studies/australian_pv/results/engineering_benchmark/night_opf_vv_released_status.json": {
+      "bytes": 2483563,
+      "sha256": "a44309079b61b38bb28897166fb56040502192604154b7472711384d93d95f02"
+    },
+    "studies/australian_pv/results/engineering_benchmark/nominal_local_status.json": {
+      "bytes": 192004,
+      "sha256": "53e4590a9969f2d62346966b9dc8cc82e03f22f877dfd42242caecb1b0b05224"
+    },
+    "studies/australian_pv/results/engineering_benchmark/nominal_opf_equal_service_status.json": {
+      "bytes": 2420328,
+      "sha256": "694e4e28afaaf01e50a877926ae93043e97848a6d317283474e2e4f0f9f9a768"
+    },
+    "studies/australian_pv/results/engineering_benchmark/nominal_opf_vv_released_status.json": {
+      "bytes": 2480752,
+      "sha256": "74ff80cb98cfc29782804fc02711e10ac52e241252150ba44dfa6e0b8ed1b2dd"
+    },
+    "studies/australian_pv/results/engineering_benchmark/oversized_dc_local_status.json": {
+      "bytes": 192206,
+      "sha256": "e5a89b96815ae20a2a6daa8459297787726e986e90763b96a654fcf3f8033321"
+    },
+    "studies/australian_pv/results/engineering_benchmark/oversized_dc_opf_equal_service_status.json": {
+      "bytes": 2421388,
+      "sha256": "6e5f92f1983f67e2c9c515de95eb33a47f3e87d093d3ad8c9d5abb15059d76e4"
+    },
+    "studies/australian_pv/results/engineering_benchmark/oversized_dc_opf_vv_released_status.json": {
+      "bytes": 2481352,
+      "sha256": "aff990ec5f5ba042a6210ad6f2872f2e7bd4ae9e8ed32596ffec404287c6249f"
+    },
+    "studies/australian_pv/results/engineering_benchmark/points/high_source_local.json": {
+      "bytes": 1081632,
+      "sha256": "baf0d19ec397beb889c40e0caf99609a0b757c75efe15837d110e793184ac4b1"
+    },
+    "studies/australian_pv/results/engineering_benchmark/points/high_source_opf_equal_service.json": {
+      "bytes": 64793,
+      "sha256": "37f3e6cd319d0d994d392cae320f32c291a1198a51ff68d8d46dd26e8a61dd4f"
+    },
+    "studies/australian_pv/results/engineering_benchmark/points/high_source_opf_vv_released.json": {
+      "bytes": 63604,
+      "sha256": "975b3d74306b6f6b391440c29f3baaffeeb2c2141955661acbd21d4aab52bed0"
+    },
+    "studies/australian_pv/results/engineering_benchmark/points/night_local.json": {
+      "bytes": 1081605,
+      "sha256": "ff4178b1fbf810cb46b2629832dbcf10641754f0c160aeda6b9854fc34742a89"
+    },
+    "studies/australian_pv/results/engineering_benchmark/points/night_opf_equal_service.json": {
+      "bytes": 63862,
+      "sha256": "ac326767dad6c7f8c5eca513fdc24ef1d9d8550c94993849bf3e1166bf47e7b2"
+    },
+    "studies/australian_pv/results/engineering_benchmark/points/night_opf_vv_released.json": {
+      "bytes": 63837,
+      "sha256": "a7aa71977c0f61210205cf5dfc032e742bc2ead7b13695deb1149e3e8066f738"
+    },
+    "studies/australian_pv/results/engineering_benchmark/points/nominal_local.json": {
+      "bytes": 1081043,
+      "sha256": "768e0938f670a10490340d1476864891ecd8b62455da090d5ef86e01fd02a2b6"
+    },
+    "studies/australian_pv/results/engineering_benchmark/points/nominal_opf_equal_service.json": {
+      "bytes": 63902,
+      "sha256": "fecb8d58290854776ba6eab60be28e6c14e25214bae9d2c1fbb4b538a72d05d7"
+    },
+    "studies/australian_pv/results/engineering_benchmark/points/nominal_opf_vv_released.json": {
+      "bytes": 63597,
+      "sha256": "0d4cb69ef9ca2bb96e892aa52c554664ae55fb41c7e5a463d86b16d909b9b68a"
+    },
+    "studies/australian_pv/results/engineering_benchmark/points/oversized_dc_local.json": {
+      "bytes": 1081652,
+      "sha256": "d5383a93338784ce49e6917b2723af9be54bcf983917c9ffe9c035f10ff43e6d"
+    },
+    "studies/australian_pv/results/engineering_benchmark/points/oversized_dc_opf_equal_service.json": {
+      "bytes": 64770,
+      "sha256": "6baf8cade7bc56bf5f32e17a605cddc90630e5cc45a70d85a2e7116e71b7c409"
+    },
+    "studies/australian_pv/results/engineering_benchmark/points/oversized_dc_opf_vv_released.json": {
+      "bytes": 63576,
+      "sha256": "d2a6a5b14baea30acafc9b42a3c6c4a9d1d7ebc23b21b76db8ac3f83c40f488d"
+    },
+    "studies/australian_pv/results/engineering_benchmark/points/rotated_unbalance_local.json": {
+      "bytes": 1081519,
+      "sha256": "da5bb988df100a9aa212520b9d0eb3888fd67f3412620de648c2578c307be596"
+    },
+    "studies/australian_pv/results/engineering_benchmark/points/rotated_unbalance_opf_equal_service.json": {
+      "bytes": 64043,
+      "sha256": "7228fdbc7922449a7d6c4dbc394f4d57a0448a9b6d9a52dbfa2834335fbaaeb0"
+    },
+    "studies/australian_pv/results/engineering_benchmark/points/rotated_unbalance_opf_vv_released.json": {
+      "bytes": 63762,
+      "sha256": "8fc1ebecda04a2ab328d9983554f34a9ea2c1af9b41520d66bb131778cb2da5d"
+    },
+    "studies/australian_pv/results/engineering_benchmark/publication.json": {
+      "bytes": 854,
+      "sha256": "b015afddacc21064e23b52407d5f118cbd709f3d6c78265b415c2cca566c49a6"
+    },
+    "studies/australian_pv/results/engineering_benchmark/rated_capability.csv": {
+      "bytes": 1475,
+      "sha256": "97566359b94dbb4f0a273767ae3fe54e342fad145e18f461801938ce1e715580"
+    },
+    "studies/australian_pv/results/engineering_benchmark/rotated_unbalance_local_status.json": {
+      "bytes": 191885,
+      "sha256": "ef4244dab43a6ac95a49b0805779ee75e5842fcaa9244580d20f63be28cfa3f9"
+    },
+    "studies/australian_pv/results/engineering_benchmark/rotated_unbalance_opf_equal_service_status.json": {
+      "bytes": 2420665,
+      "sha256": "f00f2856a5c50b6d09e50953d91dd62f386a5c134af41579399443b658a86108"
+    },
+    "studies/australian_pv/results/engineering_benchmark/rotated_unbalance_opf_vv_released_status.json": {
+      "bytes": 2479287,
+      "sha256": "a3b95e03e18e1bb3a49bcea7fc630630b5f0ee9241f1b3b1568b5a1453b6086e"
+    },
+    "studies/australian_pv/results/engineering_benchmark/summary.json": {
+      "bytes": 8200,
+      "sha256": "e8c010134868ada75758c72d4cfb13a691232f6f8d59dee0e83377152a86fa7f"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/audit.json": {
+      "bytes": 23616,
+      "sha256": "8ec556cc8ca6e6ed2d32ff95242906341a4c60dd616d11ee12f2ca4b986c48de"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_local_mean_vv_vw_pv_ld24_load_a_averaged_carrier.csv": {
+      "bytes": 90644,
+      "sha256": "36b972570ee413891c187b39b7696726bd009e681bcf76bfe3dc888ff797843b"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_local_mean_vv_vw_pv_ld24_load_a_averaged_switching.csv": {
+      "bytes": 198048,
+      "sha256": "d171268ade3aea5c8805b147b35df9a87a44c63b5d232d1ab6d12828e4f9ecc1"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_local_mean_vv_vw_pv_ld24_load_a_switched_carrier.csv": {
+      "bytes": 90664,
+      "sha256": "cd8ec8b838e8853af3304773ba348cd0ac34468c6fde758c3f3dad413ad97849"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_local_mean_vv_vw_pv_ld24_load_a_switched_switching.csv": {
+      "bytes": 203200,
+      "sha256": "498ce66acf6b5575eea6e1099d865943b9961acffb85dec3554c56daf4ae9df0"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_local_phase_vv_vw_pv_ld868_load_a_averaged_carrier.csv": {
+      "bytes": 90605,
+      "sha256": "c610b1a8ba4e8685e8be2d591e2241a13ed565b64b230b099eafd12d73f5bda7"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_local_phase_vv_vw_pv_ld868_load_a_averaged_switching.csv": {
+      "bytes": 194069,
+      "sha256": "1d47bbf06331f4059f4f19979a5092329da4b8079b559e651e09f62d412e507d"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_local_phase_vv_vw_pv_ld868_load_a_switched_carrier.csv": {
+      "bytes": 90696,
+      "sha256": "fa27ddf1afa98ba82d497fcb4fe5c9a2fdaf331c60d4e3b458c4dc35183d7c95"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_local_phase_vv_vw_pv_ld868_load_a_switched_switching.csv": {
+      "bytes": 202330,
+      "sha256": "6dc6846737de86715b61c33f8ac02130be12eb2da7588375154aa56f06308d2e"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_local_sequence_vv_vw_pv_ld1668_load_a_averaged_carrier.csv": {
+      "bytes": 90620,
+      "sha256": "af1fe6fe98a19f37f6930ff1e1d7f416c5b6a95369d68f490421bac07dcd2de6"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_local_sequence_vv_vw_pv_ld1668_load_a_averaged_switching.csv": {
+      "bytes": 198015,
+      "sha256": "3174b9c7e57836ce4457c500d41c2802fd90d1cc6554107939f42c5dabf6963d"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_local_sequence_vv_vw_pv_ld1668_load_a_switched_carrier.csv": {
+      "bytes": 90655,
+      "sha256": "b221e94a74ff3a0ee9c05c6ba5eebeb406fe13d1e553b8baf782e8f59c3ae0ec"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_local_sequence_vv_vw_pv_ld1668_load_a_switched_switching.csv": {
+      "bytes": 202758,
+      "sha256": "c29e6f2910780944bfcd4349f9c3f8e84c1ba574dde9473ca689453eb625ebcf"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_local_worst_vv_vw_pv_ld2050_load_a_averaged_carrier.csv": {
+      "bytes": 90632,
+      "sha256": "78c5957f587f4aee7fe645ef6c39da35d792a72cf8da0899ab035fbbcf78ceb3"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_local_worst_vv_vw_pv_ld2050_load_a_averaged_switching.csv": {
+      "bytes": 199250,
+      "sha256": "af0386891b87ab07d20c6e078420f851ca75473f7b5a10074573b15c1e179909"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_local_worst_vv_vw_pv_ld2050_load_a_switched_carrier.csv": {
+      "bytes": 90671,
+      "sha256": "8afa97b75a6a9940fd2dbd7fa26d8d6a8f0325fa5807a361de6d6fa332fb8d3d"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_local_worst_vv_vw_pv_ld2050_load_a_switched_switching.csv": {
+      "bytes": 205237,
+      "sha256": "44e1b4e74a88f296892ceead813af1445e0b092a1f5e51cabe5b93e32b556e2d"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_equal_service_mean_vv_vw_pv_ld24_load_a_averaged_carrier.csv": {
+      "bytes": 90738,
+      "sha256": "75933db59b3981b002a287bd09316420ff29b4b5da360e97b689716ca7ccde1b"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_equal_service_mean_vv_vw_pv_ld24_load_a_averaged_switching.csv": {
+      "bytes": 198042,
+      "sha256": "1c4b80970dc059a64632705893cd36506e943bc036add5121f44692b0686e1f7"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_equal_service_mean_vv_vw_pv_ld24_load_a_switched_carrier.csv": {
+      "bytes": 90721,
+      "sha256": "a18ca4c4406457d24c22c3ece13535e4c1dfa40166a5fb8de3167bb2d5ac62ff"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_equal_service_mean_vv_vw_pv_ld24_load_a_switched_switching.csv": {
+      "bytes": 203438,
+      "sha256": "1859241a0e6efd90b168f6e7cb1e8479771bf7fac38670a0c2d9f0b735f73f14"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_equal_service_phase_vv_vw_pv_ld868_load_a_averaged_carrier.csv": {
+      "bytes": 90671,
+      "sha256": "59c5241320d0c70857f925e475397a9448d2070581edcab224e7adf58545136a"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_equal_service_phase_vv_vw_pv_ld868_load_a_averaged_switching.csv": {
+      "bytes": 194806,
+      "sha256": "d62fc4b9f56df0d42379a34b90e677b305372e75b7a8fe644c40efe1fb8723cc"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_equal_service_phase_vv_vw_pv_ld868_load_a_switched_carrier.csv": {
+      "bytes": 90698,
+      "sha256": "03addc847763d8d65ec35c33ffc32fab4956b2472cbef1c30c975d686e8cdb2d"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_equal_service_phase_vv_vw_pv_ld868_load_a_switched_switching.csv": {
+      "bytes": 201927,
+      "sha256": "3caebc002d9edada8c56cd92b313f199f61554720cf84bcb4be0c13508457bf1"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a_averaged_carrier.csv": {
+      "bytes": 90636,
+      "sha256": "5338d5d098d46a876d061315a157b4a0fe9df8be175843304f30e4f30d6b7bc7"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a_averaged_switching.csv": {
+      "bytes": 198097,
+      "sha256": "0ee21ada4c3480859bf50bb5710e437cabfbdab7092949e29883174967a5286e"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a_switched_carrier.csv": {
+      "bytes": 90609,
+      "sha256": "152e2a488671633955219e5ba316005652be974cbe8beef96b13e4d939bcb5bf"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a_switched_switching.csv": {
+      "bytes": 203693,
+      "sha256": "f9e53dda8be76288a3d3e8bce02017a2e5a4015b17f925675c4ffdb47221029f"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_equal_service_worst_vv_vw_pv_ld2050_load_a_averaged_carrier.csv": {
+      "bytes": 90612,
+      "sha256": "e439f749e56791ce4c6bab8edace044a7cc42f988dbb09eb88e2df704a731f57"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_equal_service_worst_vv_vw_pv_ld2050_load_a_averaged_switching.csv": {
+      "bytes": 200907,
+      "sha256": "29b4b6d44ed0c6cba1b8bedb27aebb1d23847eb3d3e4122c3d090928974ff59f"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_equal_service_worst_vv_vw_pv_ld2050_load_a_switched_carrier.csv": {
+      "bytes": 90594,
+      "sha256": "8fc058beec1bc609ed7ef9cfd609f21ac837bbe4be8706513e47a825f7d7bae2"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_equal_service_worst_vv_vw_pv_ld2050_load_a_switched_switching.csv": {
+      "bytes": 204971,
+      "sha256": "cae00b092baa40baac1415b4690dd4d1c66e4868daeb18930b79d958a133724d"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_vv_released_mean_vv_vw_pv_ld24_load_a_averaged_carrier.csv": {
+      "bytes": 90725,
+      "sha256": "f760a49b4cc52fa14f8e3cdb4943028fed229301d632867e06c84cc0ea2ae713"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_vv_released_mean_vv_vw_pv_ld24_load_a_averaged_switching.csv": {
+      "bytes": 196388,
+      "sha256": "a00763892815c34bdaffbe09d9c0686eb06d5e13107c9a27064d89662921c3ee"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_vv_released_mean_vv_vw_pv_ld24_load_a_switched_carrier.csv": {
+      "bytes": 90751,
+      "sha256": "294ed3cc649a4b751dc2ace9748957dc9d2920b4aac3992d3ca650b4bc97d6ef"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_vv_released_mean_vv_vw_pv_ld24_load_a_switched_switching.csv": {
+      "bytes": 202093,
+      "sha256": "ba65a5ee55e5169223f0616eb5ee39e16d0b2ad7282823c99046feced633509b"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_vv_released_phase_vv_vw_pv_ld868_load_a_averaged_carrier.csv": {
+      "bytes": 90707,
+      "sha256": "7783e19b1d3af2ab7d356d89c7f201c91d14d7a7f6bcf9dcae10782b7ccd641f"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_vv_released_phase_vv_vw_pv_ld868_load_a_averaged_switching.csv": {
+      "bytes": 193185,
+      "sha256": "b1891c5f53177ec311e593b05a124b79ef5fb91c91b60cb24991b06161d4f43a"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_vv_released_phase_vv_vw_pv_ld868_load_a_switched_carrier.csv": {
+      "bytes": 90687,
+      "sha256": "60bca718141b45a66ac99138c6842311b4f601b154b9739e723cb605266222ea"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_vv_released_phase_vv_vw_pv_ld868_load_a_switched_switching.csv": {
+      "bytes": 199282,
+      "sha256": "cc3539f4dc3e1030d40b9bb53dba6bd21f96854c905f87e331ba941bf66a4d85"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_vv_released_sequence_vv_vw_pv_ld1668_load_a_averaged_carrier.csv": {
+      "bytes": 90709,
+      "sha256": "5dea4aacc246ebe8263fd7dc1279ed0417f7163ccdf07875a09c9417ff34daa8"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_vv_released_sequence_vv_vw_pv_ld1668_load_a_averaged_switching.csv": {
+      "bytes": 194901,
+      "sha256": "951314e4be3f40b1d726d631fc65d284474cd3bb267684fcdcabc6238cb273fa"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_vv_released_sequence_vv_vw_pv_ld1668_load_a_switched_carrier.csv": {
+      "bytes": 90741,
+      "sha256": "64a47e6b4022ce37729dc0cad8b86d3c91e4fb540b43be5acc9a1c533692a28d"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_vv_released_sequence_vv_vw_pv_ld1668_load_a_switched_switching.csv": {
+      "bytes": 202696,
+      "sha256": "2dd128b32303ef721884cbab0f59346034405e24b84461b83112716ca0a1e23a"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_vv_released_worst_vv_vw_pv_ld2050_load_a_averaged_carrier.csv": {
+      "bytes": 90713,
+      "sha256": "bb442ee534219780e043582c243d090d5b1f4225f8539aef3a37e71c7e151d82"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_vv_released_worst_vv_vw_pv_ld2050_load_a_averaged_switching.csv": {
+      "bytes": 198959,
+      "sha256": "c0639c8abc2a953cda316e19c2ee2a79ad3d8783c5fb94eb4dcc6cd862cfd881"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_vv_released_worst_vv_vw_pv_ld2050_load_a_switched_carrier.csv": {
+      "bytes": 90620,
+      "sha256": "d8e8ba7e6e831212d1c811e70101522de1610ac6939e7820a542ec597a0c32f1"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/high_source_opf_vv_released_worst_vv_vw_pv_ld2050_load_a_switched_switching.csv": {
+      "bytes": 203827,
+      "sha256": "b6ebb9a5681db4ed4530faed603ef1f765250477cdf1c5f8c5f287c8fb25b42c"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/matched_audit.json": {
+      "bytes": 14389,
+      "sha256": "f5720e1ba3b6fe4bddb5cde996090202a848aa6fd94fb7587a713d17cd2e1b23"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_local_mean_vv_vw_pv_ld1291_load_b_averaged_carrier.csv": {
+      "bytes": 89676,
+      "sha256": "d2bd32f8c4d9240f303f1128131d90438ff6365ef9ba6f612b8e8f8c9faef749"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_local_mean_vv_vw_pv_ld1291_load_b_averaged_switching.csv": {
+      "bytes": 199357,
+      "sha256": "271bbaeae5051e0099adc246ab43f99b914821989555248b62144414b78c6683"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_local_mean_vv_vw_pv_ld1291_load_b_switched_carrier.csv": {
+      "bytes": 89659,
+      "sha256": "015efe45683465dc9741e3dc4a1455ef89a295588a6c99cffd89818e9c9ac464"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_local_mean_vv_vw_pv_ld1291_load_b_switched_switching.csv": {
+      "bytes": 205644,
+      "sha256": "b29994ab75ea290e4378f8999a41268974a1a23f17695cd7b3fcd24e7cb3039f"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_local_phase_vv_vw_pv_ld248_load_b_averaged_carrier.csv": {
+      "bytes": 89660,
+      "sha256": "0b275e14575823c513b24015b6f46445958d695b38badfc38e4196c5acdb941a"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_local_phase_vv_vw_pv_ld248_load_b_averaged_switching.csv": {
+      "bytes": 194702,
+      "sha256": "02435a311d1e5e6a629de9dd103b6f233efd78149034e6fe60135cc6925d48ac"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_local_phase_vv_vw_pv_ld248_load_b_switched_carrier.csv": {
+      "bytes": 89740,
+      "sha256": "c6b7a9a72c69b3822a28783ac4da8725bc81260d9df6b6cfdee332ba9ba3e2cc"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_local_phase_vv_vw_pv_ld248_load_b_switched_switching.csv": {
+      "bytes": 202319,
+      "sha256": "5d082159834365f086d7daab17892612727af6e49116308568a253027d7d1fe1"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_local_sequence_vv_vw_pv_ld1668_load_a_averaged_carrier.csv": {
+      "bytes": 89738,
+      "sha256": "2033c3f86acd2a1b6a3fb2ca22e5f742d6fa4ff9131b7a64d8efa72a03eb150c"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_local_sequence_vv_vw_pv_ld1668_load_a_averaged_switching.csv": {
+      "bytes": 199001,
+      "sha256": "6ea2fba13a0333244c7e89f4bd141f981b87e8954b2c78849b2cf60a84fd3202"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_local_sequence_vv_vw_pv_ld1668_load_a_switched_carrier.csv": {
+      "bytes": 89693,
+      "sha256": "afcbf03d9ddf8102a1e5a0fc8b3bc5268d6952ba95f9be1d087f43af33595269"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_local_sequence_vv_vw_pv_ld1668_load_a_switched_switching.csv": {
+      "bytes": 205813,
+      "sha256": "81dcb751b7862205d44ccb9438e91ad85ccb088960ce7300dc4f72cf5c85b135"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_local_worst_vv_vw_pv_ld1446_load_c_averaged_carrier.csv": {
+      "bytes": 89524,
+      "sha256": "9c86bdc6e0fcdbfe91ef833cfd600fb3bcb888fe4cfc8cf8f2feaba2e00a3227"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_local_worst_vv_vw_pv_ld1446_load_c_averaged_switching.csv": {
+      "bytes": 199609,
+      "sha256": "7302dfe0573f241d63340297813d326b6af447739b0b8e342498b83831f52b1d"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_local_worst_vv_vw_pv_ld1446_load_c_switched_carrier.csv": {
+      "bytes": 89519,
+      "sha256": "1e5a12ff913ecbe0d730cba7d861a725887d9e7ae2170de16688b0750eba78bf"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_local_worst_vv_vw_pv_ld1446_load_c_switched_switching.csv": {
+      "bytes": 203192,
+      "sha256": "69876799209c2eb1582e36fed8312ae03da50ac817d1071e0ef85aec90d3073c"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_equal_service_mean_vv_vw_pv_ld1291_load_b_averaged_carrier.csv": {
+      "bytes": 89691,
+      "sha256": "598b143c377b79ccef2cff47db804a688ddc034edadf8eb3488994f6022eb405"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_equal_service_mean_vv_vw_pv_ld1291_load_b_averaged_switching.csv": {
+      "bytes": 199500,
+      "sha256": "848aad31db8b1b56c2f641a065a755f0e233d19e6ce373f2c591a8e909a68c3e"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_equal_service_mean_vv_vw_pv_ld1291_load_b_switched_carrier.csv": {
+      "bytes": 89709,
+      "sha256": "6cbe35000be87e838fe8542baa1c203d4d1498dc6e7aa6ddbeec35f632b8f406"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_equal_service_mean_vv_vw_pv_ld1291_load_b_switched_switching.csv": {
+      "bytes": 205023,
+      "sha256": "0fcec3688f22412d7bd2393b97bf87d45afb9cbeee6e10fed4a2dbe0752bfe42"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_equal_service_phase_vv_vw_pv_ld248_load_b_averaged_carrier.csv": {
+      "bytes": 89688,
+      "sha256": "db753229c0e3f55b6c2ce9e902b80cc08afd39dfb342184d6a5b4d67f6492de0"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_equal_service_phase_vv_vw_pv_ld248_load_b_averaged_switching.csv": {
+      "bytes": 194837,
+      "sha256": "18254bad1802dbc71342e2a22aaea6316ae3e5fb866dc719e401ddbc614f38e0"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_equal_service_phase_vv_vw_pv_ld248_load_b_switched_carrier.csv": {
+      "bytes": 89661,
+      "sha256": "6542cf0c7c17e022ab7b8f6fc8ccdc555d0cbf6a8af600c009ea01341dd9a0b4"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_equal_service_phase_vv_vw_pv_ld248_load_b_switched_switching.csv": {
+      "bytes": 202474,
+      "sha256": "cf4a73b8fe324cca70e5705b03a05743943b22b3821760481c3115208bf1d515"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a_averaged_carrier.csv": {
+      "bytes": 89702,
+      "sha256": "d3c7ddb9b9278712d6aa02e401794acb9ef970a6058b2e1482d0a1825596bb91"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a_averaged_switching.csv": {
+      "bytes": 199312,
+      "sha256": "b3bb5e1941bdbf314462db73610221e63f51aa060ada33c3ccbdf280fc046a6c"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a_switched_carrier.csv": {
+      "bytes": 89698,
+      "sha256": "c36d7558ade9ce9f1d0e433fb975b7e1d172ebcbd20056373b14f907611b2b8d"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a_switched_switching.csv": {
+      "bytes": 204690,
+      "sha256": "69610ca36f38ddd15b92586e90a6c2a190ca8db6086f0a6e60524fd1ff2f03ad"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_equal_service_worst_vv_vw_pv_ld1446_load_c_averaged_carrier.csv": {
+      "bytes": 89504,
+      "sha256": "7634cbb9a7fc84eed01004ff25cb6402a9825159a89fabc6211c8f5b53a77d66"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_equal_service_worst_vv_vw_pv_ld1446_load_c_averaged_switching.csv": {
+      "bytes": 199521,
+      "sha256": "3b18f2a4e16b3994ca99028e17b0c11d892c6c1b8ee3b87de30f34af8735f862"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_equal_service_worst_vv_vw_pv_ld1446_load_c_switched_carrier.csv": {
+      "bytes": 89514,
+      "sha256": "a14b2e9ebef3c80029137c050f78ddcc976267f0ca4886677729bf6cd179176a"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_equal_service_worst_vv_vw_pv_ld1446_load_c_switched_switching.csv": {
+      "bytes": 203890,
+      "sha256": "1111b7825e5ec5d55eab24d78e8a6530b23571aae3ff6c4521ef23c6a7c7694f"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_vv_released_mean_vv_vw_pv_ld1970_load_c_averaged_carrier.csv": {
+      "bytes": 95649,
+      "sha256": "1dc13ae5b168345bee5bf1643cbf0458ef114e23a611bf7d115a8f046fb23cd4"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_vv_released_mean_vv_vw_pv_ld1970_load_c_averaged_switching.csv": {
+      "bytes": 206764,
+      "sha256": "870631fb0341eebea6b864d01efd624b2950ad970b2d318b50934df153ffb080"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_vv_released_mean_vv_vw_pv_ld1970_load_c_switched_carrier.csv": {
+      "bytes": 95383,
+      "sha256": "7ff18e3dda676de3726ca83737b2abc2a938e1dcdc044e7feaad39584cd54d2f"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_vv_released_mean_vv_vw_pv_ld1970_load_c_switched_switching.csv": {
+      "bytes": 208140,
+      "sha256": "6179942440530d89f6265a51d909150389d179212961fad66587783a176de841"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_vv_released_phase_vv_vw_pv_ld1895_load_b_averaged_carrier.csv": {
+      "bytes": 95601,
+      "sha256": "40573246833f7a2865c59f592a1aa7413b0923382b1c8d3acb3e030d403bb47d"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_vv_released_phase_vv_vw_pv_ld1895_load_b_averaged_switching.csv": {
+      "bytes": 207491,
+      "sha256": "8f72f8264805f36c3e72ca94abb7e0165d62b39678985922b2c6bad6e8e05a53"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_vv_released_phase_vv_vw_pv_ld1895_load_b_switched_carrier.csv": {
+      "bytes": 95548,
+      "sha256": "e7e25a60f2211b31d5c1b0611165bdde52d59c5c367021801b54bda216d4f6b9"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_vv_released_phase_vv_vw_pv_ld1895_load_b_switched_switching.csv": {
+      "bytes": 210763,
+      "sha256": "01691d8649c8065045ec0688ff33c7a07d35896274e5b9a1a91743d7a516e027"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_vv_released_sequence_vv_vw_pv_ld626_load_c_averaged_carrier.csv": {
+      "bytes": 95642,
+      "sha256": "c26f22b32bba83a0cf368f9bbe83e8d532aba191611cbe785a8c14cef6aae54e"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_vv_released_sequence_vv_vw_pv_ld626_load_c_averaged_switching.csv": {
+      "bytes": 206850,
+      "sha256": "94bcf177cf5a7829aa005d8050818ea32776298cc123bd78a0a4ed73c67045f4"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_vv_released_sequence_vv_vw_pv_ld626_load_c_switched_carrier.csv": {
+      "bytes": 95450,
+      "sha256": "1cba50e947c57edbe00edb98049a261d333c3b325db89f1d5c5f5284c4f22b95"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_vv_released_sequence_vv_vw_pv_ld626_load_c_switched_switching.csv": {
+      "bytes": 208574,
+      "sha256": "2517699fbc26e30388c971a75707e08ecb0960a15b2b10c142f9931d65489b18"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_vv_released_worst_vv_vw_pv_ld2050_load_a_averaged_carrier.csv": {
+      "bytes": 95659,
+      "sha256": "be10ae391acac934fb2ac8b056065ea39476765effe087bec2f8a0efc2bac2a7"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_vv_released_worst_vv_vw_pv_ld2050_load_a_averaged_switching.csv": {
+      "bytes": 206719,
+      "sha256": "56c6b1c485d09789386042b16756bfcbad6cfcc879c7324716fb3f13a3ce754c"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_vv_released_worst_vv_vw_pv_ld2050_load_a_switched_carrier.csv": {
+      "bytes": 95479,
+      "sha256": "974fa30ecc508f5d0f0efe5059c5862768c1b5ebaf1242bc3e8fc47fc27add3e"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/night_opf_vv_released_worst_vv_vw_pv_ld2050_load_a_switched_switching.csv": {
+      "bytes": 207820,
+      "sha256": "3ad7c5fc45b7f1078f81bcf7384600d0fb28921584d8609e69b08e8051bcfa37"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_local_mean_vv_vw_pv_ld24_load_a_averaged_carrier.csv": {
+      "bytes": 90762,
+      "sha256": "9ab9704239b62cc105351ac70da586964e953ef809ea51b49189f320f1564d2e"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_local_mean_vv_vw_pv_ld24_load_a_averaged_switching.csv": {
+      "bytes": 194982,
+      "sha256": "6e18b76ffbd1ba9631436423caf4279e5e6762159a4987f4dca436b78d57d2e4"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_local_mean_vv_vw_pv_ld24_load_a_switched_carrier.csv": {
+      "bytes": 90718,
+      "sha256": "f612b2a1a05170f544205775698479d186a3440a5c0e6c2c8081b7c6343bc60f"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_local_mean_vv_vw_pv_ld24_load_a_switched_switching.csv": {
+      "bytes": 200309,
+      "sha256": "6a64dff871b28fb77839baff4ca95529686bfa96a766ff8c7b7733c32de77037"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_local_phase_vv_vw_pv_ld868_load_a_averaged_carrier.csv": {
+      "bytes": 90728,
+      "sha256": "76274e902d3908ae416a414460673f7518964ee4aa05fd748bb43504b342ed9d"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_local_phase_vv_vw_pv_ld868_load_a_averaged_switching.csv": {
+      "bytes": 192958,
+      "sha256": "bc15af132d0e41cab83c818471bc94e6b1ad8738bda86c861e8f7611a198a967"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_local_phase_vv_vw_pv_ld868_load_a_switched_carrier.csv": {
+      "bytes": 90721,
+      "sha256": "4f8818af1a27f6211fe5bb9a1668480fce073aa206090e6e727554d8b073db75"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_local_phase_vv_vw_pv_ld868_load_a_switched_switching.csv": {
+      "bytes": 201853,
+      "sha256": "db9b1b900065ac835b890897a5448a8d9875ea2d9e47f0dc371392de126813f6"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_local_sequence_vv_vw_pv_ld1668_load_a_averaged_carrier.csv": {
+      "bytes": 90697,
+      "sha256": "4fd69b97eda43df70ca890c69072f95927fcecb9f098c1c68cf029ca70412242"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_local_sequence_vv_vw_pv_ld1668_load_a_averaged_switching.csv": {
+      "bytes": 195284,
+      "sha256": "13660ece68cbbf581f8b9d62b0a9f81fa3bd1f099dbf32984953590a161c3ea1"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_local_sequence_vv_vw_pv_ld1668_load_a_switched_carrier.csv": {
+      "bytes": 90772,
+      "sha256": "65577db1698e5402a3ddcc4adf4cbb3f0db7916198fb95d49c84590de0e1e9a7"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_local_sequence_vv_vw_pv_ld1668_load_a_switched_switching.csv": {
+      "bytes": 200463,
+      "sha256": "275f733a811250a82e28b6de724e13ff6db43fe76a171d31b0f91add31bfd2d6"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_local_worst_vv_vw_pv_ld2050_load_a_averaged_carrier.csv": {
+      "bytes": 90717,
+      "sha256": "7a0b50da5f200da24b343fb24d3c9880548a5dfdb71a47b792c4a67044cf9723"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_local_worst_vv_vw_pv_ld2050_load_a_averaged_switching.csv": {
+      "bytes": 197399,
+      "sha256": "49d9cee2ee1343085e3e69c2d1caea7d8f1a4d62bd1dcb13ccf8358356859506"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_local_worst_vv_vw_pv_ld2050_load_a_switched_carrier.csv": {
+      "bytes": 90656,
+      "sha256": "a91b27dddfdc6782a31fddbf614ad48c0eec7e23b1e6730a93210ca1954e6c88"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_local_worst_vv_vw_pv_ld2050_load_a_switched_switching.csv": {
+      "bytes": 200805,
+      "sha256": "a9aebbf14498acfd52167cccc74547e488eaa409288876ad26b741fa7cd5902c"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_equal_service_mean_vv_vw_pv_ld24_load_a_averaged_carrier.csv": {
+      "bytes": 90668,
+      "sha256": "9612b0a4af6c2a3e3649029285c5ad8cccd9ac47feb4e258a0198bc39da90d62"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_equal_service_mean_vv_vw_pv_ld24_load_a_averaged_switching.csv": {
+      "bytes": 196909,
+      "sha256": "6f3ed4523684a0d6e44210516ad9965e0484a0c4ae05a52f5f9d628b1582b61b"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_equal_service_mean_vv_vw_pv_ld24_load_a_switched_carrier.csv": {
+      "bytes": 90684,
+      "sha256": "c5bdb004807146ba194d67976d47e651c41bd381c3d1262f1699b7a01e6ba4e9"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_equal_service_mean_vv_vw_pv_ld24_load_a_switched_switching.csv": {
+      "bytes": 200389,
+      "sha256": "6552304720edd5730bf42dcbebecf947af70a91a563baf503692122a450f6200"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_equal_service_phase_vv_vw_pv_ld868_load_a_averaged_carrier.csv": {
+      "bytes": 90793,
+      "sha256": "c348c87a929876fd5111453c8805462758ba07ab5b22291f311eb708a55a7cec"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_equal_service_phase_vv_vw_pv_ld868_load_a_averaged_switching.csv": {
+      "bytes": 193008,
+      "sha256": "732e3d3b7a6e599caeae6115a797bde3f6bf270e8d40f9eedf8c76362bb665ef"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_equal_service_phase_vv_vw_pv_ld868_load_a_switched_carrier.csv": {
+      "bytes": 90749,
+      "sha256": "7f9c69449a0f9714cc0a31d7be3908b713a28cfa3f700084f8d1124179e50f66"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_equal_service_phase_vv_vw_pv_ld868_load_a_switched_switching.csv": {
+      "bytes": 201860,
+      "sha256": "534a64a6cf1c6d67d6aec1babd2cb7e25bc68e8466b36e95d45f0897630daf35"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a_averaged_carrier.csv": {
+      "bytes": 90755,
+      "sha256": "5e6fe5bf52cf00512d6f1c3fa84d03b286d6f3200f39c133a74c81975f339b05"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a_averaged_switching.csv": {
+      "bytes": 196622,
+      "sha256": "ea8cd81ea5ef267be91476732ce0602d7ee2470c399c4c7d98734bb4e76ff5e5"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a_switched_carrier.csv": {
+      "bytes": 90724,
+      "sha256": "d03267a69180956f671e3aeb6207e9ee7b571e1c4a9e816f3ea21339b3e8966d"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a_switched_switching.csv": {
+      "bytes": 200010,
+      "sha256": "467b51f571266aa8e91633e8ed4c5032157880f9bdd82b7ce9f2947f409137ca"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_equal_service_worst_vv_vw_pv_ld2050_load_a_averaged_carrier.csv": {
+      "bytes": 90729,
+      "sha256": "19df279fc00c64473bbd41df40a826acae8dea61659a11e607bc755e61f86b3e"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_equal_service_worst_vv_vw_pv_ld2050_load_a_averaged_switching.csv": {
+      "bytes": 197812,
+      "sha256": "7cc34e5f72af37b033eabb8e57893acd8e329d5ea404ca4be2dad0ef8d5f3e51"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_equal_service_worst_vv_vw_pv_ld2050_load_a_switched_carrier.csv": {
+      "bytes": 90681,
+      "sha256": "1c8b207fbf765897cb2069c3aacfec9304ca2ec936331dc8d46e9fdfb96a5675"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_equal_service_worst_vv_vw_pv_ld2050_load_a_switched_switching.csv": {
+      "bytes": 200874,
+      "sha256": "a6fc0787ad98d25ac2a84138abb991be48c2d4f5ac46dd62ce7001f5f7264a8e"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_vv_released_mean_vv_vw_pv_ld24_load_a_averaged_carrier.csv": {
+      "bytes": 90755,
+      "sha256": "e3f0da69f6571517ba781d883b681928a7f2be2acf09a380d0c5091322269855"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_vv_released_mean_vv_vw_pv_ld24_load_a_averaged_switching.csv": {
+      "bytes": 195072,
+      "sha256": "dcb9ec71b7cd9a25e7611cb7e4d19a237da1952e036f9018da700882a0c4126b"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_vv_released_mean_vv_vw_pv_ld24_load_a_switched_carrier.csv": {
+      "bytes": 90726,
+      "sha256": "e1c0eaebf410e60a95261276f5caa9a1a785004e284f9a1d71170f0b9279566e"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_vv_released_mean_vv_vw_pv_ld24_load_a_switched_switching.csv": {
+      "bytes": 201078,
+      "sha256": "dad1e743cebd171e7372ed2fa16b28c6e577f4b28ce86ae60db902b7a483f2c0"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_vv_released_phase_vv_vw_pv_ld868_load_a_averaged_carrier.csv": {
+      "bytes": 90759,
+      "sha256": "7f8d2ca9fdd1eee9a0a5738892d6dc0631a11d286095b14eeb364e69460144ce"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_vv_released_phase_vv_vw_pv_ld868_load_a_averaged_switching.csv": {
+      "bytes": 194039,
+      "sha256": "ee418f42f62e89c21bbe7443460cb4a692282ff0d59f52b68e7edd8efeae24e6"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_vv_released_phase_vv_vw_pv_ld868_load_a_switched_carrier.csv": {
+      "bytes": 90742,
+      "sha256": "f86a5b4269fe1a1122e5f5775a19d9d7080323c9f0fb4a77e371225dea2bcbd4"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_vv_released_phase_vv_vw_pv_ld868_load_a_switched_switching.csv": {
+      "bytes": 198039,
+      "sha256": "bf288263716a0b92bae89cfa58ce8d5b7e1937ca0d368f0148af901a7402fa8b"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_vv_released_sequence_vv_vw_pv_ld1668_load_a_averaged_carrier.csv": {
+      "bytes": 90774,
+      "sha256": "1e4c510555229a312c29b65cf887fa3c83d7adb51af34456cb258542f00c4492"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_vv_released_sequence_vv_vw_pv_ld1668_load_a_averaged_switching.csv": {
+      "bytes": 194675,
+      "sha256": "6c6f7d321e4557a3dffacc7a0c392f570ad39e5553dec71f455a34667efb0bd9"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_vv_released_sequence_vv_vw_pv_ld1668_load_a_switched_carrier.csv": {
+      "bytes": 90736,
+      "sha256": "67e12fc3e615c54015c17e0e480cfd103bcb980dc357be4127a2b6b005e8825a"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_vv_released_sequence_vv_vw_pv_ld1668_load_a_switched_switching.csv": {
+      "bytes": 200007,
+      "sha256": "2c550cffd0a7c55146e9cf94ce68b43b34f3d9fd3b322366d231aa57a9fe2d80"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_vv_released_worst_vv_vw_pv_ld2050_load_a_averaged_carrier.csv": {
+      "bytes": 90706,
+      "sha256": "e9cd42b80ce4468ff524e5e45b4d80174b83b2192f9279ae452347582d7d8237"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_vv_released_worst_vv_vw_pv_ld2050_load_a_averaged_switching.csv": {
+      "bytes": 194525,
+      "sha256": "8bd29eb117aed0d2b877ce6937ef8422743a202f436234ca07688c4565d09819"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_vv_released_worst_vv_vw_pv_ld2050_load_a_switched_carrier.csv": {
+      "bytes": 90783,
+      "sha256": "5601d48558bfb666f3f6eb4cde90365d6d70f9fd04517255aa36474ad3a6bd8e"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/nominal_opf_vv_released_worst_vv_vw_pv_ld2050_load_a_switched_switching.csv": {
+      "bytes": 201371,
+      "sha256": "f81787b8e289319845cab5e75c68f937bcdb8bf5741164fee5ce2d97ae6d75d4"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_local_mean_vv_vw_pv_ld24_load_a_averaged_carrier.csv": {
+      "bytes": 90668,
+      "sha256": "57f9c5d07f3a5701897a53c6d2529e7e90c59b3472481ac0d459f3ec0a4244a7"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_local_mean_vv_vw_pv_ld24_load_a_averaged_switching.csv": {
+      "bytes": 197999,
+      "sha256": "ac659996a45bc75b5e216d5508649140a768ebbc5d28c99c8df736c0206fcf97"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_local_mean_vv_vw_pv_ld24_load_a_switched_carrier.csv": {
+      "bytes": 90688,
+      "sha256": "d0b68a6ef7fcb03f1bb9a2cf1f4bce0ffc3b50fb982c29d376066faee5e51f4f"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_local_mean_vv_vw_pv_ld24_load_a_switched_switching.csv": {
+      "bytes": 204707,
+      "sha256": "35c5ef8531ea096ae95528b424e8d9efe6ee49e46c197090786907bc2a3a6a09"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_local_phase_vv_vw_pv_ld868_load_a_averaged_carrier.csv": {
+      "bytes": 90679,
+      "sha256": "ec6abe88a618e945a15bbda638d4eb8d168ccec406640f42a684a904560b4938"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_local_phase_vv_vw_pv_ld868_load_a_averaged_switching.csv": {
+      "bytes": 193215,
+      "sha256": "81e5a5788324e8bb168b05d5004f6d6a25e328d2cf5b6f3d06755aba4db2bba5"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_local_phase_vv_vw_pv_ld868_load_a_switched_carrier.csv": {
+      "bytes": 90658,
+      "sha256": "5c12eaba11ee96203ca81dfb0b002e3875fee5311c1b6437d28eff6dad7f0d26"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_local_phase_vv_vw_pv_ld868_load_a_switched_switching.csv": {
+      "bytes": 201936,
+      "sha256": "7178f95d55295a58c2ab963843f619d6a1806165886b359d51011990ef94dab3"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_local_sequence_vv_vw_pv_ld1668_load_a_averaged_carrier.csv": {
+      "bytes": 90746,
+      "sha256": "765a008bf3155c19384b08987c66993cd4b006ba6631571aa4efef0974b42d1f"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_local_sequence_vv_vw_pv_ld1668_load_a_averaged_switching.csv": {
+      "bytes": 196849,
+      "sha256": "cdb5287d4787591e897535388ae617a52e25c218090eb59d5838592e2e11da02"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_local_sequence_vv_vw_pv_ld1668_load_a_switched_carrier.csv": {
+      "bytes": 90671,
+      "sha256": "41529313330ec41b87ee0799d81092d4a889a9a460f69156cdc5696f7a84dcce"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_local_sequence_vv_vw_pv_ld1668_load_a_switched_switching.csv": {
+      "bytes": 206685,
+      "sha256": "2969bba02202993b4ed64cb3c5ef83b98bd5e580c4dee4984d82018a97b52768"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_local_worst_vv_vw_pv_ld2050_load_a_averaged_carrier.csv": {
+      "bytes": 90652,
+      "sha256": "8249b14e32913a12353f745d67e04d04922debc8a0324ba8f85192931d340cd5"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_local_worst_vv_vw_pv_ld2050_load_a_averaged_switching.csv": {
+      "bytes": 196883,
+      "sha256": "7dd90c112fc272e74b73c46d8ac127792ea60d2c0d428469a7ab388a8c28d38b"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_local_worst_vv_vw_pv_ld2050_load_a_switched_carrier.csv": {
+      "bytes": 90681,
+      "sha256": "194414d5771af7a117dba2c076f5de3e58b55c3ca95b7280da545414135e580d"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_local_worst_vv_vw_pv_ld2050_load_a_switched_switching.csv": {
+      "bytes": 203222,
+      "sha256": "56a9e005ce4a917e36d95121295ba6c08182fc73cdcfee28ca714afc1296e501"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_equal_service_mean_vv_vw_pv_ld24_load_a_averaged_carrier.csv": {
+      "bytes": 90585,
+      "sha256": "33c7b28945b66d742c4953e5f9f1c6229f8d8f4d4225c325e294f3944a3dc833"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_equal_service_mean_vv_vw_pv_ld24_load_a_averaged_switching.csv": {
+      "bytes": 201235,
+      "sha256": "28d29f4840cfa16d44607b994a38c832f640275e0fad7f966e9b64f13ea44226"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_equal_service_mean_vv_vw_pv_ld24_load_a_switched_carrier.csv": {
+      "bytes": 90613,
+      "sha256": "778be901a3e39929407722f1c1d75084be39c6806821b5346bc7cc8e92343a08"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_equal_service_mean_vv_vw_pv_ld24_load_a_switched_switching.csv": {
+      "bytes": 206863,
+      "sha256": "7095768d849a9839bf9991dd4929f78a88ba799f4d6ca394ce481afcc7b4ab22"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_equal_service_phase_vv_vw_pv_ld248_load_b_averaged_carrier.csv": {
+      "bytes": 90710,
+      "sha256": "5bdac50974da02c49cc8c34ae8a3d2a5fde87974c017bc9ca9c0f231bf560015"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_equal_service_phase_vv_vw_pv_ld248_load_b_averaged_switching.csv": {
+      "bytes": 194105,
+      "sha256": "c11021e7cd0f84a708ba94e485c9d7c51eb349ceec8763c3ca7f6ea831850437"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_equal_service_phase_vv_vw_pv_ld248_load_b_switched_carrier.csv": {
+      "bytes": 90706,
+      "sha256": "3345fa7550c0df9057e9c18e402294e0e3f2800e97065e539dde1661ad04013e"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_equal_service_phase_vv_vw_pv_ld248_load_b_switched_switching.csv": {
+      "bytes": 204003,
+      "sha256": "e6fe9aabe449ca4deaf94d9e43fc4fd3fffb8aa4d4d5f016ee48e7bc67eb16cc"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a_averaged_carrier.csv": {
+      "bytes": 90663,
+      "sha256": "7e80f6025d4c7b0dba31b5d892b2277c187dac91de8e57451c72cfc279ec1f67"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a_averaged_switching.csv": {
+      "bytes": 197905,
+      "sha256": "7177500ad5a945d8d8f3a1e5eaeed2ad1d08b8cec0022131721952c60d885ede"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a_switched_carrier.csv": {
+      "bytes": 90667,
+      "sha256": "5dc7a2595518a92f8c2199eb05acd83bdde19df585aff16c581599eab0fd7ee7"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a_switched_switching.csv": {
+      "bytes": 205795,
+      "sha256": "b0b41c90bbcd2ae23a6b3460136ae7a96d42bf315e968431d7257cf06bb7dd43"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_equal_service_worst_vv_vw_pv_ld1446_load_c_averaged_carrier.csv": {
+      "bytes": 90638,
+      "sha256": "99a94b53ab8616f20f6b4a8d05aec517e1f7f500572d0c894d503811d10be026"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_equal_service_worst_vv_vw_pv_ld1446_load_c_averaged_switching.csv": {
+      "bytes": 200471,
+      "sha256": "3092c51a99f76525b2927d7c2696602447ee3a9c94d449125a220537ef9e4a7f"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_equal_service_worst_vv_vw_pv_ld1446_load_c_switched_carrier.csv": {
+      "bytes": 90658,
+      "sha256": "ea9ba94a83a8885503e029eef3dc4a939447bbb2635373cbdbf6a41bdb9e9506"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_equal_service_worst_vv_vw_pv_ld1446_load_c_switched_switching.csv": {
+      "bytes": 205015,
+      "sha256": "d404b90c4e48d2643ed3df1ae81b885572204783d083eba8cedb678a82cc943e"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_vv_released_mean_vv_vw_pv_ld24_load_a_averaged_carrier.csv": {
+      "bytes": 90612,
+      "sha256": "1d5fc242dc0cdb494b0c2e614c1870a8bb1aeac69525a322ee591c4dda50f0cb"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_vv_released_mean_vv_vw_pv_ld24_load_a_averaged_switching.csv": {
+      "bytes": 194691,
+      "sha256": "e2849884bb85f2258285b58018cecd3b901dc1a0baa4a921031caa2fc70fff0a"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_vv_released_mean_vv_vw_pv_ld24_load_a_switched_carrier.csv": {
+      "bytes": 90607,
+      "sha256": "9dd2dd093d1092733a936054217e38b1ddaa5c834e9e4b0d85aff983c745d31b"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_vv_released_mean_vv_vw_pv_ld24_load_a_switched_switching.csv": {
+      "bytes": 199305,
+      "sha256": "0be95eb1d73a482dce506caf4a96662e2e144b8bd9e3b67e4274667ebc04b053"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_vv_released_phase_vv_vw_pv_ld868_load_a_averaged_carrier.csv": {
+      "bytes": 90707,
+      "sha256": "ef4352615b8b7d9c8011439f575372f702efec3041e3886de2b128c72eeac9a2"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_vv_released_phase_vv_vw_pv_ld868_load_a_averaged_switching.csv": {
+      "bytes": 191857,
+      "sha256": "f8d476a03bfb0aabc9feb9e7145c69873f4529d72afdbc16ddb3612b3ebd7176"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_vv_released_phase_vv_vw_pv_ld868_load_a_switched_carrier.csv": {
+      "bytes": 90666,
+      "sha256": "d8561679d563f77014d71bdd367b68a1a82caaed76d0ce31d4352c7c734c9547"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_vv_released_phase_vv_vw_pv_ld868_load_a_switched_switching.csv": {
+      "bytes": 198971,
+      "sha256": "6cad369c9da5ba7ac4e1fc56efd2ea4ca3797eb805489b7a0015f9efc526c38d"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_vv_released_sequence_vv_vw_pv_ld1668_load_a_averaged_carrier.csv": {
+      "bytes": 90665,
+      "sha256": "005da4554b8b031844f97193d34507a46b5e2121cc4349e93ac9026f3bbdbda6"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_vv_released_sequence_vv_vw_pv_ld1668_load_a_averaged_switching.csv": {
+      "bytes": 194237,
+      "sha256": "8a9d5dee7025d2d1e15a6c7858cc8278589979dd92e3cac3d4b9606d25d992c8"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_vv_released_sequence_vv_vw_pv_ld1668_load_a_switched_carrier.csv": {
+      "bytes": 90677,
+      "sha256": "ed730b968e257974cda5246ae076def00bbe4d67782a5d62395dd5eb208aa81b"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_vv_released_sequence_vv_vw_pv_ld1668_load_a_switched_switching.csv": {
+      "bytes": 199259,
+      "sha256": "758d2d4e36a1910825daff00862dd66dfacd62f1813692d814330c258382e5e2"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_vv_released_worst_vv_vw_pv_ld2050_load_a_averaged_carrier.csv": {
+      "bytes": 90659,
+      "sha256": "e06d15de5ea0e747a2e314a64dce001aa18b983e7b02949f70abd8d80c87526c"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_vv_released_worst_vv_vw_pv_ld2050_load_a_averaged_switching.csv": {
+      "bytes": 199113,
+      "sha256": "2c928aba315ec3771aa80adb5a253ee78991a1de02e4df83f1974ff8b03109a9"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_vv_released_worst_vv_vw_pv_ld2050_load_a_switched_carrier.csv": {
+      "bytes": 90693,
+      "sha256": "bf671244c2c3005f1a9a1f0a496053c8723d0537c2f83c94742645eb36a764f7"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/oversized_dc_opf_vv_released_worst_vv_vw_pv_ld2050_load_a_switched_switching.csv": {
+      "bytes": 204969,
+      "sha256": "2b4676ef0166807d2ec63c0b57829f0f214692c14757584429af8c1ed9a5d752"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/results.json": {
+      "bytes": 5528955,
+      "sha256": "acb6d7a8296d0dd885b3ae74c486aef56a91540bf903ff26a9b6e71bae2b9614"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_local_mean_vv_vw_pv_ld24_load_a_averaged_carrier.csv": {
+      "bytes": 90722,
+      "sha256": "9787188c782a80a7476aed31a3209d03bf14e1de5be2798122287471068eb44e"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_local_mean_vv_vw_pv_ld24_load_a_averaged_switching.csv": {
+      "bytes": 195815,
+      "sha256": "baa9e4183709892ed7be4b0a88279462f4a3131c7b1796e05d174526863956b3"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_local_mean_vv_vw_pv_ld24_load_a_switched_carrier.csv": {
+      "bytes": 90699,
+      "sha256": "73707af7dcb4f6899c744026fe4a9404a2ae7e65aff9f602115bca3187256da4"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_local_mean_vv_vw_pv_ld24_load_a_switched_switching.csv": {
+      "bytes": 200448,
+      "sha256": "64140ed155a78260a29d2895308d428e57d2e7b2fd50f4578eb257aee4e01ad5"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_local_phase_vv_vw_pv_ld868_load_a_averaged_carrier.csv": {
+      "bytes": 90724,
+      "sha256": "77a3996a3fc7af60e67f15f38ab849cb14d5d2577e6351a9550988f270e4ae9d"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_local_phase_vv_vw_pv_ld868_load_a_averaged_switching.csv": {
+      "bytes": 188786,
+      "sha256": "f18303fbb406d23800e7ee8a412be921e1f909726315c0a56e9eb710b6859ee9"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_local_phase_vv_vw_pv_ld868_load_a_switched_carrier.csv": {
+      "bytes": 90752,
+      "sha256": "cc6c335f94019dc56e453da6ff4967c4f1b30f79200f0fcc4099cccff5cd518e"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_local_phase_vv_vw_pv_ld868_load_a_switched_switching.csv": {
+      "bytes": 198351,
+      "sha256": "020201199d9cbc26ef83d1b45518973c5a802a6c72223dfc8678b83da6bf305d"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_local_sequence_vv_vw_pv_ld1668_load_a_averaged_carrier.csv": {
+      "bytes": 90802,
+      "sha256": "1058da65216998270bc69e9dae1fe3f92737d29ff754cabac1397578668a59c3"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_local_sequence_vv_vw_pv_ld1668_load_a_averaged_switching.csv": {
+      "bytes": 196642,
+      "sha256": "7ddcd53230a067bb7f224ff041701b96e06711db45e3d46672920331455b85b6"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_local_sequence_vv_vw_pv_ld1668_load_a_switched_carrier.csv": {
+      "bytes": 90781,
+      "sha256": "f360dc340bd86bad74a7389b300c818cb5652e17f868e5d74bcbef43d8c70d41"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_local_sequence_vv_vw_pv_ld1668_load_a_switched_switching.csv": {
+      "bytes": 199621,
+      "sha256": "8fdb611a1e846f3430ebe1a8474e62a166d5af7a1ca4b2706084671ed131e549"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_local_worst_vv_vw_pv_ld2050_load_a_averaged_carrier.csv": {
+      "bytes": 90641,
+      "sha256": "6e5549613b9d740a419a29108a9557ee7581dbb2805bbb690cfaf5d8eb9cb522"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_local_worst_vv_vw_pv_ld2050_load_a_averaged_switching.csv": {
+      "bytes": 197383,
+      "sha256": "9eb3c06590839b858a2c834ea17a451a441b086c2b94043d7a3463cf0284baa4"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_local_worst_vv_vw_pv_ld2050_load_a_switched_carrier.csv": {
+      "bytes": 90701,
+      "sha256": "d57cac2cbdd2c4da503154a25cb1bc35aa8d7ab323ddbfaf073644cb74415d02"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_local_worst_vv_vw_pv_ld2050_load_a_switched_switching.csv": {
+      "bytes": 201806,
+      "sha256": "99fc32f870e2489c026c64f78caf4e673b958893f11b2ad27fd45b48b5977b73"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_equal_service_mean_vv_vw_pv_ld24_load_a_averaged_carrier.csv": {
+      "bytes": 90687,
+      "sha256": "df5feb5f5e2bba5aa19b4ed58ba937e40036eb25d35eb5463b17651cf2b7ae68"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_equal_service_mean_vv_vw_pv_ld24_load_a_averaged_switching.csv": {
+      "bytes": 195720,
+      "sha256": "07c9f8de195518430b11fabd6f0d834d389291e1fe82e001a1cb4154aae987bb"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_equal_service_mean_vv_vw_pv_ld24_load_a_switched_carrier.csv": {
+      "bytes": 90768,
+      "sha256": "7074f58236d5859f7a33dc2afb36584aabe059877be5193bdc7f44296ed61f12"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_equal_service_mean_vv_vw_pv_ld24_load_a_switched_switching.csv": {
+      "bytes": 200626,
+      "sha256": "c2bb3f22eed3b7a9ecbad297ee6341c1f9891ac4a647429d2bd93137d0ad3dbc"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_equal_service_phase_vv_vw_pv_ld868_load_a_averaged_carrier.csv": {
+      "bytes": 90740,
+      "sha256": "dc2120f9dfe89988dd8391db415443f88e4ab158ed16a427a9780a22126a5833"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_equal_service_phase_vv_vw_pv_ld868_load_a_averaged_switching.csv": {
+      "bytes": 188817,
+      "sha256": "b1327d2ff098cb4746232acc11dc952b1a082709ba3cae0a6664f51482dbd4f1"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_equal_service_phase_vv_vw_pv_ld868_load_a_switched_carrier.csv": {
+      "bytes": 90685,
+      "sha256": "4b0b46720fe358ff049b767c08e8a247c8a10204aaa9b7fe1e8cf392f56da35a"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_equal_service_phase_vv_vw_pv_ld868_load_a_switched_switching.csv": {
+      "bytes": 198297,
+      "sha256": "ececbf7b4a30b41d1df115a20c0f9b1a5d83b7e956ce70598ca8d653ffb63569"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a_averaged_carrier.csv": {
+      "bytes": 90735,
+      "sha256": "164879d22df273ca726e8c5e2732ae0ffa580cebf310f888f24ab0dbe73a7f5e"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a_averaged_switching.csv": {
+      "bytes": 196422,
+      "sha256": "7032c386b6475044a940f2ee07bd92292011af3b3b8b278bdeb43c67de94aeec"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a_switched_carrier.csv": {
+      "bytes": 90759,
+      "sha256": "b5c833762504eeda141aa42fac30fb69039d00210298e1a024d5297df5b61eec"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_equal_service_sequence_vv_vw_pv_ld1668_load_a_switched_switching.csv": {
+      "bytes": 200499,
+      "sha256": "e1f88c603ad0879febdee085d9cd284f182969f0a2d1b069de503c71ed9b4e95"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_equal_service_worst_vv_vw_pv_ld2050_load_a_averaged_carrier.csv": {
+      "bytes": 90640,
+      "sha256": "ddd503ca9cff44c84f48d155dff4f6a29a3b4ef0235df1df67c35117ab4d00f5"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_equal_service_worst_vv_vw_pv_ld2050_load_a_averaged_switching.csv": {
+      "bytes": 197348,
+      "sha256": "115bdbaa71f09a6691efb4ebc3424e9a375a3cc7d70877b7ec2d372929486657"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_equal_service_worst_vv_vw_pv_ld2050_load_a_switched_carrier.csv": {
+      "bytes": 90665,
+      "sha256": "23730524db108ef7b5ee00c1804faa2b8abecf7fd2b711c2e0a3c201a27b6917"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_equal_service_worst_vv_vw_pv_ld2050_load_a_switched_switching.csv": {
+      "bytes": 202270,
+      "sha256": "0705a8b2d10177efb18460ac77f5eb3070180693f4752c1e36ce2eb9f461c015"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_vv_released_mean_vv_vw_pv_ld24_load_a_averaged_carrier.csv": {
+      "bytes": 90708,
+      "sha256": "1f39d3042599b41c775a3287e337f17b314180f730cb65ef41aaf736a8b2a282"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_vv_released_mean_vv_vw_pv_ld24_load_a_averaged_switching.csv": {
+      "bytes": 194157,
+      "sha256": "7a910aef82290a888a274c0e16d5b6230adb33895ff5b9072d9144c2b5f77bc9"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_vv_released_mean_vv_vw_pv_ld24_load_a_switched_carrier.csv": {
+      "bytes": 90737,
+      "sha256": "662c6f14229b074751b0725becd2ece9ebd7083aca6ec5cf958786873ecf7810"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_vv_released_mean_vv_vw_pv_ld24_load_a_switched_switching.csv": {
+      "bytes": 199130,
+      "sha256": "f9e44be0b25149b52c7fbbc78945f499c825d30e4aa572ffabbed3a5df186fd6"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_vv_released_phase_vv_vw_pv_ld868_load_a_averaged_carrier.csv": {
+      "bytes": 90670,
+      "sha256": "e04d5ca2356e498126ab57fb58a887e9a574543d6831bbd461898defe6952d52"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_vv_released_phase_vv_vw_pv_ld868_load_a_averaged_switching.csv": {
+      "bytes": 195268,
+      "sha256": "47068684a63cf4670f01be326a355d6923e415b7e4f1afbad493d9149471721e"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_vv_released_phase_vv_vw_pv_ld868_load_a_switched_carrier.csv": {
+      "bytes": 90738,
+      "sha256": "7c934a7683ab40b16eda5d449ca894ccb70fc2fa37c59893cc4092856945a301"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_vv_released_phase_vv_vw_pv_ld868_load_a_switched_switching.csv": {
+      "bytes": 200459,
+      "sha256": "e9deef9c0cf9d399d7a2b8dbbf39af98f662bc46af6a368eabcdbfea70374110"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_vv_released_sequence_vv_vw_pv_ld1668_load_a_averaged_carrier.csv": {
+      "bytes": 90764,
+      "sha256": "3adc444ac61cf49d5db01db0d64bc984017847ceec6476e239f57c7b37276394"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_vv_released_sequence_vv_vw_pv_ld1668_load_a_averaged_switching.csv": {
+      "bytes": 194165,
+      "sha256": "59d8f084bd30065d2c6d3b8049a9b36a8344cb871dfb93af0d956aea47b67927"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_vv_released_sequence_vv_vw_pv_ld1668_load_a_switched_carrier.csv": {
+      "bytes": 90777,
+      "sha256": "90111f54f39f7e245c9606cd19270b2ea9f83333882f08f8db4aba8dc6fb7b63"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_vv_released_sequence_vv_vw_pv_ld1668_load_a_switched_switching.csv": {
+      "bytes": 199410,
+      "sha256": "64dfa65182fd4b95a6d732da53852a5dcd3cca281d7c8825aed44702d7059137"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_vv_released_worst_vv_vw_pv_ld2050_load_a_averaged_carrier.csv": {
+      "bytes": 90734,
+      "sha256": "450e3845df573828bf7712ac4272e44976cb9754665f3d90c153fe28b4f99349"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_vv_released_worst_vv_vw_pv_ld2050_load_a_averaged_switching.csv": {
+      "bytes": 194205,
+      "sha256": "bf5fed4484c2c02ec8f34700338ff6e15165fbecf19cc99861afe88ceb112eb7"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_vv_released_worst_vv_vw_pv_ld2050_load_a_switched_carrier.csv": {
+      "bytes": 90730,
+      "sha256": "88e7c85f9abf30748f5a3fd958608bbd85d3fff9b64f6eb993ba1e2709860be1"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt/rotated_unbalance_opf_vv_released_worst_vv_vw_pv_ld2050_load_a_switched_switching.csv": {
+      "bytes": 199618,
+      "sha256": "6fae7815c64fb07e3fa7e7d93f3392e002144706e6a592ea0bb1b11767de033a"
+    },
+    "studies/australian_pv/results/engineering_benchmark_emt_inputs.json": {
+      "bytes": 264826,
+      "sha256": "3320f3168e333339125b5d29913d6b020179e2c0958a13fc9bda0d1a9c1b716d"
+    },
+    "studies/australian_pv/results/engineering_boundary_emt/audit.json": {
+      "bytes": 1497,
+      "sha256": "c8dd13c4f751fb63344f0fbb0b41940a0bee771b1ad30398786ff385119e3292"
+    },
+    "studies/australian_pv/results/engineering_boundary_emt/combined_averaged_carrier.csv": {
+      "bytes": 92098,
+      "sha256": "b563e6336cee29776afaa7a07150523855a818c3d680b93b7b4e481536b0015d"
+    },
+    "studies/australian_pv/results/engineering_boundary_emt/combined_averaged_switching.csv": {
+      "bytes": 201264,
+      "sha256": "4161adf7045da9f41c4565a4cf554e137c0b5b49dc1494884180f45ea3ecc094"
+    },
+    "studies/australian_pv/results/engineering_boundary_emt/combined_switched_carrier.csv": {
+      "bytes": 92131,
+      "sha256": "67da6dc20f8bd6f2f259501110a70d4403d6643228c5c8106c7c6dd085f5729e"
+    },
+    "studies/australian_pv/results/engineering_boundary_emt/combined_switched_switching.csv": {
+      "bytes": 208250,
+      "sha256": "aa1478af2c6e8a27ab88e487c2a791d6c20c5803ae422220be6d5eeaa660db72"
+    },
+    "studies/australian_pv/results/engineering_boundary_emt/comparison.csv": {
+      "bytes": 959,
+      "sha256": "3db89448d6872eb92e1711d5e0b3e2f9a2471ccb81dc009eff7f6da317763f1a"
+    },
+    "studies/australian_pv/results/engineering_boundary_emt/four_leg_combined_averaged_carrier.csv": {
+      "bytes": 91820,
+      "sha256": "5e1494bd7ab05c81c569ce8074bc6234b8e73048be8fc2c3d9d12524dc38aa6b"
+    },
+    "studies/australian_pv/results/engineering_boundary_emt/four_leg_combined_averaged_switching.csv": {
+      "bytes": 198979,
+      "sha256": "d3c13aaba37c92a0bdb11fce7ccf277d111e38b061c0620590b7dd0eae04152f"
+    },
+    "studies/australian_pv/results/engineering_boundary_emt/four_leg_combined_switched_carrier.csv": {
+      "bytes": 91793,
+      "sha256": "5ef53dc6d7f013aea6f3536a945ec9e7ab2c14b9909f2c8cb425f7a49c21ee26"
+    },
+    "studies/australian_pv/results/engineering_boundary_emt/four_leg_combined_switched_switching.csv": {
+      "bytes": 207330,
+      "sha256": "a7d96cc28647fb75ce94338a4b00988df0cad8fe9c697b9625e37b532969f7f1"
+    },
+    "studies/australian_pv/results/engineering_boundary_emt/lf_only_boundary_averaged_carrier.csv": {
+      "bytes": 91688,
+      "sha256": "ae8787d38f20cb140b3298d9ccf916378947ff7a2a1b2276a038e761ef3be261"
+    },
+    "studies/australian_pv/results/engineering_boundary_emt/lf_only_boundary_averaged_switching.csv": {
+      "bytes": 198840,
+      "sha256": "605efe915142eebad255078df07a037fb7264122168ba9993acc666a9321cae0"
+    },
+    "studies/australian_pv/results/engineering_boundary_emt/lf_only_boundary_switched_carrier.csv": {
+      "bytes": 91749,
+      "sha256": "2d5cbb80c61df936bc62f022852ace72693d440c5bac5e8cd5a7348a0e51b7e4"
+    },
+    "studies/australian_pv/results/engineering_boundary_emt/lf_only_boundary_switched_switching.csv": {
+      "bytes": 207230,
+      "sha256": "1f0e8d9255728e7491c6f86f2a5be739c4afff0157448a4cae1ff4e2ae7d9910"
+    },
+    "studies/australian_pv/results/engineering_boundary_emt/results.json": {
+      "bytes": 276522,
+      "sha256": "375dc7eec5eb31c08355e7494ee58b357c4c4c0840d73ee5449e592cfc85856f"
+    },
+    "studies/australian_pv/results/engineering_boundary_emt_inputs.json": {
+      "bytes": 24619,
+      "sha256": "88f9d9cc42e1a77543f9d6e842982b596c781cd5b6f9a5bc518e356d3f3ae792"
+    },
+    "studies/australian_pv/results/engineering_domain_audit.json": {
+      "bytes": 1051795,
+      "sha256": "45fa5d17a4902d48d050498f80d48f4a3330ac7f743c8189cd6f5d6d77cd26b0"
+    },
+    "studies/australian_pv/results/engineering_domain_inputs.json": {
+      "bytes": 4178792,
+      "sha256": "fb637e4f50e418747f75924524346fdb3e29f27d89791e1356431a561399aa47"
+    },
+    "studies/australian_pv/results/engineering_domain_summary.csv": {
+      "bytes": 857,
+      "sha256": "766fe49de9781cbb6565aaac280130745a0dc0fb5a0b2af0b103800a1ec5b9ce"
+    }
+  },
+  "format": 1,
+  "roots": [
+    "studies/australian_pv/results/engineering_benchmark",
+    "studies/australian_pv/results/engineering_benchmark_emt",
+    "studies/australian_pv/results/engineering_benchmark_emt_inputs.json",
+    "studies/australian_pv/results/engineering_domain_inputs.json",
+    "studies/australian_pv/results/engineering_domain_audit.json",
+    "studies/australian_pv/results/engineering_domain_summary.csv",
+    "studies/australian_pv/results/engineering_boundary_emt_inputs.json",
+    "studies/australian_pv/results/engineering_boundary_emt"
+  ],
+  "source_revision": "e05b2c7db07de4bb411f1398239b57171d30715e"
+}

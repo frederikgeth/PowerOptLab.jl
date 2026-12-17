@@ -1,51 +1,51 @@
 {
   "boundary": {
-    "checks": 749,
+    "checks": 1021,
     "retained_lf_only_hardware_failure": true
   },
   "carrier_domain": {
-    "checks": 36033,
+    "checks": 37982,
     "points": 972,
-    "retained_engineering_failures": 855
+    "retained_engineering_failures": 513
   },
   "emt": {
     "all_thermal_predictions_enclose": true,
-    "capacitor_rating_A": 7,
-    "circuit_checks": 13578,
+    "capacitor_rating_A": 13,
+    "circuit_checks": 18978,
     "integrations": 360,
-    "maximum_switched_capacitor_A": 4.647896418060209,
-    "minimum_prediction_margin_A": 0.11943679604888024,
-    "reference_checks": 727,
+    "maximum_switched_capacitor_A": 9.720957248568048,
+    "minimum_prediction_margin_A": 0.49159847623532826,
+    "reference_checks": 847,
     "references": 60,
     "thermal_prediction_failures": []
   },
   "fixture_limits": "declared",
   "generation_julia": "1.12.6",
-  "generation_revision": "2f47cd00f7fcd3c9708009dcc542609b6d100724",
+  "generation_revision": "dcf76e0d6a47ba6dea50aa5b64758a9eb68c2405",
   "input_sha256": {
-    "results/engineering_benchmark/audit.json": "887a4504af32ed571efa9ab248558a92eda4f1e7d47a1fb7b40193e56f3b5f9b",
-    "results/engineering_benchmark/environment.json": "ac959e639b44dae7bc5ecea81753321636728d4815ca041076fdd61d33886164",
-    "results/engineering_benchmark_emt/matched_audit.json": "a56bd299924cf93c6c9b12e00d416382c245030e1e581de12134fd6fe5a58746",
-    "results/engineering_benchmark_emt_inputs.json": "32f47b00abb497f7ac16244ff90908ef58ae2320fd3626884488876af69624de",
-    "results/engineering_boundary_emt/audit.json": "2ec7d6ef5a1ebaacaa0e5bb463cff3e3d5e9b83b45480ddeaf84cc989c399180",
-    "results/engineering_boundary_emt_inputs.json": "0e91305e9223a2d084a32658696868a79f26471c7ae821e73b2cae547806dab0",
-    "results/engineering_domain_audit.json": "d88fcb985b1b2c5b80215046ffce5f0b7f18d4eeaad4e9c5083312d17b1b0457",
-    "results/engineering_domain_inputs.json": "f15c0d19cfc76a7b10a625e42d4aa161eaf0bec9dea3ae45d059f4f72e2fc6e4"
+    "results/engineering_benchmark/audit.json": "7a2eee461b9445b91a7073873daa168c0a9f560924fbc2af1e3d3d508ab23131",
+    "results/engineering_benchmark/environment.json": "32756941522beebb7dbe9c1b3a376fddc35531a8f2d1d4501c928601d6ed9e03",
+    "results/engineering_benchmark_emt/matched_audit.json": "f5720e1ba3b6fe4bddb5cde996090202a848aa6fd94fb7587a713d17cd2e1b23",
+    "results/engineering_benchmark_emt_inputs.json": "3320f3168e333339125b5d29913d6b020179e2c0958a13fc9bda0d1a9c1b716d",
+    "results/engineering_boundary_emt/audit.json": "c8dd13c4f751fb63344f0fbb0b41940a0bee771b1ad30398786ff385119e3292",
+    "results/engineering_boundary_emt_inputs.json": "88f9d9cc42e1a77543f9d6e842982b596c781cd5b6f9a5bc518e356d3f3ae792",
+    "results/engineering_domain_audit.json": "45fa5d17a4902d48d050498f80d48f4a3330ac7f743c8189cd6f5d6d77cd26b0",
+    "results/engineering_domain_inputs.json": "fb637e4f50e418747f75924524346fdb3e29f27d89791e1356431a561399aa47"
   },
   "operating_limits": {
-    "capacitor_rms_A": 7,
-    "dc_max_V": 765,
-    "dc_min_V": 735,
-    "neutral_peak_A": 23,
-    "phase_peak_A": 23
+    "capacitor_rms_A": 13,
+    "dc_max_V": 900,
+    "dc_min_V": 800,
+    "neutral_peak_A": 25,
+    "phase_peak_A": 25
   },
   "pf_opf": {
     "agreement": {
       "high_source": {
         "accepted": true,
-        "max_site_P_difference_W": 1.1431347957113758e-06,
-        "max_site_Q_difference_var": 5.1928573611803586e-05,
-        "max_voltage_difference_V": 1.4314220295008877e-08,
+        "max_site_P_difference_W": 1.4589984402846312e-06,
+        "max_site_Q_difference_var": 5.8485120462137274e-05,
+        "max_voltage_difference_V": 1.4186910680925716e-08,
         "tolerance": {
           "power_W": 0.5,
           "reactive_var": 0.5,
@@ -54,9 +54,9 @@
       },
       "night": {
         "accepted": true,
-        "max_site_P_difference_W": 9.950968973271301e-07,
-        "max_site_Q_difference_var": 5.4257426199910697e-05,
-        "max_voltage_difference_V": 1.4271322967523244e-08,
+        "max_site_P_difference_W": 1.6153391868556355e-06,
+        "max_site_Q_difference_var": 5.305234753905097e-05,
+        "max_voltage_difference_V": 1.4389631257639499e-08,
         "tolerance": {
           "power_W": 0.5,
           "reactive_var": 0.5,
@@ -65,9 +65,9 @@
       },
       "nominal": {
         "accepted": true,
-        "max_site_P_difference_W": 7.796218142175348e-07,
-        "max_site_Q_difference_var": 5.1072850055788876e-05,
-        "max_voltage_difference_V": 1.481919260666872e-08,
+        "max_site_P_difference_W": 1.4301597275334643e-06,
+        "max_site_Q_difference_var": 5.495261052601563e-05,
+        "max_voltage_difference_V": 1.4194122411035515e-08,
         "tolerance": {
           "power_W": 0.5,
           "reactive_var": 0.5,
@@ -76,9 +76,9 @@
       },
       "oversized_dc": {
         "accepted": true,
-        "max_site_P_difference_W": 4.7686878133390564e-05,
-        "max_site_Q_difference_var": 9.898048347167787e-05,
-        "max_voltage_difference_V": 1.883248879914591e-08,
+        "max_site_P_difference_W": 5.058673741586972e-05,
+        "max_site_Q_difference_var": 0.0001001306454782025,
+        "max_voltage_difference_V": 1.9399843726428463e-08,
         "tolerance": {
           "power_W": 0.5,
           "reactive_var": 0.5,
@@ -87,9 +87,9 @@
       },
       "rotated_unbalance": {
         "accepted": true,
-        "max_site_P_difference_W": 1.245635985469562e-06,
-        "max_site_Q_difference_var": 5.192866126435547e-05,
-        "max_voltage_difference_V": 1.733101925505121e-08,
+        "max_site_P_difference_W": 1.947784994627e-06,
+        "max_site_Q_difference_var": 5.625598510050622e-05,
+        "max_voltage_difference_V": 1.79313585544797e-08,
         "tolerance": {
           "power_W": 0.5,
           "reactive_var": 0.5,
@@ -100,11 +100,11 @@
     "inverter_rows": 180,
     "physical_checks": 7425,
     "points": 15,
-    "record_checks": 582,
+    "record_checks": 568,
     "separately_coded_network_checks": 11565
   },
   "rated_capability_accepted": true,
-  "scope": "Local control, same-service OPF and volt-var-released OPF under identical hardware; carrier-domain and DC-boundary validations use the legacy fixture limits. Periodic frozen-slow-quantity carrier bounds and fixed-POC EMT; no global optimality, regional conformity, feeder/controller dynamic or all-time transient certificate.",
+  "scope": "Local control, same-service OPF and volt-var-released OPF under identical hardware; carrier-domain and DC-boundary validations use the declared CSIRO limits (the boundary narrows the DC band so its bound binds). Periodic frozen-slow-quantity carrier bounds and fixed-POC EMT; no global optimality, regional conformity, feeder/controller dynamic or all-time transient certificate.",
   "status": "current",
   "thermal_model": "coupled_inductive_all_duty_v1"
 }
