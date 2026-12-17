@@ -25,8 +25,10 @@ I_r=\frac{S}{3V_n},\qquad Z_b=\frac{V_n}{I_r}=\frac{3V_n^2}{S},\qquad
 Y_b=\frac1{Z_b},\qquad C_b=\frac1{\omega Z_b}.
 ```
 
-A 6 kVA, 230 V inverter has ``I_r=8.70`` A, ``Z_b=26.5`` Ω and
-``C_b=120`` µF. Specify filters, gains and current headroom as fractions of
+The running example is CSIRO's residential three-phase design (Burstinghaus,
+CSIRO cross-validation specification, 2026): 10 kVA at 230 V, where a
+three-phase connection becomes mandatory. It has ``I_r=14.49`` A,
+``Z_b=15.87`` Ω and ``C_b=200.6`` µF. Specify filters, gains and current headroom as fractions of
 these bases and convert per device. A fixed ohmic filter or a fixed A/V gain
 applied across a fleet of mixed ratings silently gives small and large
 inverters different physics and different control effort.
@@ -50,32 +52,53 @@ and read `i_ac_switching_rms` against the leg rating rather than relying on a
 closed-form ripple estimate. `filter_resonance_hz` reports the undamped LCL
 estimate.
 
+The CSIRO example follows these rules with a 20% converter-side ripple target
+(10% forced a 1700 V device class):
+
+| element | value | per unit |
+| --- | --- | ---: |
+| converter-side ``L_1`` (`x_filter`, `r_filter`) | 4.336 mH, 0.155 Ω | 0.086 |
+| grid-side ``L_2`` (`x_filter_grid`, `r_filter_grid`) | 1.4 mH, 0.050 Ω | 0.028 |
+| wye ``C_f`` (`c_filter_mid`), damping ``R_d`` (`r_filter_damping`) | 9.945 µF, 3.49 Ω | 0.050 of ``C_b`` |
+| four-leg neutral inductor (`x_filter_neutral`, `r_filter_neutral`) | 1.8 mH, 0.064 Ω | 0.036 |
+
+The undamped resonance is 1.55 kHz, between ``10f`` and ``f_{sw}/2=4`` kHz at
+8 kHz switching. A three-wire bridge leaves the capacitor star floating
+(`c_filter_star=:floating`): the bank then carries no zero-sequence current, and
+the native three-leg replacement accepts the full LCL.
+
 For a reduced single-arm study, ``X_f=0.05``–``0.10`` pu with
 ``X/R\approx10``–``30`` is a defensible assumption: inductor resistance at
-line frequency is small, but not zero. For the 6 kVA example, 5% is
-``X_f=1.32`` Ω (4.2 mH). A value an order of magnitude smaller makes the
+line frequency is small, but not zero. For the 10 kVA example, 5% is
+``X_f=0.79`` Ω (2.5 mH). A value an order of magnitude smaller makes the
 internal voltage essentially equal to the POC voltage and removes the filter
 from the study; state that if it is intended. [`AdvancedInverter`](@ref) warns
 when a declared filter is below ``10^{-3}`` pu.
 
-## DC-link voltage
+## DC-link voltage and modulation
 
-From the switching hull in [Scientific foundations](@ref
-ibr-scientific-foundations), a balanced internal RMS voltage ``|U|`` needs
+The hull depends on the modulation (`modulation`, see [Scientific
+foundations](@ref ibr-scientific-foundations)). Sinusoidal PWM, the default,
+injects no common mode, so each pole stays within half the rail. Space-vector
+or centered PWM (`modulation=:svm`) reaches the pairwise line-to-line hull. A
+balanced internal RMS voltage ``|U|`` needs
 
 ```math
-V_{dc}\ge\frac{\sqrt6\,|U|}{m}\quad(\text{three/four-leg}),\qquad
-V_{dc}\ge\frac{2\sqrt2\,|U|}{m}\quad(\text{split link}).
+V_{dc}\ge\frac{2\sqrt2\,|U|}{m}\quad(\text{sinusoidal, or split link}),\qquad
+V_{dc}\ge\frac{\sqrt6\,|U|}{m}\quad(\text{SVM, three/four-leg}).
 ```
 
 Size ``|U|`` at the highest supply voltage the inverter must operate at plus the
-filter drop at rated current. At 253 V (230 V +10%), a conservative filter-drop
-magnitude allowance gives ``|U|\approx266`` V for the 5% example. With ``m=0.96``
-that requires ``V_{dc}\ge679`` V for a
-three-leg bridge and ``784`` V for a split link (derived). Unbalance increases
-the largest line-to-line or phase voltage; `switching_margin` reports the
-remaining headroom. Use the bus voltage of the actual product when it is known,
-and treat the model's limit as a check rather than a design.
+filter drop at rated current. Dead time ``t_d`` removes ``2t_df_{sw}`` of each
+leg's linear range, so ``m=1-2t_df_{sw}``. The CSIRO design uses sinusoidal PWM
+(no SVM or third-harmonic injection) with ``t_d=0.7`` µs at 8 kHz, so
+``m=0.989``. At its 260 V continuous-operation ceiling plus the 29 V series drop
+at 1.1 pu, ``|U|\approx289`` V needs ``V_{dc}\ge826`` V (derived). CSIRO
+chose 850 V, with the peak link at most 900 V (75% of the 1200 V device class,
+for cosmic-ray burnout margin). Unbalance increases the largest phase or
+line-to-line voltage; `switching_margin` reports the remaining headroom. Use the
+bus voltage of the actual product when it is known, and treat the model's limit
+as a check rather than a design.
 
 ## DC-link capacitance and ripple-current rating
 
@@ -90,13 +113,20 @@ I_{2\omega,rms}=\frac{|\widetilde S|}{\sqrt2V_{dc}},
 
 for an open line-frequency DC source (derived; the source-branch
 generalization is in the foundations page). The controller choice dominates
-this requirement. Take the 6 kVA example at 1% voltage unbalance with
-``V_{dc}=750`` V and a 1% (7.5 V peak) ripple allowance:
+this requirement. Take the 10 kVA example at 1% voltage unbalance with
+``V_{dc}=850`` V and a 50 V peak ripple allowance (the margin to the 900 V
+ceiling):
 
 | operating point | ``\lvert\widetilde S\rvert`` | required ``C`` | ``I_{2\omega,rms}`` |
 | --- | ---: | ---: | ---: |
-| balanced current (``I_2=0``), rated ``I_1`` | ≈ 60 VA | ≈ 17 µF | 0.06 A |
-| plus ``I_2=3`` A of negative-sequence support | up to ≈ 2.1 kVA | up to ≈ 600 µF | up to 2.0 A |
+| balanced current (``I_2=0``), rated ``I_1`` | ≈ 100 VA | ≈ 4 µF | 0.08 A |
+| plus ``I_2=3`` A of negative-sequence support | up to ≈ 2.2 kVA | up to ≈ 81 µF | up to 1.8 A |
+
+CSIRO's film-capacitor selection is 40 µF for the three-leg bridge, 2 × 65 µF
+for the split link and 220 µF for the four-leg bridge (sized for unbalanced
+backup supply). Modulation headroom, not 2ω ripple, was their tightest
+constraint, so the three-leg link cannot absorb 3 A of negative-sequence
+current within 50 V.
 
 A three-phase product sized for balanced operation therefore cannot be assumed
 to tolerate a negative-sequence law. Studies should either
@@ -113,14 +143,21 @@ enabled, the carrier-frequency capacitor current dominates. For a two-level
 three-phase bridge at unity power factor and modulation index ``M``, Kolar and
 Round (2006) give
 ``I_{C,rms}\approx I_{ph}\sqrt{2M\left[\tfrac{\sqrt3}{4\pi}+\cos^2\varphi\left(\tfrac{\sqrt3}{\pi}-\tfrac{9M}{16}\right)\right]}``,
-about ``0.59\,I_{ph}`` at ``M\approx0.87`` (no filter ripple). For the 6 kVA
-example this is about 5.4 A at rated current. A 2ω-only budget of order 1 A
-then caps the inverter near 20% of its nameplate. Check the declared nameplate
+about ``0.63\,I_{ph}`` at ``M\approx0.77`` (no filter ripple). For the 10 kVA
+example this is about 9.1 A at rated current; the model's conservative carrier
+bound gives 11.4 A. A 2ω-only budget of order 1 A would cap the inverter near
+10% of its nameplate. Check the declared nameplate
 is deliverable before any study: the Australian study's `rated_capability.jl`
 solves the AS/NZS 4777.2 volt-var corners and requires apparent power or phase
 current, never an internal budget, to be the limit. Declared peak-current limits
 need the same check, since the conservative carrier envelope adds to
-``\sqrt2\,I_{max}``.
+``\sqrt2\,I_{max}``. With an LCL filter, `pwm_current_envelope=true` bounds the
+converter-arm ripple (exact lossless enclosure plus a damped-LCL deviation) and,
+separately, the much smaller grid-arm ripple. For the CSIRO example at 900 V:
+2.25 A converter peak (three-leg) and 2.76 A (four-leg), against 0.24 A and
+0.30 A on the grid arm. With the 25 A module rating, 1.1 pu
+(``\sqrt2\cdot15.94=22.5`` A) fits the three-leg bridge but leaves the
+four-leg bridge 0.3 A short.
 
 ## Current rating and headroom
 
@@ -129,7 +166,10 @@ need the same check, since the conservative carrier envelope adds to
 voltage ``V_{min}``, it must satisfy ``i_{max}\ge S/(3V_{min})``. At 207 V this is
 ``1.11I_r`` (derived). A headroom of 10–20% is a common assumption;
 anything above the supply-voltage requirement is current available for
-negative-sequence support. With `SequencePriorityLimiter(priority=:power)` a
+negative-sequence support. The CSIRO design limits the controlled current to
+1.1 pu (15.94 A), so current, not apparent power, binds below about 209 V. When
+the carrier ripple is enforced inside `i_max`, add the carrier RMS bound in
+quadrature to keep the fundamental limit at 1.1 pu. With `SequencePriorityLimiter(priority=:power)` a
 phase can always carry at least ``I_{max}-|I_1|`` of negative-sequence current.
 
 ## Losses
@@ -138,7 +178,9 @@ Fit `p_loss_fixed`, `a_loss` and `c_loss` to a datasheet efficiency curve at
 several load points (for example 10, 20, 30, 50, 75 and 100% of rating) by least
 squares on ``P_{loss}=P_0+a\sum|I|+c\sum|I|^2``. Report the fit residual.
 Losses enter the DC-availability limit, so a lossless plant overstates
-delivered energy by the full converter loss. Capacitor ESR (`esr_dc*`) and its
+delivered energy by the full converter loss. Without a datasheet curve, scale to
+a stated device loss: CSIRO budgets about 40 W per IGBT-diode pair at full output
+and 60 °C ambient, about 240 W for a three-leg bridge at 10 kVA. Capacitor ESR (`esr_dc*`) and its
 frequency weights come from the capacitor datasheet.
 
 ## Volt-var and Volt-watt curves

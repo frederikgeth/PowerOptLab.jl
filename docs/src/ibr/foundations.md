@@ -503,11 +503,14 @@ voltage for the same balanced phase RMS voltage.
 The three- and four-leg rows are the ideal two-level hull, which centered PWM
 reaches by injecting common-mode voltage. Sinusoidal PWM injects none, so every
 phase pole, and a four-leg neutral pole held at mid-rail, must stay within half
-the rail. `pwm_strategy=:SPWM` or `sinusoidal_modulation_hull=true` adds these
+the rail. `modulation=:sinusoidal`, the default, adds these
 per-phase half-rail rows to the sampled hull, the separating cuts and the
-continuous enclosure. A balanced three-leg bridge is then limited to
-``|U|\le mV_{dc}/(2\sqrt2)``, the same as the split link. Without these rows,
-an SPWM plant would be optimized on a hull its own carrier audit rejects.
+continuous enclosure; `modulation=:svm` omits them. A three-wire bridge with
+dq-only control cannot synthesize the network's zero sequence, so its pole
+reference is the phase voltage minus its zero-sequence component. A balanced
+three-leg bridge is then limited to ``|U|\le mV_{dc}/(2\sqrt2)``, the same as
+the split link. Without these rows, an SPWM plant would be optimized on a hull
+its own carrier audit rejects.
 
 ![Equation-generated comparison of balanced DC-voltage utilization](../assets/ibr/generated-topology-utilisation.svg)
 

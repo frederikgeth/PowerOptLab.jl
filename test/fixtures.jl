@@ -247,3 +247,16 @@ function without_earthed_ideal_neutral(net, kind, id; phase_linecode=nothing)
     end
     out
 end
+
+# Tests written for the ideal two-level hull pin it explicitly. The split link
+# fixes its midpoint and supports only the sinusoidal (half-rail) hull.
+ideal_hull(topology=:THREE_LEG) = topology === :SPLIT_DC ? :sinusoidal : :svm
+
+# Constructor for suites written for the ideal hull: pins `modulation=:svm`
+# unless the test sets it, asks for SPWM, or builds a split link.
+function ideal_inverter(; kwargs...)
+    haskey(kwargs, :modulation) && return AdvancedInverter(; kwargs...)
+    topology = get(kwargs, :topology, :THREE_LEG)
+    sinusoidal = topology === :SPLIT_DC || get(kwargs, :pwm_strategy, :NONE) === :SPWM
+    AdvancedInverter(; kwargs..., modulation = sinusoidal ? :sinusoidal : :svm)
+end

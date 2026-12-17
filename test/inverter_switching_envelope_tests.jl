@@ -1,4 +1,4 @@
-_envelope_inv(;kwargs...)=AdvancedInverter(;id="envelope",bus="poc",s_max=6000.,
+_envelope_inv(;kwargs...)=ideal_inverter(;id="envelope",bus="poc",s_max=6000.,
     phase_terminals=["a","b","c"],neutral=nothing,topology=:THREE_LEG,
     v_dc=750.,c_dc=300e-6,pwm_strategy=:CENTERED,f_sw=10000.,
     r_filter=.13225,x_filter=1.3225,kwargs...)
@@ -105,8 +105,10 @@ end
 
 @testset "Envelope geometry rejects unsupported dynamics" begin
     @test_throws ArgumentError PowerOptLab._switching_envelope_geometry(_envelope_inv(x_filter=0.))
-    @test_throws ArgumentError PowerOptLab._switching_envelope_geometry(_envelope_inv(pwm_strategy=:SPWM))
-    @test_throws ArgumentError PowerOptLab._switching_envelope_geometry(_envelope_inv(c_filter_mid=10e-6,x_filter_grid=.1))
+    # Sinusoidal PWM and LCL filters are supported (LCL: lossless converter arm).
+    @test !PowerOptLab._switching_envelope_geometry(_envelope_inv(pwm_strategy=:SPWM)).lcl
+    lcl=PowerOptLab._switching_envelope_geometry(_envelope_inv(c_filter_mid=10e-6,x_filter_grid=.1))
+    @test lcl.lcl && lcl.damping_rate==0.
     bad=_envelope_inv(topology=:FOUR_LEG,neutral="n",r_filter_neutral=.1,x_filter_neutral=.2)
     @test_throws ArgumentError PowerOptLab._switching_envelope_geometry(bad)
 end

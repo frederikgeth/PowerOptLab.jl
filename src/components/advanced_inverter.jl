@@ -750,7 +750,7 @@ zero filter) it is a plain grid-following converter at the POC.
   capacitor-current reserve by conservative outer iteration; direct device
   stamping requires `pwm_strategy=:NONE` and an explicitly calibrated
   `pwm_current_factor` (plus any independent `i_sw` residual).
-- `modulation=:sinusoidal` — the modulation the switching hull assumes, for
+- `modulation` — the modulation the switching hull assumes, for
   `:THREE_LEG` and `:FOUR_LEG`. `:sinusoidal` (sinusoidal PWM with no
   common-mode, zero-sequence or third-harmonic injection) bounds each phase
   pole, measured from the DC midpoint or from a four-leg neutral pole held at
@@ -758,7 +758,8 @@ zero filter) it is a plain grid-following converter at the POC.
   space-vector or centered carrier PWM, which permits 2/√3 times more balanced
   voltage on a three-leg bridge. `pwm_strategy=:SPWM` requires `:sinusoidal`
   and `pwm_strategy=:CENTERED` requires `:svm`, so the solved point and the
-  carrier audit agree. `:SPLIT_DC` fixes its midpoint and supports only
+  carrier audit agree. The default is `:svm` when `pwm_strategy=:CENTERED` and
+  `:sinusoidal` otherwise. `:SPLIT_DC` fixes its midpoint and supports only
   `:sinusoidal`; `:SINGLE_PHASE` ignores the setting.
 - `f_sw` — switching frequency (Hz), required when `pwm_strategy != :NONE`.
   `pwm_fundamental_samples` and `pwm_carrier_samples` set the two numerical
@@ -793,8 +794,11 @@ zero filter) it is a plain grid-following converter at the POC.
 - `pwm_current_envelope=false` — reserve an analytical all-duty AC switching
   current bound inside `i_max`, `i_grid_max` and `In_max`, in place of the
   truncated harmonic audit (`pwm_ac_ripple`; the two cannot be combined).
-  Requires `v_dc_max`, centered PWM and a monolithic three/four-leg bridge with
-  an L filter whose passive R and L are proportional.
+  Requires `v_dc_max`, `pwm_strategy=:CENTERED` or `:SPWM` and a monolithic
+  three/four-leg bridge. An L filter needs proportional passive R and L. An
+  LCL filter (wye bank, neutral or floating star) uses an exact lossless
+  converter-arm enclosure plus a damped-LCL deviation bound, and bounds the
+  grid arm separately.
 - `pwm_dc_voltage_envelope=false` — additionally bound the carrier-frequency
   DC-link voltage excursion, so `v_dc_min`/`v_dc_max` constrain the combined
   low-frequency and carrier envelope. Requires `pwm_current_envelope=true`,
@@ -936,7 +940,7 @@ Base.@kwdef struct AdvancedInverter <: AbstractDevice
     esr_dc_lower::Float64 = 0.0
     i_sw::Float64 = 0.0
     pwm_strategy::Symbol = :NONE
-    modulation::Symbol = :sinusoidal
+    modulation::Symbol = pwm_strategy === :CENTERED ? :svm : :sinusoidal
     f_sw::Union{Float64,Nothing} = nothing
     pwm_fundamental_samples::Int = 360
     pwm_carrier_samples::Int = 256

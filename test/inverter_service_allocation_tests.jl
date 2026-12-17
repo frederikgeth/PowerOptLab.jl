@@ -1,4 +1,4 @@
-_service_plant(;kwargs...)=AdvancedInverter(;id="services",bus="poc",topology=:THREE_LEG,
+_service_plant(;kwargs...)=ideal_inverter(;id="services",bus="poc",topology=:THREE_LEG,
     phase_terminals=["a","b","c"],neutral=nothing,s_max=6000.,i_max=10.,v_dc=900.,c_dc=.001,kwargs...)
 _service_balanced(v)=v.*[1,cis(-2pi/3),cis(2pi/3)]
 const _SERVICE_REQUEST=InverterControlRequest(p_available=6000.,p_rated=6000.,q_scale=6000.)

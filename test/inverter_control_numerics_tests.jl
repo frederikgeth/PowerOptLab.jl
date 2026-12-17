@@ -65,13 +65,13 @@ end
     common = (id="numerics", bus="poc", phase_terminals=["a","b","c"],
         neutral="n", topology=:THREE_LEG, s_max=20e3, i_max=40.,
         v_dc=700., c_dc=1.1e-3, r_filter=.05, x_filter=.15)
-    ripple = ControlledDevice(AdvancedInverter(; common..., dv2_max=.1),
+    ripple = ControlledDevice(ideal_inverter(; common..., dv2_max=.1),
         SequenceController(AverageVoltageVoltVarWatt()))
-    zero = ControlledDevice(AdvancedInverter(; common...), _study_controller())
+    zero = ControlledDevice(ideal_inverter(; common...), _study_controller())
     law = PiecewiseLinearLaw([240.,250.],[1.,.2]; smoothing_epsilon=.01)
-    volt_watt = ControlledDevice(AdvancedInverter(; common...),
+    volt_watt = ControlledDevice(ideal_inverter(; common...),
         SequenceController(WorstPhaseVoltVarWatt(volt_watt=law)))
-    lcl = ControlledDevice(AdvancedInverter(id="lcl", bus="poc",
+    lcl = ControlledDevice(ideal_inverter(id="lcl", bus="poc",
         phase_terminals=["a","b","c"], neutral="n", topology=:THREE_LEG,
         s_max=20e3, i_max=40., i_grid_max=35., v_dc=750., c_dc=1.1e-3,
         r_filter=.02, x_filter=.06, r_filter_grid=.03, x_filter_grid=.09,

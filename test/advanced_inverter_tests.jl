@@ -1,5 +1,5 @@
 @testset "Advanced inverter: plain converter exports up to s_max at unity PF" begin
-    inv = AdvancedInverter(id="inv", bus="poc", s_max=5000.0)
+    inv = ideal_inverter(id="inv", bus="poc", s_max=5000.0)
     r = solve_advanced_inverter(inv_grid(), inv)
     @test r.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     @test r.p_poc ≈ 5000.0  rtol=1e-3          # max export = nameplate
@@ -15,7 +15,7 @@
 end
 
 @testset "Advanced inverter: output filter reduces POC power below the converter rating" begin
-    inv = AdvancedInverter(id="inv", bus="poc", s_max=5000.0,
+    inv = ideal_inverter(id="inv", bus="poc", s_max=5000.0,
                            r_filter=0.2, x_filter=0.5, v_int_max=245.0)
     r = solve_advanced_inverter(inv_grid(), inv)
     @test r.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
@@ -28,7 +28,7 @@ end
 end
 
 @testset "Advanced inverter: converter losses are non-branching (P_dc = P_conv + P_loss)" begin
-    inv = AdvancedInverter(id="inv", bus="poc", s_max=5000.0, r_filter=0.2, x_filter=0.5,
+    inv = ideal_inverter(id="inv", bus="poc", s_max=5000.0, r_filter=0.2, x_filter=0.5,
                            p_loss_fixed=20.0, a_loss=0.3, c_loss=0.02)
     r = solve_advanced_inverter(inv_grid(), inv; objective=:min_loss, p_set=3000.0)
     @test r.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
@@ -43,16 +43,16 @@ end
 
 @testset "Advanced inverter: single-phase double-frequency ripple bound limits export" begin
     common = (bus="poc", s_max=5000.0, r_filter=0.1, x_filter=0.2)
-    ref = solve_advanced_inverter(inv_grid(), AdvancedInverter(; id="inv", common...))
+    ref = solve_advanced_inverter(inv_grid(), ideal_inverter(; id="inv", common...))
     lim = solve_advanced_inverter(inv_grid(),
-              AdvancedInverter(; id="inv", p_ripple_max=2500.0, common...))
+              ideal_inverter(; id="inv", p_ripple_max=2500.0, common...))
     @test lim.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     @test lim.ripple <= 2500.0 + 1.0                 # ripple held at its bound
     @test lim.p_poc < ref.p_poc - 100.0              # export curtailed by the ripple cap
 end
 
 @testset "Advanced inverter: three-phase grid-forming holds a balanced internal EMF" begin
-    inv = AdvancedInverter(id="inv", bus="poc", phase_terminals=["a","b","c"], neutral="n",
+    inv = ideal_inverter(id="inv", bus="poc", phase_terminals=["a","b","c"], neutral="n",
                            s_max=15000.0, r_filter=0.1, x_filter=0.3,
                            grid_forming=true, v_int_min=225.0, v_int_max=245.0)
     r = solve_advanced_inverter(inv_grid3(), inv)
@@ -67,125 +67,125 @@ end
 end
 
 @testset "Advanced inverter: input validation" begin
-    inv = AdvancedInverter(id="inv", bus="poc", s_max=5000.0)
+    inv = ideal_inverter(id="inv", bus="poc", s_max=5000.0)
     @test_throws ArgumentError solve_advanced_inverter(inv_grid(), inv; objective=:min_loss)
     @test_throws ArgumentError solve_advanced_inverter(inv_grid(), inv; objective=:bogus)
     # Three-phase topology requires 3 phases and v_dc/c_dc. Current ratings are optional.
-    bad1 = AdvancedInverter(id="i", bus="poc", s_max=5e3, topology=:FOUR_LEG)  # 1 phase, no dc
+    bad1 = ideal_inverter(id="i", bus="poc", s_max=5e3, topology=:FOUR_LEG)  # 1 phase, no dc
     @test_throws ArgumentError solve_advanced_inverter(inv_grid(), bad1)
-    bad2 = AdvancedInverter(id="i", bus="poc", phase_terminals=["a","b","c"], neutral="n",
+    bad2 = ideal_inverter(id="i", bus="poc", phase_terminals=["a","b","c"], neutral="n",
                             s_max=5e3, topology=:FOUR_LEG, v_dc=700.0, c_dc=1e-3)  # no In_max
     @test validate_device(bad2, (inv_grid3_bal(),)) === nothing
     @test_throws ArgumentError solve_advanced_inverter(inv_grid(),
-        AdvancedInverter(id="i", bus="poc", s_max=5e3, topology=:BOGUS))
+        ideal_inverter(id="i", bus="poc", s_max=5e3, topology=:BOGUS))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid(),
-        AdvancedInverter(id="i", bus="poc", s_max=-5e3))
+        ideal_inverter(id="i", bus="poc", s_max=-5e3))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid(),
-        AdvancedInverter(id="i", bus="poc", s_max=5e3, grid_forming=true))
+        ideal_inverter(id="i", bus="poc", s_max=5e3, grid_forming=true))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid(),
-        AdvancedInverter(id="i", bus="poc", s_max=5e3, modulation_max=1.0))
+        ideal_inverter(id="i", bus="poc", s_max=5e3, modulation_max=1.0))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid(),
-        AdvancedInverter(id="i", bus="poc", s_max=5e3, p_loss_fixed=-1.0))
+        ideal_inverter(id="i", bus="poc", s_max=5e3, p_loss_fixed=-1.0))
     bad_dc = (bus="poc", phase_terminals=["a","b","c"], neutral="n",
               s_max=5e3, topology=:THREE_LEG, v_dc=700.0)
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", c_dc=0.0, bad_dc...))
+        ideal_inverter(; id="i", c_dc=0.0, bad_dc...))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", c_dc=1e-3, f=0.0, bad_dc...))
+        ideal_inverter(; id="i", c_dc=1e-3, f=0.0, bad_dc...))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", c_dc=1e-3, n_samples=0, bad_dc...))
+        ideal_inverter(; id="i", c_dc=1e-3, n_samples=0, bad_dc...))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", c_dc=1e-3, m_max=1.01, bad_dc...))
+        ideal_inverter(; id="i", c_dc=1e-3, m_max=1.01, bad_dc...))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid(),
-        AdvancedInverter(id="i", bus="poc", s_max=5e3, i_negative_max=5.0))
+        ideal_inverter(id="i", bus="poc", s_max=5e3, i_negative_max=5.0))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", topology=:FOUR_LEG, v_dc=700.0, c_dc=1e-3,
+        ideal_inverter(; id="i", topology=:FOUR_LEG, v_dc=700.0, c_dc=1e-3,
                          In_max=40.0, dv_mid_max=2.0, bus="poc",
                          phase_terminals=["a","b","c"], neutral="n", s_max=20e3))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid(),
-        AdvancedInverter(id="i", bus="poc", neutral=nothing, s_max=5e3,
+        ideal_inverter(id="i", bus="poc", neutral=nothing, s_max=5e3,
                          r_filter_neutral=0.1))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(id="i", bus="poc", phase_terminals=["a","b","c"], neutral="n",
+        ideal_inverter(id="i", bus="poc", phase_terminals=["a","b","c"], neutral="n",
                          s_max=5e3, r_filter_matrix=zeros(3, 3)))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(id="i", bus="poc", phase_terminals=["a","b","c"], neutral="n",
+        ideal_inverter(id="i", bus="poc", phase_terminals=["a","b","c"], neutral="n",
                          s_max=5e3, r_filter=0.1, r_filter_matrix=zeros(4, 4)))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(id="i", bus="poc", phase_terminals=["a","b","c"], neutral="n",
+        ideal_inverter(id="i", bus="poc", phase_terminals=["a","b","c"], neutral="n",
                          s_max=5e3, r_filter_matrix=[1.0 0 0 0; 0 -0.1 0 0;
                                                    0 0 1.0 0; 0 0 0 1.0]))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(id="i", bus="poc", phase_terminals=["a","b","c"], neutral="n",
+        ideal_inverter(id="i", bus="poc", phase_terminals=["a","b","c"], neutral="n",
                          s_max=5e3, x_filter_matrix=[0.1 0.01 0 0; 0 0.1 0 0;
                                                    0 0 0.1 0; 0 0 0 0.1]))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid(),
-        AdvancedInverter(id="i", bus="poc", s_max=5e3, c_filter_mid=-1e-6))
+        ideal_inverter(id="i", bus="poc", s_max=5e3, c_filter_mid=-1e-6))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid(),
-        AdvancedInverter(id="i", bus="poc", s_max=5e3, r_filter_damping=1.0))
+        ideal_inverter(id="i", bus="poc", s_max=5e3, r_filter_damping=1.0))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid(),
-        AdvancedInverter(id="i", bus="poc", s_max=5e3, r_filter_grid=-0.1))
+        ideal_inverter(id="i", bus="poc", s_max=5e3, r_filter_grid=-0.1))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid(),
-        AdvancedInverter(id="i", bus="poc", s_max=5e3, i_grid_max=0.0))
+        ideal_inverter(id="i", bus="poc", s_max=5e3, i_grid_max=0.0))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(id="i", bus="poc", phase_terminals=["a","b","c"], neutral="n",
+        ideal_inverter(id="i", bus="poc", phase_terminals=["a","b","c"], neutral="n",
                          s_max=5e3, r_filter_grid_matrix=zeros(3, 3)))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(id="i", bus="poc", phase_terminals=["a","b","c"], neutral="n",
+        ideal_inverter(id="i", bus="poc", phase_terminals=["a","b","c"], neutral="n",
                          s_max=5e3, r_filter_grid=0.1,
                          r_filter_grid_matrix=zeros(4, 4)))
     splitbase = (bus="poc", phase_terminals=["a","b","c"], neutral="n",
                  topology=:SPLIT_DC, s_max=20e3, v_dc=800.0, c_dc=2.8e-3,
                  In_max=30.0)
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", c_dc_upper=0.0, splitbase...))
+        ideal_inverter(; id="i", c_dc_upper=0.0, splitbase...))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", esr_dc=0.01, splitbase...))
+        ideal_inverter(; id="i", esr_dc=0.01, splitbase...))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(id="i", bus="poc", phase_terminals=["a","b","c"], neutral="n",
+        ideal_inverter(id="i", bus="poc", phase_terminals=["a","b","c"], neutral="n",
             topology=:FOUR_LEG, s_max=20e3, v_dc=800.0, c_dc=2.8e-3,
             In_max=30.0, c_dc_upper=2.5e-3))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", cap_thermal_weights=(1.0, -1.0, 1.0), splitbase...))
+        ideal_inverter(; id="i", cap_thermal_weights=(1.0, -1.0, 1.0), splitbase...))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", pwm_strategy=:BOGUS, splitbase...))
+        ideal_inverter(; id="i", pwm_strategy=:BOGUS, splitbase...))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", pwm_strategy=:SPWM, splitbase...))
+        ideal_inverter(; id="i", pwm_strategy=:SPWM, splitbase...))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", pwm_strategy=:CENTERED, f_sw=10e3,
+        ideal_inverter(; id="i", pwm_strategy=:CENTERED, f_sw=10e3,
                            i_cap_max=20.0, splitbase...))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", pwm_strategy=:SPWM, f_sw=10e3,
+        ideal_inverter(; id="i", pwm_strategy=:SPWM, f_sw=10e3,
                            pwm_carrier_samples=15, i_cap_max=20.0, splitbase...))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", pwm_dc_source_r=0.1, splitbase...))
+        ideal_inverter(; id="i", pwm_dc_source_r=0.1, splitbase...))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", pwm_strategy=:SPWM, f_sw=10e3,
+        ideal_inverter(; id="i", pwm_strategy=:SPWM, f_sw=10e3,
             pwm_dc_source_r=-0.1, i_cap_max=20.0, splitbase...))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", pwm_strategy=:SPWM, f_sw=10e3,
+        ideal_inverter(; id="i", pwm_strategy=:SPWM, f_sw=10e3,
             pwm_dc_source_l=-1e-3, i_cap_max=20.0, splitbase...))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", pwm_strategy=:SPWM, f_sw=10e3,
+        ideal_inverter(; id="i", pwm_strategy=:SPWM, f_sw=10e3,
             pwm_dc_source_r=0.0, i_cap_max=20.0, splitbase...))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", pwm_strategy=:SPWM, f_sw=10e3,
+        ideal_inverter(; id="i", pwm_strategy=:SPWM, f_sw=10e3,
             pwm_dc_harmonics=129, pwm_carrier_samples=256,
             pwm_dc_source_r=0.1, i_cap_max=20.0, splitbase...))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", pwm_strategy=:SPWM, f_sw=10e3,
+        ideal_inverter(; id="i", pwm_strategy=:SPWM, f_sw=10e3,
             i_cap_max=20.0, pwm_ac_ripple=true, splitbase...)) # no inductance
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", pwm_strategy=:SPWM, f_sw=10e3,
+        ideal_inverter(; id="i", pwm_strategy=:SPWM, f_sw=10e3,
             i_cap_max=20.0, pwm_ac_ripple=true, pwm_ac_harmonics=129,
             pwm_carrier_samples=256, x_filter=0.1, splitbase...))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", pwm_ac_converter_reserve=(1.0, 0.0, 0.0),
+        ideal_inverter(; id="i", pwm_ac_converter_reserve=(1.0, 0.0, 0.0),
             splitbase...)) # reserve requires i_max
     # Equal-charge offset = 800(2.5-3.5)/(2·6) = -66.7 V; without an actuator a
     # 1 V mean-offset limit is a contradictory parameterisation.
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", c_dc_upper=2.5e-3, c_dc_lower=3.5e-3,
+        ideal_inverter(; id="i", c_dc_upper=2.5e-3, c_dc_lower=3.5e-3,
             midpoint_mean_model=:equal_charge,
             v_mid_mean_max=1.0, splitbase...))
 end
@@ -196,11 +196,11 @@ const _TOPO_COMMON = (bus="poc", phase_terminals=["a","b","c"], neutral="n",
 
 @testset "Advanced inverter: three-phase topologies on a balanced grid" begin
     net = inv_grid3_bal()
-    r3 = solve_advanced_inverter(net, AdvancedInverter(; id="i", topology=:THREE_LEG, v_dc=700.0, c_dc=1.1e-3, _TOPO_COMMON...))
-    r4 = solve_advanced_inverter(net, AdvancedInverter(; id="i", topology=:FOUR_LEG, v_dc=700.0, c_dc=1.1e-3, In_max=40.0, _TOPO_COMMON...))
+    r3 = solve_advanced_inverter(net, ideal_inverter(; id="i", topology=:THREE_LEG, v_dc=700.0, c_dc=1.1e-3, _TOPO_COMMON...))
+    r4 = solve_advanced_inverter(net, ideal_inverter(; id="i", topology=:FOUR_LEG, v_dc=700.0, c_dc=1.1e-3, In_max=40.0, _TOPO_COMMON...))
     # In_max = 21 A: the 12 A/half bank rating net of the 2ω allocation (the same
     # caps carry both currents). See the split-link note in the component docs.
-    rs = solve_advanced_inverter(net, AdvancedInverter(; id="i", topology=:SPLIT_DC, v_dc=800.0, c_dc=2.8e-3, In_max=21.0, _TOPO_COMMON...))
+    rs = solve_advanced_inverter(net, ideal_inverter(; id="i", topology=:SPLIT_DC, v_dc=800.0, c_dc=2.8e-3, In_max=21.0, _TOPO_COMMON...))
     for r in (r3, r4, rs)
         @test r.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
         @test r.i_neutral < 0.1                       # balanced ⇒ no neutral current
@@ -228,14 +228,14 @@ end
         inv_grid3_src(
             mags=[230.0, 230.0, 230.0],
             angs=[0.0, -2pi/3, 2pi/3]),
-        AdvancedInverter(
+        ideal_inverter(
             id="four", bus="poc", phase_terminals=["a", "b", "c"],
             neutral="n", topology=:FOUR_LEG, s_max=15e3, i_max=40.0,
             In_max=40.0, v_dc=700.0, c_dc=1.1e-3, c_loss=1e-3);
         objective=:min_loss, p_set=9e3, q_set=3e3)
     single = solve_advanced_inverter(
         inv_grid(),
-        AdvancedInverter(id="single", bus="poc", s_max=5e3, i_max=40.0,
+        ideal_inverter(id="single", bus="poc", s_max=5e3, i_max=40.0,
                          c_loss=1e-3);
         objective=:min_loss, p_set=3e3, q_set=1e3)
 
@@ -252,7 +252,7 @@ end
 
 @testset "Advanced inverter: 4-leg draws bounded neutral current on an unbalanced grid" begin
     net = inv_grid3_unbal()
-    r = solve_advanced_inverter(net, AdvancedInverter(; id="i", topology=:FOUR_LEG, v_dc=700.0, c_dc=1.1e-3, In_max=40.0, _TOPO_COMMON...))
+    r = solve_advanced_inverter(net, ideal_inverter(; id="i", topology=:FOUR_LEG, v_dc=700.0, c_dc=1.1e-3, In_max=40.0, _TOPO_COMMON...))
     @test r.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     @test r.i_neutral > 1.0                # unbalance drives real neutral current …
     @test r.i_neutral <= 40.0 + 1e-3       # … within the 4th-leg rating
@@ -261,7 +261,7 @@ end
 
 @testset "Advanced inverter: 3-leg carries no neutral current even when unbalanced" begin
     net = inv_grid3_unbal()
-    r = solve_advanced_inverter(net, AdvancedInverter(; id="i", topology=:THREE_LEG, v_dc=700.0, c_dc=1.1e-3, _TOPO_COMMON...))
+    r = solve_advanced_inverter(net, ideal_inverter(; id="i", topology=:THREE_LEG, v_dc=700.0, c_dc=1.1e-3, _TOPO_COMMON...))
     @test r.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     @test r.i_neutral < 0.1                # 3-wire: Σ I_abc = 0, no zero-sequence path
     # The internal EMF is genuinely unbalanced to serve the unbalanced grid.
@@ -270,9 +270,9 @@ end
 
 @testset "Advanced inverter: split-DC utilization penalty (needs a higher Vdc than 4-leg)" begin
     net = inv_grid3_bal(245.0)             # 245 V demands more DC utilisation
-    four = solve_advanced_inverter(net, AdvancedInverter(; id="i", topology=:FOUR_LEG, v_dc=650.0, c_dc=1.1e-3, In_max=40.0, _TOPO_COMMON...))
-    split_lo = solve_advanced_inverter(net, AdvancedInverter(; id="i", topology=:SPLIT_DC, v_dc=650.0, c_dc=2.8e-3, In_max=21.0, _TOPO_COMMON...))
-    split_hi = solve_advanced_inverter(net, AdvancedInverter(; id="i", topology=:SPLIT_DC, v_dc=800.0, c_dc=2.8e-3, In_max=21.0, _TOPO_COMMON...))
+    four = solve_advanced_inverter(net, ideal_inverter(; id="i", topology=:FOUR_LEG, v_dc=650.0, c_dc=1.1e-3, In_max=40.0, _TOPO_COMMON...))
+    split_lo = solve_advanced_inverter(net, ideal_inverter(; id="i", topology=:SPLIT_DC, v_dc=650.0, c_dc=2.8e-3, In_max=21.0, _TOPO_COMMON...))
+    split_hi = solve_advanced_inverter(net, ideal_inverter(; id="i", topology=:SPLIT_DC, v_dc=800.0, c_dc=2.8e-3, In_max=21.0, _TOPO_COMMON...))
     @test four.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")   # 4-leg fine at 650 V
     @test isnan(split_lo.p_poc)                                       # split infeasible at 650 V
     @test all(isnan(split_lo.bus["poc"][ph]["vm"]) for ph in ("a", "b", "c"))
@@ -283,14 +283,14 @@ end
 @testset "Advanced inverter: 2ω ripple phasor responds to C_dc and honours dv2_max" begin
     net = inv_grid3_unbal()
     solve_kw = (per_unit=true, s_base=100e3)
-    big = solve_advanced_inverter(net, AdvancedInverter(; id="i",
+    big = solve_advanced_inverter(net, ideal_inverter(; id="i",
         topology=:FOUR_LEG, v_dc=700.0, c_dc=2.0e-3, In_max=40.0,
         _TOPO_COMMON...); solve_kw...)
-    small = solve_advanced_inverter(net, AdvancedInverter(; id="i",
+    small = solve_advanced_inverter(net, ideal_inverter(; id="i",
         topology=:FOUR_LEG, v_dc=700.0, c_dc=0.3e-3, In_max=40.0,
         _TOPO_COMMON...); solve_kw...)
     @test small.dv2 > big.dv2 + 1.0        # smaller capacitor ⇒ larger bus ripple
-    capped = solve_advanced_inverter(net, AdvancedInverter(; id="i",
+    capped = solve_advanced_inverter(net, ideal_inverter(; id="i",
         topology=:FOUR_LEG, v_dc=700.0, c_dc=0.3e-3, In_max=40.0,
         dv2_max=3.0, _TOPO_COMMON...); solve_kw...)
     @test capped.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
@@ -304,8 +304,8 @@ end
     # current rather than leave it at a hand-computed nameplate.
     net = inv_grid3_unbal()
     split = (topology=:SPLIT_DC, v_dc=800.0, c_dc=2.8e-3, In_max=21.0)
-    loose = solve_advanced_inverter(net, AdvancedInverter(; id="i", split..., _TOPO_COMMON...))
-    tight = solve_advanced_inverter(net, AdvancedInverter(; id="i", split..., i_cap_max=2.0, _TOPO_COMMON...))
+    loose = solve_advanced_inverter(net, ideal_inverter(; id="i", split..., _TOPO_COMMON...))
+    tight = solve_advanced_inverter(net, ideal_inverter(; id="i", split..., i_cap_max=2.0, _TOPO_COMMON...))
     @test tight.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     @test loose.i_cap > 2.0                       # unconstrained bank current …
     @test tight.i_cap <= 2.0 + 1e-3               # … the rating binds …
@@ -320,13 +320,13 @@ end
     # low-frequency terms — but the REPORTED i_cap is the total bank loading, so
     # it reads 3.0 and is directly comparable against i_cap_max.
     sw = solve_advanced_inverter(net,
-        AdvancedInverter(; id="i", split..., i_cap_max=3.0, i_sw=2.0, _TOPO_COMMON...))
+        ideal_inverter(; id="i", split..., i_cap_max=3.0, i_sw=2.0, _TOPO_COMMON...))
     @test sw.i_cap ≈ 3.0  rtol=1e-3                        # total, i_sw included
     @test sqrt(sw.i_cap^2 - 2.0^2) ≈ sqrt(5.0)  rtol=1e-2  # low-frequency part
     # Reserving switching headroom costs neutral capability at the SAME rating:
     # the low-frequency budget drops from 3.0 to √(3²−2²) = √5 ≈ 2.24.
     nosw = solve_advanced_inverter(net,
-        AdvancedInverter(; id="i", split..., i_cap_max=3.0, _TOPO_COMMON...))
+        ideal_inverter(; id="i", split..., i_cap_max=3.0, _TOPO_COMMON...))
     @test sw.i_neutral < nosw.i_neutral - 0.5
 end
 
@@ -335,14 +335,14 @@ end
     # rating bounds it on its own — In_max is optional (this is the documented
     # "endogenous instead of pre-computed" usage).
     net = inv_grid3_unbal()
-    r = solve_advanced_inverter(net, AdvancedInverter(; id="i", topology=:SPLIT_DC,
+    r = solve_advanced_inverter(net, ideal_inverter(; id="i", topology=:SPLIT_DC,
             v_dc=800.0, c_dc=2.8e-3, i_cap_max=2.0, _TOPO_COMMON...))
     @test r.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     @test r.i_cap <= 2.0 + 1e-3            # the bank rating alone governs …
     @test r.i_neutral > 0.1                # … and it is what bounds |I_n|
     # Omitting ratings now leaves these stresses calculated but unconstrained.
     for topology in (:FOUR_LEG, :SPLIT_DC)
-        inv = AdvancedInverter(; id="i", topology, v_dc=800.0, c_dc=2.8e-3,
+        inv = ideal_inverter(; id="i", topology, v_dc=800.0, c_dc=2.8e-3,
                                _TOPO_COMMON...)
         @test validate_device(inv, (net,)) === nothing
     end
@@ -357,7 +357,7 @@ end
     # the operating point — so this pins the FORMULA, not a same-operating-point
     # invariance (capacitance still sets the ripple VOLTAGE, checked via dv2).
     net = inv_grid3_unbal()
-    four(c, vdc) = solve_advanced_inverter(net, AdvancedInverter(; id="i",
+    four(c, vdc) = solve_advanced_inverter(net, ideal_inverter(; id="i",
         topology=:FOUR_LEG, v_dc=vdc, c_dc=c, In_max=40.0, _TOPO_COMMON...))
     a = four(1.1e-3, 700.0)
     @test a.i_cap ≈ a.ripple/(sqrt(2)*700.0)  rtol=1e-4    # RMS, not peak
@@ -436,7 +436,7 @@ end
         inv_grid3_src(mags=[abs(Va), abs(Vb), abs(Vc)],
                       angs=[angle(Va), angle(Vb), angle(Vc)], vmax=300.0)
     end
-    run4(net) = solve_advanced_inverter(net, AdvancedInverter(; id="i",
+    run4(net) = solve_advanced_inverter(net, ideal_inverter(; id="i",
         topology=:FOUR_LEG, v_dc=700.0, c_dc=1.1e-3, In_max=40.0, _TOPO_COMMON...))
     bal  = run4(seqnet())
     negs = run4(seqnet(vn=0.08*230))
@@ -483,9 +483,9 @@ end
     end
     common = (topology=:FOUR_LEG, v_dc=750.0, c_dc=1.1e-3, In_max=60.0)
     neg = solve_advanced_inverter(seqnet(vn=0.12vp),
-        AdvancedInverter(; id="i", common..., i_negative_max=1.0, _TOPO_COMMON...))
+        ideal_inverter(; id="i", common..., i_negative_max=1.0, _TOPO_COMMON...))
     zer = solve_advanced_inverter(seqnet(v0=0.12vp),
-        AdvancedInverter(; id="i", common..., i_zero_max=1.0, _TOPO_COMMON...))
+        ideal_inverter(; id="i", common..., i_zero_max=1.0, _TOPO_COMMON...))
     @test neg.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     @test zer.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     @test neg.i_negative <= 1.0 + 1e-3
@@ -495,7 +495,7 @@ end
 
 @testset "Advanced inverter: neutral filter KVL includes the shared return drop" begin
     rp, rn = 0.05, 0.20
-    r = solve_advanced_inverter(inv_grid3_unbal(), AdvancedInverter(; id="i",
+    r = solve_advanced_inverter(inv_grid3_unbal(), ideal_inverter(; id="i",
         topology=:FOUR_LEG, v_dc=750.0, c_dc=1.1e-3, In_max=60.0,
         r_filter_neutral=rn, merge(_TOPO_COMMON, (r_filter=rp,))...))
     @test r.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
@@ -531,12 +531,12 @@ end
     base = (id="i", bus="poc", phase_terminals=["a","b","c"], neutral="n",
             s_max=20e3, i_max=40.0, topology=:FOUR_LEG, v_dc=750.0,
             c_dc=1.1e-3, In_max=60.0, m_max=0.96)
-    scalar = solve_advanced_inverter(net, AdvancedInverter(; base...,
+    scalar = solve_advanced_inverter(net, ideal_inverter(; base...,
         r_filter=0.05, x_filter=0.15, r_filter_neutral=0.20,
         x_filter_neutral=0.25))
     Rdiag = [0.05 0 0 0; 0 0.05 0 0; 0 0 0.05 0; 0 0 0 0.20]
     Xdiag = [0.15 0 0 0; 0 0.15 0 0; 0 0 0.15 0; 0 0 0 0.25]
-    matrix = solve_advanced_inverter(net, AdvancedInverter(; base...,
+    matrix = solve_advanced_inverter(net, ideal_inverter(; base...,
         r_filter_matrix=Rdiag, x_filter_matrix=Xdiag))
     @test matrix.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     @test matrix.p_poc ≈ scalar.p_poc rtol=2e-5
@@ -555,10 +555,10 @@ end
     #
     # With C=0, splitting one series impedance across the two arms must reduce
     # exactly to the original single-arm circuit.
-    reduced = solve_advanced_inverter(inv_grid(), AdvancedInverter(
+    reduced = solve_advanced_inverter(inv_grid(), ideal_inverter(
         id="i", bus="poc", s_max=5e3, r_filter=0.10, x_filter=0.20);
         objective=:min_loss, p_set=3000.0, q_set=0.0)
-    split = solve_advanced_inverter(inv_grid(), AdvancedInverter(
+    split = solve_advanced_inverter(inv_grid(), ideal_inverter(
         id="i", bus="poc", s_max=5e3,
         r_filter=0.04, x_filter=0.08,
         r_filter_grid=0.06, x_filter_grid=0.12);
@@ -574,7 +574,7 @@ end
     # filter loss must equal both terminal power difference and the sum of the
     # two arm I²R terms plus the physical damping-resistor loss.
     c, rd = 20e-6, 1.0
-    lcl = solve_advanced_inverter(inv_grid(), AdvancedInverter(
+    lcl = solve_advanced_inverter(inv_grid(), ideal_inverter(
         id="i", bus="poc", s_max=5e3,
         r_filter=0.05, x_filter=0.10,
         r_filter_grid=0.05, x_filter_grid=0.10,
@@ -596,7 +596,7 @@ end
     # Diagonal primitive matrices on both arms reproduce the scalar LCL case.
     R1 = [0.05 0.0; 0.0 0.0]; X1 = [0.10 0.0; 0.0 0.0]
     R2 = [0.05 0.0; 0.0 0.0]; X2 = [0.10 0.0; 0.0 0.0]
-    mlcl = solve_advanced_inverter(inv_grid(), AdvancedInverter(
+    mlcl = solve_advanced_inverter(inv_grid(), ideal_inverter(
         id="i", bus="poc", s_max=5e3,
         r_filter_matrix=R1, x_filter_matrix=X1,
         r_filter_grid_matrix=R2, x_filter_grid_matrix=X2,
@@ -617,7 +617,7 @@ end
     # Solved in per-unit: the SI form of this model spans ~10 orders of
     # magnitude in its coefficients, which is inherent to the units rather than
     # something the formulation can fix (issue #37).
-    r = solve_advanced_inverter(inv_grid3_unbal(), AdvancedInverter(; id="i", common...);
+    r = solve_advanced_inverter(inv_grid3_unbal(), ideal_inverter(; id="i", common...);
                                 per_unit=true)
     @test r.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     @test r.i_neutral > 0.1
@@ -629,7 +629,7 @@ end
 
 @testset "Advanced inverter: fourth-leg current participates in converter loss" begin
     af, cf = 0.4, 0.015
-    r = solve_advanced_inverter(inv_grid3_unbal(), AdvancedInverter(; id="i",
+    r = solve_advanced_inverter(inv_grid3_unbal(), ideal_inverter(; id="i",
         topology=:FOUR_LEG, v_dc=750.0, c_dc=1.1e-3, In_max=60.0,
         a_loss=af, c_loss=cf, _TOPO_COMMON...);
         objective=:max_export, per_unit=true)
@@ -644,9 +644,9 @@ end
     w = 2pi*50.0; c = 2.8e-3
     common = (topology=:SPLIT_DC, v_dc=800.0, c_dc=c, In_max=40.0)
     loose = solve_advanced_inverter(inv_grid3_unbal(),
-        AdvancedInverter(; id="i", common..., _TOPO_COMMON...))
+        ideal_inverter(; id="i", common..., _TOPO_COMMON...))
     tight = solve_advanced_inverter(inv_grid3_unbal(),
-        AdvancedInverter(; id="i", common..., dv_mid_max=0.5, _TOPO_COMMON...))
+        ideal_inverter(; id="i", common..., dv_mid_max=0.5, _TOPO_COMMON...))
     @test loose.dv_mid ≈ loose.i_neutral/(2w*c) rtol=1e-4
     @test tight.dv_mid <= 0.5 + 1e-3
     @test tight.i_neutral <= 2w*c*0.5 + 1e-3
@@ -661,9 +661,9 @@ end
               v_dc=vdc, c_dc=3e-3, m_max=0.96, r_filter=0.05, x_filter=0.15)
 
     symmetric = solve_advanced_inverter(inv_grid3_unbal(),
-        AdvancedInverter(; id="i", common...))
+        ideal_inverter(; id="i", common...))
     explicit_symmetric = solve_advanced_inverter(inv_grid3_unbal(),
-        AdvancedInverter(; id="i", c_dc_upper=3e-3, c_dc_lower=3e-3, common...))
+        ideal_inverter(; id="i", c_dc_upper=3e-3, c_dc_lower=3e-3, common...))
     @test explicit_symmetric.p_poc ≈ symmetric.p_poc rtol=2e-6
     @test explicit_symmetric.dv2 ≈ symmetric.dv2 rtol=2e-6
     @test explicit_symmetric.dv_mid ≈ symmetric.dv_mid rtol=2e-6
@@ -674,17 +674,17 @@ end
     # Default: bleeder resistors or a balancing loop hold the mean midpoint at
     # half the bus, whatever the capacitance mismatch.
     held = solve_advanced_inverter(inv_grid3_unbal(),
-        AdvancedInverter(; id="i", c_dc_upper=cu, c_dc_lower=cl, common...))
+        ideal_inverter(; id="i", c_dc_upper=cu, c_dc_lower=cl, common...))
     @test solve_status(held).publishable
     @test held.v_mid_mean == 0.0
-    @test_throws ArgumentError validate_device(AdvancedInverter(; id="i",
+    @test_throws ArgumentError validate_device(ideal_inverter(; id="i",
         midpoint_mean_model=:bogus, common...))
-    @test_throws ArgumentError validate_device(AdvancedInverter(; id="i", bus="poc",
+    @test_throws ArgumentError validate_device(ideal_inverter(; id="i", bus="poc",
         phase_terminals=["a","b","c"], neutral="n", topology=:FOUR_LEG, s_max=20e3,
         v_dc=vdc, c_dc=3e-3, midpoint_mean_model=:equal_charge))
 
     asym = solve_advanced_inverter(inv_grid3_unbal(),
-        AdvancedInverter(; id="i", c_dc_upper=cu, c_dc_lower=cl,
+        ideal_inverter(; id="i", c_dc_upper=cu, c_dc_lower=cl,
             midpoint_mean_model=:equal_charge, common...))
     @test asym.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     @test asym.v_mid_mean ≈ vdc*(cu-cl)/(2csum) atol=1e-10
@@ -693,7 +693,7 @@ end
     # The 2ω excitation is S̃ + N·J: the midpoint's own fundamental motion N
     # beats with the return current J. |N·J| ≤ |κ_n| J² bounds its effect;
     # a wrong C_eq (factor two) would fall far outside this band.
-    kn = abs(PowerOptLab._split_fundamental_coefficients(AdvancedInverter(; id="i",
+    kn = abs(PowerOptLab._split_fundamental_coefficients(ideal_inverter(; id="i",
         c_dc_upper=cu, c_dc_lower=cl, common...)).midpoint)
     @test abs(asym.dv2*(2w*ceq*vdc) - asym.ripple) <= kn*asym.i_neutral^2*(1+1e-6)
     # Default open line-frequency source: each averaged rail carries half the
@@ -712,7 +712,7 @@ end
     # and 2ω: the neutral current then divides by capacitance and the source
     # absorbs all 2ω current.
     stiff = solve_advanced_inverter(inv_grid3_unbal(),
-        AdvancedInverter(; id="i", c_dc_upper=cu, c_dc_lower=cl,
+        ideal_inverter(; id="i", c_dc_upper=cu, c_dc_lower=cl,
                          dc_source_r=0.0, common...))
     @test stiff.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     @test stiff.dv_mid ≈ stiff.i_neutral/(w*csum) rtol=1e-4
@@ -734,7 +734,7 @@ end
               v_dc=vdc, c_dc=3e-3, c_dc_upper=cu, c_dc_lower=cl,
               midpoint_mean_model=:equal_charge,
               m_max=0.96, r_filter=0.05, x_filter=0.15)
-    r = solve_advanced_inverter(inv_grid3_unbal(), AdvancedInverter(; id="i",
+    r = solve_advanced_inverter(inv_grid3_unbal(), ideal_inverter(; id="i",
         q_mid_balance_max=0.25, v_mid_mean_max=1.0,
         i_cap_max=15.0, cap_thermal_weights=weights,
         esr_dc_upper=esru, esr_dc_lower=esrl, common...))
@@ -757,7 +757,7 @@ end
     @test r.p_dc ≈ r.p_conv + r.p_loss + r.p_cap_loss rtol=1e-9
 
     # Insufficient charge authority cannot meet the same mean-offset bound.
-    bad = solve_advanced_inverter(inv_grid3_unbal(), AdvancedInverter(; id="i",
+    bad = solve_advanced_inverter(inv_grid3_unbal(), ideal_inverter(; id="i",
         q_mid_balance_max=0.10, v_mid_mean_max=1.0, common...))
     @test !(bad.termination_status in ("LOCALLY_SOLVED", "OPTIMAL"))
     @test isnan(bad.v_mid_mean)
@@ -769,7 +769,7 @@ end
     for m in (0.1, 0.3, 0.5), strategy in (:SPWM, :CENTERED)
         U = (m/sqrt(2)) .* ComplexF64[1, a^-1, a]
         I = (Ipk/sqrt(2)) .* ComplexF64[1, a^-1, a]
-        inv = AdvancedInverter(id="pwm", bus="poc", phase_terminals=["a","b","c"],
+        inv = ideal_inverter(id="pwm", bus="poc", phase_terminals=["a","b","c"],
             neutral="n", topology=:FOUR_LEG, s_max=10.0, In_max=10.0,
             v_dc=1.0, c_dc=1.0, i_cap_max=10.0, f=0.01, f_sw=1.0,
             pwm_strategy=strategy, pwm_fundamental_samples=720,
@@ -799,10 +799,10 @@ end
               i_cap_max=10.0, f=0.01, pwm_strategy=:CENTERED,
               pwm_fundamental_samples=360, pwm_carrier_samples=256)
     r1 = PowerOptLab._pwm_ripple_audit(
-        AdvancedInverter(; c_dc=1.0, f_sw=1.0, common...),
+        ideal_inverter(; c_dc=1.0, f_sw=1.0, common...),
         real.(U), imag.(U), real.(I), imag.(I))
     r2 = PowerOptLab._pwm_ripple_audit(
-        AdvancedInverter(; c_dc=2.0, f_sw=2.0, common...),
+        ideal_inverter(; c_dc=2.0, f_sw=2.0, common...),
         real.(U), imag.(U), 2 .* real.(I), 2 .* imag.(I))
     @test r2.i_rms ≈ 2*r1.i_rms rtol=2e-3
     @test r2.dv_rms ≈ r1.dv_rms/2 rtol=3e-3
@@ -841,9 +841,9 @@ end
               pwm_carrier_samples=128, pwm_dc_harmonics=64)
     audit(inv) = PowerOptLab._pwm_ripple_audit(
         inv, real.(U), imag.(U), real.(I), imag.(I))
-    open_audit = audit(AdvancedInverter(; common...))
-    high_z = audit(AdvancedInverter(; pwm_dc_source_r=1e6, common...))
-    low_z = audit(AdvancedInverter(; pwm_dc_source_r=0.01, common...))
+    open_audit = audit(ideal_inverter(; common...))
+    high_z = audit(ideal_inverter(; pwm_dc_source_r=1e6, common...))
+    low_z = audit(ideal_inverter(; pwm_dc_source_r=0.01, common...))
     @test high_z.i_rms ≈ open_audit.i_rms rtol=2e-4
     @test high_z.dv_rms ≈ open_audit.dv_rms rtol=3e-2
     @test high_z.i_source_rms < 1e-5*high_z.i_bridge_rms
@@ -857,7 +857,7 @@ end
     split_parameters = merge(common, (topology=:SPLIT_DC,
         c_dc=3e-3, c_dc_upper=cu, c_dc_lower=cl,
         pwm_strategy=:SPWM, pwm_dc_source_r=0.1))
-    split = AdvancedInverter(; split_parameters...)
+    split = ideal_inverter(; split_parameters...)
     split_audit = audit(split)
     ceq_split = cu*cl/(cu+cl)
     @test split_audit.dv_upper_rms ≈
@@ -875,9 +875,9 @@ end
     solve_kw = (per_unit=true, s_base=100e3)
     common = (topology=:FOUR_LEG, v_dc=700.0, c_dc=1.1e-3,
               In_max=40.0, i_cap_max=10.0, esr_dc=0.02, _TOPO_COMMON...)
-    fixed = solve_advanced_inverter(net, AdvancedInverter(; id="i", common...);
+    fixed = solve_advanced_inverter(net, ideal_inverter(; id="i", common...);
         solve_kw...)
-    pwm = solve_advanced_inverter(net, AdvancedInverter(; id="i", i_sw=2.0,
+    pwm = solve_advanced_inverter(net, ideal_inverter(; id="i", i_sw=2.0,
         pwm_strategy=:CENTERED, f_sw=10e3, pwm_fundamental_samples=72,
         pwm_carrier_samples=128, common...); solve_kw...)
     @test pwm.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
@@ -899,7 +899,7 @@ end
     finite_parameters = (id="i", i_sw=2.0, pwm_strategy=:CENTERED,
         f_sw=10e3, pwm_fundamental_samples=72, pwm_carrier_samples=128,
         pwm_dc_harmonics=64, pwm_dc_source_r=0.01, common...)
-    finite = solve_advanced_inverter(net, AdvancedInverter(; finite_parameters...);
+    finite = solve_advanced_inverter(net, ideal_inverter(; finite_parameters...);
         solve_kw...)
     @test finite.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     @test solve_status(finite).publishable
@@ -914,7 +914,7 @@ end
     # regresses the SPWM reserve closure, not the modulation or thermal limit
     # (those bind in their own testsets). Sitting on several active nonlinear
     # constraints at once is what made this instance solver-path-sensitive.
-    split = solve_advanced_inverter(inv_grid3_unbal(), AdvancedInverter(; id="i",
+    split = solve_advanced_inverter(inv_grid3_unbal(), ideal_inverter(; id="i",
         topology=:SPLIT_DC, v_dc=950.0, c_dc=3e-3,
         c_dc_upper=2.5e-3, c_dc_lower=3.5e-3, In_max=40.0,
         i_cap_max=30.0, pwm_strategy=:SPWM, f_sw=12e3,
@@ -935,7 +935,7 @@ end
     scale = vdc/(2l*fsw)
     for m in (0.1, 0.3, 0.5)
         U = (m*vdc/sqrt(2)) .* ComplexF64[1, a^-1, a]
-        inv = AdvancedInverter(id="acpwm", bus="poc",
+        inv = ideal_inverter(id="acpwm", bus="poc",
             phase_terminals=["a","b","c"], neutral="n",
             topology=:SPLIT_DC, s_max=10e3, In_max=100.0,
             v_dc=vdc, c_dc=2e-3, i_cap_max=100.0,
@@ -959,14 +959,14 @@ end
     # The ideal inductive result scales inversely with L and switching frequency.
     m = 0.3
     U = (m*vdc/sqrt(2)) .* ComplexF64[1, a^-1, a]
-    base = AdvancedInverter(id="acpwm", bus="poc",
+    base = ideal_inverter(id="acpwm", bus="poc",
         phase_terminals=["a","b","c"], neutral="n",
         topology=:SPLIT_DC, s_max=10e3, In_max=100.0,
         v_dc=vdc, c_dc=2e-3, i_cap_max=100.0, f=50.0,
         f_sw=fsw, pwm_strategy=:SPWM, pwm_ac_ripple=true,
         pwm_fundamental_samples=36, pwm_carrier_samples=128,
         pwm_ac_harmonics=64, x_filter=2pi*50*l)
-    doubled = AdvancedInverter(; merge(
+    doubled = ideal_inverter(; merge(
         NamedTuple{fieldnames(AdvancedInverter)}(
             Tuple(getfield(base, n) for n in fieldnames(AdvancedInverter))),
         (f_sw=2fsw, x_filter=2pi*50*2l))...)
@@ -985,22 +985,22 @@ end
               pwm_ac_ripple=true, pwm_fundamental_samples=36,
               pwm_carrier_samples=128, pwm_ac_harmonics=64)
 
-    reduced = AdvancedInverter(; topology=:FOUR_LEG, In_max=100.0,
+    reduced = ideal_inverter(; topology=:FOUR_LEG, In_max=100.0,
         x_filter=0.15, common...)
-    series_lcl = AdvancedInverter(; topology=:FOUR_LEG, In_max=100.0,
+    series_lcl = ideal_inverter(; topology=:FOUR_LEG, In_max=100.0,
         x_filter=0.05, x_filter_grid=0.10, common...)
     rr = PowerOptLab._pwm_ac_ripple_audit(reduced, real.(U), imag.(U))
     rs = PowerOptLab._pwm_ac_ripple_audit(series_lcl, real.(U), imag.(U))
     @test rs.converter_rms ≈ rr.converter_rms rtol=2e-10
     @test rs.grid_rms ≈ rr.grid_rms rtol=2e-10
-    matrix_reduced = AdvancedInverter(; topology=:FOUR_LEG, In_max=100.0,
+    matrix_reduced = ideal_inverter(; topology=:FOUR_LEG, In_max=100.0,
         x_filter_matrix=[0.15 0 0 0; 0 0.15 0 0;
                          0 0 0.15 0; 0 0 0 0.0], common...)
     rm = PowerOptLab._pwm_ac_ripple_audit(matrix_reduced, real.(U), imag.(U))
     @test rm.converter_rms ≈ rr.converter_rms rtol=2e-10
     @test rm.neutral_rms ≈ rr.neutral_rms rtol=2e-10
 
-    lcl = AdvancedInverter(; topology=:FOUR_LEG, In_max=100.0,
+    lcl = ideal_inverter(; topology=:FOUR_LEG, In_max=100.0,
         x_filter=0.05, x_filter_grid=0.10,
         c_filter_mid=20e-6, r_filter_damping=1.0, common...)
     rlcl = PowerOptLab._pwm_ac_ripple_audit(lcl, real.(U), imag.(U))
@@ -1008,15 +1008,15 @@ end
     @test minimum(rlcl.shunt_rms) > 1.0
 
     no_ln = PowerOptLab._pwm_ac_ripple_audit(
-        AdvancedInverter(; topology=:FOUR_LEG, In_max=100.0,
+        ideal_inverter(; topology=:FOUR_LEG, In_max=100.0,
             x_filter=0.15, x_filter_neutral=0.0, common...), real.(U), imag.(U))
     with_ln = PowerOptLab._pwm_ac_ripple_audit(
-        AdvancedInverter(; topology=:FOUR_LEG, In_max=100.0,
+        ideal_inverter(; topology=:FOUR_LEG, In_max=100.0,
             x_filter=0.15, x_filter_neutral=0.30, common...), real.(U), imag.(U))
     @test with_ln.neutral_rms < 0.4 * no_ln.neutral_rms
 
     three = PowerOptLab._pwm_ac_ripple_audit(
-        AdvancedInverter(; merge(common, (topology=:THREE_LEG,
+        ideal_inverter(; merge(common, (topology=:THREE_LEG,
             neutral=nothing, x_filter=0.15))...), real.(U), imag.(U))
     @test three.neutral_rms < 1e-12
     @test maximum(three.converter_rms) > 0.0
@@ -1031,7 +1031,7 @@ end
               pwm_fundamental_samples=24, pwm_carrier_samples=64,
               pwm_ac_harmonics=32)
     r = solve_advanced_inverter(inv_grid3_unbal(),
-        AdvancedInverter(; id="i", common...); per_unit=true, s_base=100e3)
+        ideal_inverter(; id="i", common...); per_unit=true, s_base=100e3)
     @test r.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     @test solve_status(r).publishable
     @test physical_feasibility(r).passed
@@ -1052,7 +1052,7 @@ end
               m_max=0.96, r_filter=0.05, x_filter=0.15)
     # A lower-half rating alone supplies a thermal bound on neutral current
     # without an additional In_max rating.
-    lower = solve_advanced_inverter(inv_grid3_unbal(), AdvancedInverter(; id="i",
+    lower = solve_advanced_inverter(inv_grid3_unbal(), ideal_inverter(; id="i",
         i_cap_lower_max=3.0, common...))
     @test lower.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     @test lower.i_cap_thermal_lower <= 3.0 + 1e-3
@@ -1060,7 +1060,7 @@ end
     @test lower.i_neutral > 0.1
 
     # A common rating constrains both; the larger-capacitance lower bank binds.
-    both = solve_advanced_inverter(inv_grid3_unbal(), AdvancedInverter(; id="i",
+    both = solve_advanced_inverter(inv_grid3_unbal(), ideal_inverter(; id="i",
         i_cap_max=3.0, common...))
     @test both.i_cap_thermal <= 3.0 + 1e-3
     @test both.i_cap_thermal_lower >= both.i_cap_thermal_upper
@@ -1077,7 +1077,7 @@ end
     Va = vp + v0; Vb = a^2*vp + v0; Vc = a*vp + v0
     net = inv_grid3_src(mags=[abs(Va), abs(Vb), abs(Vc)],
                         angs=[angle(Va), angle(Vb), angle(Vc)], vmax=300.0)
-    split(icm) = solve_advanced_inverter(net, AdvancedInverter(; id="i",
+    split(icm) = solve_advanced_inverter(net, ideal_inverter(; id="i",
         topology=:SPLIT_DC, v_dc=800.0, c_dc=2.8e-3, i_cap_max=icm, _TOPO_COMMON...))
     ps = Float64[]
     for icm in (1.5, 2.0, 3.0, 4.0)
@@ -1103,8 +1103,8 @@ end
     # the physical distinction from the split link above.
     net = inv_grid3_unbal()
     four = (topology=:FOUR_LEG, v_dc=700.0, c_dc=1.1e-3, In_max=40.0)
-    loose = solve_advanced_inverter(net, AdvancedInverter(; id="i", four..., _TOPO_COMMON...))
-    tight = solve_advanced_inverter(net, AdvancedInverter(; id="i", four..., i_cap_max=1.0, _TOPO_COMMON...))
+    loose = solve_advanced_inverter(net, ideal_inverter(; id="i", four..., _TOPO_COMMON...))
+    tight = solve_advanced_inverter(net, ideal_inverter(; id="i", four..., i_cap_max=1.0, _TOPO_COMMON...))
     @test tight.i_cap <= 1.0 + 1e-3               # rating binds
     @test tight.dv2 < loose.dv2 - 0.2             # ripple is what gives way …
     @test abs(tight.i_neutral - loose.i_neutral) < 0.2   # … neutral is untouched
@@ -1127,7 +1127,7 @@ end
         # across the whole rating, and "the internal EMF equals the POC
         # voltage" above holds only by luck of the starting point.
         r = solve_advanced_inverter(inv_grid3_bal(),
-                AdvancedInverter(; id="i", kw..., bus="poc",
+                ideal_inverter(; id="i", kw..., bus="poc",
                     phase_terminals=["a","b","c"], neutral="n",
                     s_max=20e3, m_max=0.96, n_samples=N, c_loss=0.01);
                 objective=:min_loss, p_set=0.0)
@@ -1156,7 +1156,7 @@ end
     # c_loss as above: pins the zero-power operating point instead of leaving
     # the whole reactive range optimal.
     coarse(vdc, N) = solve_advanced_inverter(inv_grid3_bal(),
-            AdvancedInverter(; id="i", topology=:THREE_LEG, v_dc=vdc, c_dc=50e-3,
+            ideal_inverter(; id="i", topology=:THREE_LEG, v_dc=vdc, c_dc=50e-3,
                 bus="poc", phase_terminals=["a","b","c"], neutral="n",
                 s_max=20e3, m_max=0.96, n_samples=N, c_loss=0.01);
             objective=:min_loss, p_set=0.0,rail_refinement=false)
@@ -1173,7 +1173,7 @@ end
     # The audit itself reproduces the closed-form boundary for a balanced set.
     a = cis(2pi/3); u = 230.0
     vthreshold = u*sqrt(6)/0.96
-    audit_inv = AdvancedInverter(id="audit", bus="poc", topology=:THREE_LEG,
+    audit_inv = ideal_inverter(id="audit", bus="poc", topology=:THREE_LEG,
         phase_terminals=["a","b","c"], neutral="n", s_max=20e3,
         v_dc=vthreshold, c_dc=50e-3, m_max=0.96)
     margin = PowerOptLab._switching_margin(audit_inv,
@@ -1188,14 +1188,14 @@ end
     net = inv_grid3_unbal(); w = 2pi*50.0
     com = (bus="poc", phase_terminals=["a","b","c"], neutral="n", s_max=20e3,
            i_max=40.0, r_filter=0.05, x_filter=0.15, m_max=0.96)
-    four = solve_advanced_inverter(net, AdvancedInverter(; id="i", topology=:FOUR_LEG,
+    four = solve_advanced_inverter(net, ideal_inverter(; id="i", topology=:FOUR_LEG,
                v_dc=700.0, c_dc=1.1e-3, In_max=40.0, com...))
-    split = solve_advanced_inverter(net, AdvancedInverter(; id="i", topology=:SPLIT_DC,
+    split = solve_advanced_inverter(net, ideal_inverter(; id="i", topology=:SPLIT_DC,
                v_dc=800.0, c_dc=2.8e-3, In_max=21.0, com...))
     @test four.dv2  ≈ four.ripple /(2w*1.1e-3*700.0)  rtol=1e-4   # single cap: 2ωC
     # Series pair: ωC. The split excitation adds the midpoint term N·J, with
     # |N·J| ≤ |κ_n| J² (see `_split_midpoint_excitation`).
-    kn = abs(PowerOptLab._split_fundamental_coefficients(AdvancedInverter(; id="i",
+    kn = abs(PowerOptLab._split_fundamental_coefficients(ideal_inverter(; id="i",
         topology=:SPLIT_DC, v_dc=800.0, c_dc=2.8e-3, In_max=21.0, com...)).midpoint)
     @test abs(split.dv2*(w*2.8e-3*800.0) - split.ripple) <= kn*split.i_neutral^2*(1+1e-6)
     @test kn*split.i_neutral^2 < 0.1*split.ripple   # the bound is informative
@@ -1204,7 +1204,7 @@ end
 @testset "Advanced inverter: 3-wire bank current is the 2ω term alone" begin
     # No zero-sequence path ⇒ no neutral share, so i_cap is purely the 2ω current.
     r = solve_advanced_inverter(inv_grid3_unbal(),
-            AdvancedInverter(; id="i", topology=:THREE_LEG, v_dc=700.0, c_dc=1.1e-3,
+            ideal_inverter(; id="i", topology=:THREE_LEG, v_dc=700.0, c_dc=1.1e-3,
                              _TOPO_COMMON...))
     @test r.i_neutral < 1e-3
     @test r.i_cap ≈ (2*2pi*50.0*1.1e-3/sqrt(2)) * r.dv2  rtol=1e-4
@@ -1213,8 +1213,8 @@ end
 @testset "Advanced inverter: i_cap_max and In_max compose (whichever binds)" begin
     net = inv_grid3_src(mags=[250.0, 205.0, 230.0], angs=[0.1, -2.2, 1.95])
     sp = (topology=:SPLIT_DC, v_dc=800.0, c_dc=2.8e-3)
-    nb = solve_advanced_inverter(net, AdvancedInverter(; id="i", sp..., In_max=4.0,  i_cap_max=20.0, _TOPO_COMMON...))
-    cb = solve_advanced_inverter(net, AdvancedInverter(; id="i", sp..., In_max=40.0, i_cap_max=3.0,  _TOPO_COMMON...))
+    nb = solve_advanced_inverter(net, ideal_inverter(; id="i", sp..., In_max=4.0,  i_cap_max=20.0, _TOPO_COMMON...))
+    cb = solve_advanced_inverter(net, ideal_inverter(; id="i", sp..., In_max=40.0, i_cap_max=3.0,  _TOPO_COMMON...))
     @test nb.i_neutral ≈ 4.0  rtol=5e-2      # neutral rating governs …
     @test nb.i_cap < 20.0 - 1.0              # … bank rating slack
     @test cb.i_cap ≈ 3.0  rtol=1e-2          # bank rating governs …
@@ -1225,18 +1225,18 @@ end
     common = (bus="poc", phase_terminals=["a","b","c"], neutral="n", s_max=20e3)
     # i_cap_max needs a three-phase topology (it is a DC-bank rating).
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", i_cap_max=10.0, common...))
+        ideal_inverter(; id="i", i_cap_max=10.0, common...))
     # The switching allowance cannot exhaust (or exceed) the bank rating.
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", topology=:FOUR_LEG, v_dc=700.0, c_dc=1.1e-3,
+        ideal_inverter(; id="i", topology=:FOUR_LEG, v_dc=700.0, c_dc=1.1e-3,
                          In_max=40.0, i_cap_max=5.0, i_sw=5.0, common...))
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", topology=:FOUR_LEG, v_dc=700.0, c_dc=1.1e-3,
+        ideal_inverter(; id="i", topology=:FOUR_LEG, v_dc=700.0, c_dc=1.1e-3,
                          In_max=40.0, i_cap_max=-1.0, common...))
     # i_sw is an allowance carved out of i_cap_max — without it, it would be a
     # silent no-op, so it is rejected rather than ignored.
     @test_throws ArgumentError solve_advanced_inverter(inv_grid3_bal(),
-        AdvancedInverter(; id="i", topology=:FOUR_LEG, v_dc=700.0, c_dc=1.1e-3,
+        ideal_inverter(; id="i", topology=:FOUR_LEG, v_dc=700.0, c_dc=1.1e-3,
                          In_max=40.0, i_sw=2.0, common...))
 end
 
@@ -1244,15 +1244,15 @@ end
     # The converter delivers the requested reactive power at the POC, trading it
     # against active power on the apparent-power circle.
     r = solve_advanced_inverter(inv_grid(),
-            AdvancedInverter(id="i", bus="poc", s_max=5000.0); q_set=1500.0)
+            ideal_inverter(id="i", bus="poc", s_max=5000.0); q_set=1500.0)
     @test r.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     @test r.q_poc ≈ 1500.0  rtol=1e-2
     @test r.p_poc ≈ sqrt(5000.0^2 - 1500.0^2)  rtol=1e-2   # rest of the circle → P
 end
 
 @testset "Advanced inverter: per-conductor current limit i_max binds" begin
-    base = solve_advanced_inverter(inv_grid(), AdvancedInverter(id="i", bus="poc", s_max=5000.0))
-    lim  = solve_advanced_inverter(inv_grid(), AdvancedInverter(id="i", bus="poc", s_max=5000.0, i_max=15.0))
+    base = solve_advanced_inverter(inv_grid(), ideal_inverter(id="i", bus="poc", s_max=5000.0))
+    lim  = solve_advanced_inverter(inv_grid(), ideal_inverter(id="i", bus="poc", s_max=5000.0, i_max=15.0))
     @test lim.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     @test lim.i_mag[1] ≈ 15.0  rtol=1e-2          # current pinned at the limit
     @test lim.p_poc < base.p_poc - 100.0          # and export curtailed below nameplate
@@ -1260,8 +1260,8 @@ end
 
 @testset "Advanced inverter: internal EMF cap v_int_max binds and curtails export" begin
     common = (bus="poc", s_max=5000.0, r_filter=0.2, x_filter=0.5)   # filter ⇒ V_int > V_poc
-    loose = solve_advanced_inverter(inv_grid(), AdvancedInverter(; id="i", v_int_max=250.0, common...))
-    tight = solve_advanced_inverter(inv_grid(), AdvancedInverter(; id="i", v_int_max=228.0, common...))
+    loose = solve_advanced_inverter(inv_grid(), ideal_inverter(; id="i", v_int_max=250.0, common...))
+    tight = solve_advanced_inverter(inv_grid(), ideal_inverter(; id="i", v_int_max=228.0, common...))
     @test tight.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     @test tight.v_int_mag[1] ≈ 228.0  atol=0.5    # EMF held at its cap …
     @test tight.p_poc < loose.p_poc - 50.0        # … curtailing export
@@ -1269,11 +1269,11 @@ end
 
 @testset "Advanced inverter: single-phase bridge voltage cap binds" begin
     common = (bus="poc", s_max=5000.0, r_filter=0.2, x_filter=0.5)
-    loose = solve_advanced_inverter(inv_grid(), AdvancedInverter(; id="i", common...))
+    loose = solve_advanced_inverter(inv_grid(), ideal_inverter(; id="i", common...))
     # Ideal fundamental limits: full bridge m·Vdc/√2, half bridge m·Vdc/(2√2).
-    full = solve_advanced_inverter(inv_grid(), AdvancedInverter(; id="i",
+    full = solve_advanced_inverter(inv_grid(), ideal_inverter(; id="i",
         modulation_max=1.0, v_dc=320.0, common...))
-    half = solve_advanced_inverter(inv_grid(), AdvancedInverter(; id="i",
+    half = solve_advanced_inverter(inv_grid(), ideal_inverter(; id="i",
         modulation_max=1.0, v_dc=640.0, single_phase_bridge=:half_bridge, common...))
     for capd in (full, half)
         @test solve_status(capd).publishable
@@ -1282,26 +1282,26 @@ end
     end
     @test half.p_poc ≈ full.p_poc rtol=1e-5
     # A 400 V full bridge reaches a 230 V grid; a 400 V half bridge cannot.
-    roomy = solve_advanced_inverter(inv_grid(), AdvancedInverter(; id="i",
+    roomy = solve_advanced_inverter(inv_grid(), ideal_inverter(; id="i",
         modulation_max=1.0, v_dc=400.0, common...))
     @test solve_status(roomy).publishable
     @test roomy.p_poc ≈ loose.p_poc rtol=1e-5
     # Without a current rating the model stays feasible: V_int ≈ 0 behind the
     # filter, ~410 A circulating, zero converter VA. Some Ipopt builds find that
     # point. With i_max = 25 A, |V_int| ≥ 200 − |Z_f|·25 ≈ 186 V > 141 V.
-    short = solve_advanced_inverter(inv_grid(), AdvancedInverter(; id="i",
+    short = solve_advanced_inverter(inv_grid(), ideal_inverter(; id="i",
         modulation_max=1.0, v_dc=400.0, single_phase_bridge=:half_bridge,
         i_max=25.0, common...))
     @test !solve_status(short).publishable
     # Several phases can only share one DC link through half bridges.
     three = (bus="poc", phase_terminals=["a","b","c"], neutral="n", s_max=15e3,
              modulation_max=1.0, v_dc=700.0)
-    @test_throws ArgumentError validate_device(AdvancedInverter(; id="i", three...))
-    @test validate_device(AdvancedInverter(; id="i",
+    @test_throws ArgumentError validate_device(ideal_inverter(; id="i", three...))
+    @test validate_device(ideal_inverter(; id="i",
         single_phase_bridge=:half_bridge, three...)) === nothing
-    @test_throws ArgumentError validate_device(AdvancedInverter(; id="i", bus="poc",
+    @test_throws ArgumentError validate_device(ideal_inverter(; id="i", bus="poc",
         s_max=5e3, single_phase_bridge=:h_bridge))
-    @test_throws ArgumentError validate_device(AdvancedInverter(; id="i", bus="poc",
+    @test_throws ArgumentError validate_device(ideal_inverter(; id="i", bus="poc",
         phase_terminals=["a","b","c"], neutral="n", topology=:THREE_LEG, s_max=5e3,
         v_dc=700.0, c_dc=1e-3, single_phase_bridge=:half_bridge))
 end
@@ -1310,7 +1310,7 @@ end
     net = inv_grid_x()
     b = 0.05
     shun = solve_advanced_inverter(net,
-        AdvancedInverter(id="i", bus="poc", s_max=5000.0, b_filter_shunt=b);
+        ideal_inverter(id="i", bus="poc", s_max=5000.0, b_filter_shunt=b);
         objective=:min_loss, p_set=1000.0, q_set=0.0)
     @test shun.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     q_shunt = b * shun.bus["poc"]["1"]["vm"]^2
@@ -1320,7 +1320,7 @@ end
 
 @testset "Advanced inverter: iteration-limited points are not published" begin
     r = solve_advanced_inverter(inv_grid(),
-        AdvancedInverter(id="i", bus="poc", s_max=5000.0);
+        ideal_inverter(id="i", bus="poc", s_max=5000.0);
         solver_options=(max_iter=0,))
     @test !(r.termination_status in ("LOCALLY_SOLVED", "OPTIMAL"))
     @test isnan(r.p_poc)
@@ -1333,8 +1333,8 @@ end
     common = (bus="poc", phase_terminals=["a","b","c"], neutral="n", s_max=20e3,
               i_max=60.0, r_filter=0.05, x_filter=0.15, m_max=0.96, topology=:FOUR_LEG,
               v_dc=750.0, c_dc=1.1e-3)
-    loose = solve_advanced_inverter(net, AdvancedInverter(; id="i", In_max=40.0, common...))
-    tight = solve_advanced_inverter(net, AdvancedInverter(; id="i", In_max=5.0, common...))
+    loose = solve_advanced_inverter(net, ideal_inverter(; id="i", In_max=40.0, common...))
+    tight = solve_advanced_inverter(net, ideal_inverter(; id="i", In_max=5.0, common...))
     @test tight.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     @test loose.i_neutral > 8.0                   # unbalance wants a large neutral current …
     @test tight.i_neutral ≈ 5.0  rtol=5e-2        # … which the tight rating pins down
@@ -1344,7 +1344,7 @@ end
 @testset "Advanced inverter: per-unit agrees with SI on well-scaled cases" begin
     # Three-phase topology with neutral current and ripple.
     net = inv_grid3_unbal()
-    inv = AdvancedInverter(; id="i", topology=:FOUR_LEG, v_dc=700.0, c_dc=1.1e-3,
+    inv = ideal_inverter(; id="i", topology=:FOUR_LEG, v_dc=700.0, c_dc=1.1e-3,
                             In_max=40.0, r_filter_neutral=0.03, _TOPO_COMMON...)
     si = solve_advanced_inverter(net, inv; per_unit=false)
     pu = solve_advanced_inverter(net, inv; per_unit=true)
@@ -1363,7 +1363,7 @@ end
 
     # Split link with a binding bank rating: exercises the i_base scaling of the
     # neutral share inside the capacitor allocation, which the 4-leg above lacks.
-    invs = AdvancedInverter(; id="i", topology=:SPLIT_DC, v_dc=800.0, c_dc=2.8e-3,
+    invs = ideal_inverter(; id="i", topology=:SPLIT_DC, v_dc=800.0, c_dc=2.8e-3,
                             In_max=21.0, i_cap_max=2.5, _TOPO_COMMON...)
     csi = solve_advanced_inverter(net, invs; per_unit=false)
     cpu = solve_advanced_inverter(net, invs; per_unit=true)
@@ -1379,7 +1379,7 @@ end
     @test cpu.dv_mid ≈ csi.dv_mid        rtol=2e-2
 
     # Single-phase with filter + losses (guards per-unit scaling of the existing features).
-    invsp = AdvancedInverter(id="i", bus="poc", s_max=5e3, r_filter=0.2, x_filter=0.5,
+    invsp = ideal_inverter(id="i", bus="poc", s_max=5e3, r_filter=0.2, x_filter=0.5,
                              p_loss_fixed=20.0, a_loss=0.3, c_loss=0.02)
     ssi = solve_advanced_inverter(inv_grid(), invsp; objective=:min_loss, p_set=3000.0, per_unit=false)
     spu = solve_advanced_inverter(inv_grid(), invsp; objective=:min_loss, p_set=3000.0, per_unit=true)
@@ -1389,7 +1389,7 @@ end
 
     # Explicit LCL: guards admittance, second-arm impedance, midpoint voltage,
     # and both current bases.
-    invlcl = AdvancedInverter(id="i", bus="poc", s_max=5e3,
+    invlcl = ideal_inverter(id="i", bus="poc", s_max=5e3,
         r_filter=0.05, x_filter=0.10,
         r_filter_grid=0.05, x_filter_grid=0.10,
         c_filter_mid=20e-6, r_filter_damping=1.0, i_grid_max=30.0)
@@ -1405,7 +1405,7 @@ end
 
     # Asymmetric split-link quantities stay in SI even though their constraints
     # mix AC per-unit phasors with SI capacitance, charge, ESR, and DC voltage.
-    invasu = AdvancedInverter(; id="i", bus="poc",
+    invasu = ideal_inverter(; id="i", bus="poc",
         phase_terminals=["a","b","c"], neutral="n", topology=:SPLIT_DC,
         s_max=20e3, i_max=50.0, In_max=40.0, v_dc=900.0, c_dc=3e-3,
         c_dc_upper=2.5e-3, c_dc_lower=3.5e-3,
@@ -1487,7 +1487,7 @@ end
     # a_loss * eps per conducting leg (three phases plus the fourth leg).
     net = inv_grid3_unbal()
     a = 0.5
-    inv = AdvancedInverter(; id="i", topology=:FOUR_LEG, v_dc=700.0,
+    inv = ideal_inverter(; id="i", topology=:FOUR_LEG, v_dc=700.0,
                            c_dc=1.1e-3, In_max=40.0, r_filter_neutral=0.03,
                            a_loss=a, _TOPO_COMMON...)
     pu = solve_advanced_inverter(net, inv; per_unit=true)
@@ -1533,7 +1533,7 @@ end
     # is exactly zero and the expression stays quadratic. The epigraph is
     # retained for its measured effect on solver trajectories, not as a
     # physical loss term or a mathematically justified regularization.
-    quiet = AdvancedInverter(; id="i", topology=:FOUR_LEG, v_dc=700.0,
+    quiet = ideal_inverter(; id="i", topology=:FOUR_LEG, v_dc=700.0,
                              c_dc=1.1e-3, In_max=40.0, r_filter_neutral=0.03,
                              _TOPO_COMMON...)
     for pun in (true, false)
@@ -1541,7 +1541,7 @@ end
         @test solve_status(r).publishable
         @test r.p_loss == 0.0
     end
-    unrated = AdvancedInverter(id="i", bus="poc", s_max=5000.0,
+    unrated = ideal_inverter(id="i", bus="poc", s_max=5000.0,
                                r_filter=0.2, x_filter=0.5, v_int_max=245.0)
     runrated = solve_advanced_inverter(inv_grid(), unrated)
     @test solve_status(runrated).publishable
@@ -1549,7 +1549,7 @@ end
 
 @testset "Advanced inverter: stalled raw-SI solve falls back to per-unit" begin
     # No filter and no conductor rating: poorly conditioned in raw SI.
-    bare = AdvancedInverter(; id="i", bus="poc", phase_terminals=["a","b","c"],
+    bare = ideal_inverter(; id="i", bus="poc", phase_terminals=["a","b","c"],
         neutral="n", topology=:FOUR_LEG, s_max=20e3, v_dc=800.0, c_dc=3e-3,
         i_cap_max=12.0, f_sw=10e3, pwm_strategy=:CENTERED)
     raw = solve_advanced_inverter(inv_grid3(), bare; per_unit_fallback=false)

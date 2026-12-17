@@ -791,7 +791,7 @@ end
         inverter = AdvancedInverter(
             id="ods", bus="poc", phase_terminals=["a", "b", "c"],
             neutral="n", topology=:THREE_LEG, s_max=20e3, i_max=40.0,
-            v_dc=700.0, c_dc=1.1e-3)
+            v_dc=700.0, c_dc=1.1e-3, modulation=:svm)
         controlled = ControlledDevice(inverter, controller)
         request = InverterControlRequest(p_available=12e3, q_scale=0.0)
 

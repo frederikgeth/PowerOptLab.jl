@@ -4,7 +4,7 @@
     common=(id="audit",bus="poc",phase_terminals=["a","b","c"],neutral="n",
         s_max=20000.,c_dc=.001,v_dc=700.,m_max=.96)
     for topology in (:THREE_LEG,:FOUR_LEG,:SPLIT_DC)
-        inv=AdvancedInverter(;common...,topology=topology)
+        inv=AdvancedInverter(;common...,topology=topology,modulation=ideal_hull(topology))
         r=continuous_rail_margin(inv,u)
         exact=.96*700-(topology===:SPLIT_DC ? 2sqrt(2)*230 : sqrt(6)*230)
         topology===:SPLIT_DC && (exact/=2)
@@ -15,7 +15,7 @@
     # Two harmonics with arbitrary phases: use the old, independent dense
     # waveform implementation only as an upper bound, not the new certificate.
     for topology in (:THREE_LEG,:FOUR_LEG,:SPLIT_DC), rotation in (0.,.137,.71)
-        inv=AdvancedInverter(;common...,topology=topology,
+        inv=AdvancedInverter(;common...,topology=topology,modulation=ideal_hull(topology),
             c_dc_upper=.001,c_dc_lower=.0017)
         v=(u .+ [8+3im,-2+5im,1-4im]) .* cis(rotation)
         d=(13+7im)*cis(2rotation)
@@ -96,7 +96,8 @@ end
 
 @testset "Physical acceptance rejects a missed inter-sample rail peak" begin
     inv=AdvancedInverter(id="audit",bus="poc",phase_terminals=["a","b","c"],neutral="n",
-        topology=:THREE_LEG,s_max=20000.,v_dc=550.,c_dc=.05,m_max=.96,n_samples=6,c_loss=.01)
+        topology=:THREE_LEG,s_max=20000.,v_dc=550.,c_dc=.05,m_max=.96,n_samples=6,c_loss=.01,
+        modulation=:svm)
     result=solve_advanced_inverter(inv_grid3_bal(),inv;objective=:min_loss,p_set=0.,rail_refinement=false)
     @test result.termination_status in ("LOCALLY_SOLVED","OPTIMAL")
     @test !solve_status(result).publishable
@@ -155,7 +156,8 @@ end
         inv=AdvancedInverter(id="refine",bus="poc",phase_terminals=["a","b","c"],neutral="n",
             topology=topology,s_max=20000.,i_max=40.,In_max=40.,
             v_dc=topology===:SPLIT_DC ? 700. : 590.,c_dc=.01,
-            m_max=.96,n_samples=6,r_filter=.05,x_filter=.5,c_loss=.01)
+            m_max=.96,n_samples=6,r_filter=.05,x_filter=.5,c_loss=.01,
+            modulation=ideal_hull(topology))
         r=solve_advanced_inverter(inv_grid3_bal(),inv)
         @test solve_status(r).publishable
         @test physical_feasibility(r).passed

@@ -60,7 +60,8 @@ end
     @test phase.current_command===nothing
     @test phase.plant_feasibility===:unresolved
     @test inv.i_cap_max==four.i_cap_max==1.
-    @test_throws ArgumentError ConstrainedInverter(_pwm_alloc_inv(pwm_strategy=:SPWM),InverterOperatingConstraints())
+    # Sinusoidal carrier allocation uses the half-rail hull and duty box.
+    @test ConstrainedInverter(_pwm_alloc_inv(pwm_strategy=:SPWM),InverterOperatingConstraints()) isa ConstrainedInverter
     @test_throws ArgumentError ConstrainedInverter(_pwm_alloc_inv(pwm_dc_source_r=.1),InverterOperatingConstraints())
     @test_throws ArgumentError ConstrainedInverter(inv,InverterOperatingConstraints();pwm_thermal_headroom=-.1)
 end
@@ -120,5 +121,9 @@ end
         @test r.allocation.plant.i_cap_thermal<=1.00001
         @test inv.i_cap_max==1. && inv.v_dc==750. && inv.c_dc==300e-6
     end
-    @test_throws r"LCL" ConstrainedInverter(_pwm_alloc_inv(c_filter_mid=10e-6,x_filter_grid=.1),InverterOperatingConstraints())
+    # LCL plants allocate with the damped-LCL thermal residual.
+    lcl=_pwm_alloc_inv(c_filter_mid=10e-6,x_filter_grid=.1,r_filter_grid=.01,r_filter_damping=3.)
+    @test ConstrainedInverter(lcl,InverterOperatingConstraints()) isa ConstrainedInverter
+    @test PowerOptLab._carrier_thermal_bound(lcl).damping_rms_per_V ≈
+        PowerOptLab._lcl_thermal_residual(lcl)
 end
