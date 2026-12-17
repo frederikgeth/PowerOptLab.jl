@@ -48,12 +48,20 @@ def validate_references(inputs, benchmark):
         require(c["topology"] == row["topology"], "topology mismatch")
         require(c["expect_averaged_hardware_accepted"] and c["expect_switched_hardware_accepted"], "engineering acceptance expectation relaxed")
         require(c["pwm_current_envelope"] and c["pwm_dc_voltage_envelope"], "engineering guard disabled")
-        require((c["dc_voltage_V"], c["dc_capacitance_F"], c["phase_current_rating_A"], c["capacitor_current_rating_A"],
+        hw = env["hardware"]
+        limit = hw["i_limit_pu"]*hw["s_max"]/(3*hw["v_nom"])
+        capacitance = hw["c_dc_four_leg"] if c["topology"] == "FOUR_LEG" else hw["c_dc"]
+        require((c["dc_voltage_V"], c["dc_capacitance_F"], c["capacitor_current_rating_A"],
                  c["phase_peak_rating_A"], c["dc_voltage_min_rating_V"], c["dc_voltage_max_rating_V"]) ==
-                (750., .0003, 10., limits["capacitor_rms_A"], limits["phase_peak_A"], limits["dc_min_V"], limits["dc_max_V"]),
-                "EMT hardware or operating ceiling changed")
+                (hw["v_dc"], capacitance, limits["capacitor_rms_A"], limits["phase_peak_A"],
+                 limits["dc_min_V"], limits["dc_max_V"]), "EMT hardware or operating ceiling changed")
+        # The RMS rating is the 1.1 pu limit plus the carrier reserve in quadrature.
+        require(limit <= c["phase_current_rating_A"] <= 1.01*limit, "phase current rating changed")
+        require(c.get("filter_star") == ("neutral" if c["topology"] == "FOUR_LEG" else "floating") and
+                c.get("modulation") == "sinusoidal", "LCL star or modulation changed")
         saved = point["devices"][c["device_id"]]
-        require(c["current"] == saved["grid_current"] and c["converter_voltage"] == saved["converter_voltage"], "reference current/voltage changed")
+        require(c["current"] == saved["converter_current"] and c["grid_current"] == saved["grid_current"] and
+                c["converter_voltage"] == saved["converter_voltage"], "reference current/voltage changed")
         bus = point["bus"][row["bus"]]
         neutral = complex(bus["n"]["vr"], bus["n"]["vi"]) if c["topology"] == "FOUR_LEG" else 0j
         voltage = [complex(bus[p]["vr"], bus[p]["vi"])-neutral for p in "abc"]
