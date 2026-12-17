@@ -65,7 +65,7 @@ def summarize(*, check=False):
             ROOT/"results/engineering_benchmark_emt/matched_audit.json",
             ROOT/"results/engineering_domain_inputs.json", ROOT/"results/engineering_domain_audit.json",
             ROOT/"results/engineering_boundary_emt_inputs.json", ROOT/"results/engineering_boundary_emt/audit.json")},
-        scope="Local control, same-service OPF and volt-var-released OPF under identical hardware; carrier-domain and DC-boundary validations use the legacy fixture limits. Periodic frozen-slow-quantity carrier bounds and fixed-POC EMT; no global optimality, regional conformity, feeder/controller dynamic or all-time transient certificate.")
+        scope="Local control, same-service OPF and volt-var-released OPF under identical hardware; carrier-domain and DC-boundary validations use the declared CSIRO limits (the boundary narrows the DC band so its bound binds). Periodic frozen-slow-quantity carrier bounds and fixed-POC EMT; no global optimality, regional conformity, feeder/controller dynamic or all-time transient certificate.")
     artifacts["current_summary.json"] = summary
     for name, value in artifacts.items():
         encoded = json.dumps(value, indent=2, sort_keys=True, allow_nan=False)+"\n"

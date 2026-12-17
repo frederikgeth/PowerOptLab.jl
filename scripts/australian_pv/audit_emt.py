@@ -134,7 +134,7 @@ def audit(input_path, folder, report_expectation_failures=False):
                     else:
                         require(compensation == 0., "undeclared DC loss compensation")
                         if mode == "averaged":
-                            averaged_losses[ident, mesh] = filter_loss
+                            averaged_losses[ident, n] = filter_loss
                     source = c["p_dc_W"]+compensation
                     net = window*(source-c["mean_converter_loss_W"]-r["p_grid_mean_W"]-filter_loss)
                     close(net, r["window_net_energy_J"], 1e-6)
