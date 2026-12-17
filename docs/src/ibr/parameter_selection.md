@@ -154,7 +154,7 @@ need the same check, since the conservative carrier envelope adds to
 ``\sqrt2\,I_{max}``. With an LCL filter, `pwm_current_envelope=true` bounds the
 converter-arm ripple (exact lossless enclosure plus a damped-LCL deviation) and,
 separately, the much smaller grid-arm ripple. For the CSIRO example at 900 V:
-2.25 A converter peak (three-leg) and 2.76 A (four-leg), against 0.24 A and
+2.23 A converter peak (three-leg) and 2.74 A (four-leg), against 0.24 A and
 0.30 A on the grid arm. With the 25 A module rating, 1.1 pu
 (``\sqrt2\cdot15.94=22.5`` A) fits the three-leg bridge but leaves the
 four-leg bridge 0.3 A short.

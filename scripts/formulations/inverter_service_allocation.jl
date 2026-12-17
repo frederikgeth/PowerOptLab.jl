@@ -11,7 +11,7 @@ function service_allocation_reference(output::Union{Nothing,AbstractString}=noth
     options=("tol"=>1e-9,"max_iter"=>1000,"mu_strategy"=>"adaptive","nlp_scaling_method"=>"none")
     a=cis(2pi/3);v=253 .* [1,a^2,a]
     synthetic=AdvancedInverter(id="synthetic",bus="poc",phase_terminals=["a","b","c"],neutral=nothing,
-        topology=:THREE_LEG,s_max=6000.,i_max=10.,v_dc=620.,c_dc=300e-6,m_max=.96,
+        topology=:THREE_LEG,s_max=6000.,i_max=10.,v_dc=620.,c_dc=300e-6,m_max=.96,modulation=:svm,
         r_filter=.13225,x_filter=1.3225,p_loss_fixed=20.,c_loss=.01,dv2_max=7.5,i_cap_max=1.)
     request=InverterControlRequest(p_available=5000.,p_rated=4800.,q_scale=6000.)
     cases=NamedTuple[]
@@ -55,14 +55,14 @@ function service_allocation_reference(output::Union{Nothing,AbstractString}=noth
     for mode in aus.TERMINAL_MODES
         controlled=ControlledDevice(plant,aus.controller(mode;settings=aus.TERMINAL_CONTROL_SETTINGS,
             design=(kappa=0.,phi2=0.)))
-        request=InverterControlRequest(p_available=5000.,p_rated=6000.,q_scale=6000.)
+        request=InverterControlRequest(p_available=aus.pv_peak_W(),p_rated=aus.HARDWARE.s_max,q_scale=aus.HARDWARE.s_max)
         r=evaluate_voltage_aware(controlled,InverterControlMeasurement(unbalanced),request;
             grid_voltage=unbalanced,solver_options=options)
         record("australian_fixed_boundary_"*mode,r;measurement=unbalanced,grid=unbalanced)
     end
     controlled=ControlledDevice(plant,aus.controller("mean_vv_vw";
         settings=aus.TERMINAL_CONTROL_SETTINGS,design=(kappa=0.,phi2=0.)))
-    night=InverterControlRequest(p_available=0.,p_rated=6000.,q_scale=6000.)
+    night=InverterControlRequest(p_available=0.,p_rated=aus.HARDWARE.s_max,q_scale=aus.HARDWARE.s_max)
     r=evaluate_voltage_aware(controlled,InverterControlMeasurement(unbalanced),night;
         grid_voltage=unbalanced,solver_options=options)
     record("australian_fixed_boundary_energized_zero_PV",r;measurement=unbalanced,grid=unbalanced)

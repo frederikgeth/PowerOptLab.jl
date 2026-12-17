@@ -75,7 +75,7 @@ volt-var extremes. The limiting quantity must be apparent power, phase current
 or the manufacturer's module peak rating, never a study budget. The three-leg
 plant reaches 10 kVA at every corner. At 207 V with +44 % Q, the 25 A module
 holds the four-leg plant to 9.96 kVA (99.6 %): 1.1 pu fundamental (22.5 A peak)
-plus the 2.8 A LCL carrier bound at 900 V just exceeds 25 A. The capacitor
+plus the 2.7 A LCL carrier bound at 900 V just exceeds 25 A. The capacitor
 current at rated unity PF (11.4 A modelled) is above the Kolar & Round (2006)
 estimate of about 0.63 × 14.5 A = 9.1 A, as expected of a conservative bound.
 

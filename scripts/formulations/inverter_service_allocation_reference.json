@@ -4,57 +4,64 @@
     "source_sha256": {
         "src/formulations/experiments.jl": "aa8d24ef1b6b283c56ab7c32107d6e1be7afd4dd212494fd893ac4fea81de75d",
         "src/interfaces.jl": "e940c50d72678d8597b112a2bc8abad7c2aae0314e8871c7bf8132b856ab1786",
-        "src/problems/bilevel.jl": "bd6956207345b46b2f21b3c3c9e2aa06095e8a15fea15e0781470217d552a207",
-        "src/components/inverter_operating_constraints.jl": "00c4f5240ff3c70f808be20c9c1444b968adad50fe449e6af5035400edfecaf1",
+        "src/components/inverter_pwm_allocation.jl": "f1eaeaa1e5a46afded52c5323adf0f74be560d816a7a2113e381332d1f64814e",
+        "src/problems/bilevel.jl": "8ccb662d19c083e47031f0b95d0ed6577817f05e5aef39032068c3b53bb2e23c",
+        "src/components/inverter_operating_constraints.jl": "8375ad59b869019a3467364ef8898c7b901a9f0057c98483dfcb22f8472de056",
         "src/problems/state_estimation_patterns.jl": "196e073470c207b4b991f0924cbc86d7f4ecfc7ae9f922f3b06a36092b8eec07",
         "scripts/australian_pv/audit.jl": "4cf28ca4836fe4580df5d43b593750f5fb6f1df7a3773d2ffb28b50d5b9ca030",
         "src/problems/operating_envelope.jl": "62b293c4870ed3f94d7cce67c2a2b79381b873d5cf1718bcd760534930f0a72e",
         "src/components/generalized_generator.jl": "19e87be2a42f03a37e36a7c2c5fe61494312d32148724393305de83cbb3e9470",
         "src/problems/inverter_control_experiments.jl": "2208b92c43f7e88df036ab879a64cf7d0078b9a0eabe41dcde8df5a2c022e147",
-        "src/problems/state_estimation.jl": "46e9087b01d54f1ddc55902baa333104822ef314c07a9f58e2abb27801be22a7",
+        "src/problems/state_estimation.jl": "c8b22af7e0b5f038824755d477e289d5feb1cd90015fe1f57295e0e0f3b3bb16",
+        "src/components/inverter_switching_envelope.jl": "4fd2fdf0c6b7a9fa2748f50c104622e1da758d68cf8e33e987cc80dd927c2043",
         "src/formulations/hull_bounds.jl": "84ee2f82ee0c80463f8babfdf99b465b56e133bc274410461d38deb80d843e89",
-        "src/components/inverter_pcc_control.jl": "f28efff574a3541b30ddcbe72cad264070e2d62ace1561733993876997bb4b8d",
+        "src/deprecated.jl": "830a1467e162cedb66f91093eb4b8696801222ea1d6af3f0fbf9f9241d17be46",
+        "src/components/inverter_pcc_control.jl": "879ff00593614f52d7f51af3e7e3396b3cfa7fff2462c6cf2313fd0221670d92",
         "src/problems/multiperiod.jl": "f23022abe0f5536d0c121c1ffceeec258dc9d09cd5d0004cb0134ea75d0ab6ba",
         "scripts/australian_pv/prepare.jl": "7d7596dc22eca47c17bdc831ba5db56bfffbe75159eec4065fd4275c4f589fe8",
         "src/algorithms/pade.jl": "c0d89a18564a94f08b11098689371b705f313ffd9aecc71e3537422d2b772c29",
         "src/components/generator_data.jl": "3caa922fc4941205fef9e17f48b8cb8b5d834d84f155509cbc84ce77deea6af8",
-        "src/algorithms/operability_continuation.jl": "a27fc6f1a7d6741858e3f38482a165f5628e72944d5c3ab26018861fc0f245e5",
+        "src/algorithms/operability_continuation.jl": "dfbd1590e17a919f105cad1a7f8bd4278c0c91952929f5050436195ba793159c",
         "src/contracts.jl": "9d09adcd53e2e27fa4eedcd7976d95c391f2eb5b3bd3861d3ad054a23de7c95b",
-        "src/problems/operability.jl": "946802878ef44899c80c124474349fe13f7988fdd10b672c22fb261a6613e35f",
-        "scripts/formulations/inverter_service_allocation.jl": "d6b4a5e0155304c2e9a2f9ec795d13c5ebc4e69bd2abf52b7b2c74214ffbe5f7",
-        "src/problems/state_estimation_support.jl": "ee6226399e097fa6c4fa88c731377a27f1f8c908421baeee21c9c95a4d2b6bc9",
-        "src/algorithms/helm.jl": "601a68fb0148ba3f43dd8fbca99764b5c330ae23131bcd808db646462fde2dfb",
+        "src/problems/operability.jl": "0c7912033fb6e31b69c4671f2ae8a86e94c640c57e4ca6ba845a6243c196858d",
+        "scripts/formulations/inverter_service_allocation.jl": "5a3638916c7194d661413fb07880ecaca095c51255b3d0f42a3b690c195a6f86",
+        "src/problems/state_estimation_support.jl": "79778517f9268ef65b7fb1313a2511272ec17fe2ec9ad67ee4badb144d897264",
+        "src/algorithms/helm.jl": "6b3c421ba4651041922f31798cb8dda665e100c318d73e32c3547cfab3cad48b",
         "src/formulations/selectors.jl": "5377fbd4669921dc792ec4d29c8c166efb931f8c9bfe658f38b92a29548a08eb",
-        "src/problems/closed_loop_evidence.jl": "88e744648e7f1fb0df0d2e926089e604ad48957d6bb89a160a6ac6cac1814d97",
-        "src/io/kron_reduction.jl": "09134072501eba3434c2a08a0d8e3daaf14eec1e485ad106d304b5b4b726a830",
+        "src/problems/closed_loop_evidence.jl": "efa0c91c9cecef03e643ef56bddf51842391d28bc2dacb9665d550f6f7b5889c",
         "src/problems/inverter_control_sizing.jl": "a39390cb83cb6d9c31155be2c72686f9c6cf5e3c4fc80a1c79ab6a9fa8eb4647",
         "src/problems/state_estimation_injections.jl": "a5f04ef35308546b1673e23cf6a3e49874c2d12e764863264bc55378ae30c9ec",
         "src/components/battery_chemistry.jl": "71ecea656c1d432c0460c2edcbe69fa9a4a538131d3249e129e00ba1263f1188",
-        "src/PowerOptLab.jl": "8c113bd653760a635695ec3dedd4ecfc9c012e47b1a482c9ba1d6867f9e21c8e",
-        "src/components/inverter_feasibility.jl": "7bbceb6c135595ee3d5b3be5f52b001cdad4d4e6b3eda799495eab80f64145d1",
+        "src/components/inverter_carrier_thermal.jl": "d9f70f2fd920425f147434fc68bc07a3ab94cc14a225fdb60aeef5a8ed2bac3f",
+        "src/PowerOptLab.jl": "f6da54d365649f804559f73f43d74cf0d3bc309689cece8d1232cab05e98c44c",
+        "src/components/inverter_feasibility.jl": "8f2247d42a68a281eb7845d3bc27cc55f6732635037149aaaca192177ea573cd",
         "src/formulations/jump.jl": "8d1480ed914a90b20302cd7b495fc470e18697dc15083897bf1d1f1808991e26",
+        "src/problems/voltage_aware_inverter_fleet.jl": "f2d49d61517334ce612de84860c7bf53be4c97e3194527c9ab97f7ca7fc1837e",
         "src/components/devices.jl": "295ee2aed266b01165ccc0c1ea0238e7d22ed41d4a0fb5f77420d2d1792fe793",
         "src/formulations/cases.jl": "eb901e45c2db22d0d331292019446b2767673000a454a5262d6bce41a135b7fc",
         "src/formulations/control_intent.jl": "9429c437e8dea0ce4f50b227b7c5187395d28b404d127d0103a43805834b0664",
-        "src/problems/constrained_state_estimation.jl": "c2ed0c2541dfc9846244033e0c189d9a3b24f0da6bb569eb05c9298232d0ce08",
-        "src/components/advanced_inverter.jl": "fa151406d0484d838c56312451a0791d277c1e321cdf0c5f204e780759cd4382",
-        "src/formulations/error_tools.jl": "d4aebb519ea2c5f5aaac97a5f790a678fadff57158522a46eedb1c061fb135be",
+        "src/problems/constrained_state_estimation.jl": "8504e43e43dddf7e6c1a79e34bce2d7f28035ee8d8f776cec002c16adb752413",
+        "src/components/advanced_inverter.jl": "aa8a91953114a01fa0a3cc4f1706d4cddd32b7ce13f4b880d86d12091b66a43f",
+        "src/formulations/error_tools.jl": "a4e6292df32cbaea08e25fecfa54f2e76a92b87c935ca8dca1ac05ed6ff4c1ff",
         "src/problems/generator_opf.jl": "b0540ace7f36b5c5fb5067b7a1efbc6af4db42e1623d5af403307060f6a782fb",
         "src/formulations/primitives.jl": "d919b895117a6e1ae3e68c7bb1723dd57ba852bad679e96219d3ebb164040506",
         "src/formulations/relations.jl": "d0846f193d6705ee59a83729cf0e8eb928294dcab0f9136e70a87070951f4d8c",
-        "src/upstream.jl": "313bf70a703b43b2134aef1f9f96c30bda4bc301e17b9f5f990244105d57b238",
-        "src/components/inverter_service_allocation.jl": "3cb20a9fa9f4bf3cd75633f51d4968b3b10908404bb3a03e1a17cb660b5dd36f",
+        "src/upstream.jl": "5a572a22e30cde54cd65e8cdeceddd6b5f0b2e46e0032d07a6819c139b93a61d",
+        "src/components/inverter_phase_allocation.jl": "9dc9e52fbe424c2b6e3fc1221f1147a15e7000ec5d70e4e550c04465b0a73f57",
+        "src/components/inverter_service_allocation.jl": "af409930f2257697d3f7db8155cb0343f06717de9dbb57cabbf2f52655639058",
         "src/components/ivq_battery.jl": "2e3f74858ef64f95ce8b7ed125f1e19db739bb7843edbb35e9f3e3dfaa649c95",
-        "src/problems/inverter_control_study.jl": "3c10d89ec926f4b4700f1e18d2d23da47c03b91819f0455994943c3d75441cc4",
-        "scripts/australian_pv/run.jl": "176dd9c5615ecb0a0e75885cd17ecb75eefc1e24608db5ad6448dec7460ec9ab",
+        "src/problems/inverter_control_study.jl": "b89a884b42f7f34e6ce47244341b1aae4fba85ce8094aafc216cb16bef950a23",
+        "scripts/australian_pv/run.jl": "c8a2bffca9bfcce52a9dd8b03e048dfdd6efea6b81f01e74630d041bf0c33c49",
         "src/problems/parameter_estimation.jl": "61c0cd98dd1c1dfe21be96000354d748cde3ad5ccb9c77e1da3a11848a032365",
         "src/problems/inverse_carson.jl": "4fb49831f9ddc6339bec733c4399e3a979ed75ee9dae7ddde88296c820058d51",
         "scripts/enwl_advanced_ibr/common.jl": "22fc5aed51e469e8d314c39980fcc6fd8b4a02c7f664dfb2310f5944e37f3054",
-        "src/components/inverter_current_projection.jl": "a8da54e2d743fa8c09923d0a204f67749092c88a0950d94b2084c5b865a25091",
-        "src/problems/ipopt_state_estimation.jl": "3b7a42d19f65e9f9ebfe66d629d5d128b2bfcff4b6189d7abc422db1cf005464",
+        "src/components/inverter_current_projection.jl": "3111f4a25cfa0566d36d23893a6921b79fe6dd118a5ad50c807da72b6086f469",
+        "src/components/inverter_solver_continuation.jl": "31312f8717322d44379506b0919019a3571c826f0ee03ce83275d1ea46defdf1",
+        "src/problems/ipopt_state_estimation.jl": "629fe0c90e6a69f0c24b71a0dde8d0b857fa9b5fa29bd0356d28e3601eef1b4b",
         "src/components/evse.jl": "dfafe56bccafa827a7c80088a57a20cc25493c389f811a6db4a80fce8333d047",
-        "src/problems/state_estimation_measurements.jl": "bbf861c3106fe812f8f52c296588f2d8a2e4884c3dacb079739fa64667da958b",
-        "src/components/inverter_controls.jl": "7a8d2b3c1331ac5acf3f4f966f64f62f564d604e373af675be41144bbfd1ad40"
+        "src/problems/state_estimation_measurements.jl": "63da160b4770de3690c589779493b1bd3700f0617fd00b04a23b8b2730191364",
+        "src/components/inverter_controls.jl": "f910e7850d12359eb34052f9140a636a4125118c97b5d1e8f70037cd9bbdc820",
+        "src/components/inverter_dc_energy.jl": "2ce25cbd1f8a3eaad623ab4df5fa102049c33fc4e7c95a35ed0457cc0f166c2b"
     },
     "solver_options": {
         "tol": 1.0e-9,
@@ -63,8 +70,8 @@
         "mu_strategy": "adaptive"
     },
     "s_base_VA": 100000,
-    "Project_sha256": "2724f9784cf88c1b37a76368436c396b5d7ba9a05d19bb28a73bbbabc9eafb24",
-    "Manifest_sha256": "b61f2440eecd083978dd5bffb99893c75454a70aa2438d97e2b9b45aa0117e07",
+    "Project_sha256": "83ace552995ed4135fd5b842c9de970e95d03968170215bd559d08334749aa1a",
+    "Manifest_sha256": "6607d2d1c22bd07ee661404eb2dad170b46b460a126509d2c3e0080789b0def6",
     "australian_hardware": {
         "i_zero_max": null,
         "phase_terminals": [
@@ -72,106 +79,21 @@
             "b",
             "c"
         ],
-        "c_filter_mid": 0,
+        "dc_energy_model": "linearized",
+        "c_filter_mid": 9.945e-6,
         "power_limit_location": "poc",
         "f_sw": null,
         "i_positive_max": null,
         "v_int_max": null,
         "c_dc_upper": null,
         "topology": "THREE_LEG",
-        "a_loss": 2,
-        "i_cap_max": 1,
+        "a_loss": 4,
+        "i_grid_peak_max": null,
+        "i_cap_max": null,
         "neutral": null,
         "i_negative_max": null,
         "n_samples": 36,
-        "v_mid_mean_max": null,
-        "pwm_strategy": "NONE",
-        "i_cap_lower_max": null,
-        "x_filter_grid_neutral": 0,
-        "i_grid_max": null,
-        "bus": "poc",
-        "grid_forming": false,
-        "b_filter_shunt": 0,
-        "q_mid_balance_max": null,
-        "r_filter_neutral": 0,
-        "x_filter_grid_matrix": null,
-        "esr_dc_upper": 0,
-        "p_loss_fixed": 15,
-        "pwm_dc_source_l": 0,
-        "r_filter_grid_matrix": null,
-        "i_sw": 0,
-        "r_filter": 0.13225000000000003,
-        "pwm_ac_ripple": false,
-        "pwm_ac_harmonics": 64,
-        "f": 50,
-        "x_filter": 1.3225000000000002,
-        "dv_mid_max": null,
-        "esr_dc_lower": 0,
-        "dv2_max": 7.5,
-        "pwm_current_factor": 0,
-        "x_filter_matrix": null,
-        "pwm_dc_source_r": null,
-        "x_filter_grid": 0,
-        "cap_thermal_weights": [
-            1,
-            1,
-            1
-        ],
-        "id": "australian_reference",
-        "r_filter_grid": 0,
-        "c_loss": 0.3,
-        "r_filter_grid_neutral": 0,
-        "c_dc": 0.0003,
-        "x_filter_neutral": 0,
-        "pwm_fundamental_samples": 360,
-        "i_cap_upper_max": null,
-        "r_filter_matrix": null,
-        "pwm_ac_neutral_reserve": 0,
-        "modulation_max": null,
-        "v_int_min": null,
-        "s_max": 6000,
-        "m_max": 0.96,
-        "dc_source_r": null,
-        "pwm_carrier_samples": 256,
-        "pwm_ac_grid_reserve": [
-            0,
-            0,
-            0
-        ],
-        "In_max": null,
-        "c_dc_lower": null,
-        "esr_dc": 0,
-        "pwm_ac_converter_reserve": [
-            0,
-            0,
-            0
-        ],
-        "r_filter_damping": 0,
-        "p_ripple_max": null,
-        "v_dc": 750,
-        "i_max": 10,
-        "pwm_dc_harmonics": 64,
-        "dc_source_l": 0
-    },
-    "synthetic_hardware": {
-        "i_zero_max": null,
-        "phase_terminals": [
-            "a",
-            "b",
-            "c"
-        ],
-        "c_filter_mid": 0,
-        "power_limit_location": "converter",
-        "f_sw": null,
-        "i_positive_max": null,
-        "v_int_max": null,
-        "c_dc_upper": null,
-        "topology": "THREE_LEG",
-        "a_loss": 0,
-        "i_cap_max": 1,
-        "neutral": null,
-        "i_negative_max": null,
-        "n_samples": 36,
+        "v_dc_min": null,
         "v_mid_mean_max": null,
         "pwm_strategy": "NONE",
         "i_cap_lower_max": null,
@@ -188,8 +110,110 @@
         "pwm_dc_source_l": 0,
         "r_filter_grid_matrix": null,
         "i_sw": 0,
-        "r_filter": 0.13225,
+        "midpoint_mean_model": "balanced",
         "pwm_ac_ripple": false,
+        "r_filter": 0.155,
+        "pwm_dc_voltage_envelope": false,
+        "pwm_ac_harmonics": 64,
+        "f": 50,
+        "x_filter": 1.3621945745965343,
+        "dv_mid_max": null,
+        "esr_dc_lower": 0,
+        "dv2_max": 50,
+        "pwm_current_factor": 0,
+        "x_filter_matrix": null,
+        "pwm_dc_source_r": null,
+        "x_filter_grid": 0.43982297150257105,
+        "cap_thermal_weights": [
+            1,
+            1,
+            1
+        ],
+        "id": "australian_reference",
+        "r_filter_grid": 0.05,
+        "c_loss": 0.07,
+        "pwm_current_envelope": false,
+        "r_filter_grid_neutral": 0,
+        "single_phase_bridge": "full_bridge",
+        "v_dc_max": null,
+        "c_dc": 4.0e-5,
+        "x_filter_neutral": 0,
+        "pwm_fundamental_samples": 360,
+        "i_cap_upper_max": null,
+        "r_filter_matrix": null,
+        "pwm_ac_neutral_reserve": 0,
+        "modulation_max": null,
+        "v_int_min": null,
+        "s_max": 10000,
+        "m_max": 0.9888,
+        "dc_source_r": null,
+        "pwm_carrier_samples": 256,
+        "pwm_ac_grid_reserve": [
+            0,
+            0,
+            0
+        ],
+        "c_filter_star": "floating",
+        "modulation": "sinusoidal",
+        "In_max": null,
+        "In_peak_max": null,
+        "i_peak_max": null,
+        "c_dc_lower": null,
+        "esr_dc": 0,
+        "pwm_ac_converter_reserve": [
+            0,
+            0,
+            0
+        ],
+        "r_filter_damping": 3.49,
+        "p_ripple_max": null,
+        "v_dc": 850,
+        "i_max": 15.942028985507248,
+        "pwm_dc_harmonics": 64,
+        "dc_source_l": 0
+    },
+    "synthetic_hardware": {
+        "i_zero_max": null,
+        "phase_terminals": [
+            "a",
+            "b",
+            "c"
+        ],
+        "dc_energy_model": "linearized",
+        "c_filter_mid": 0,
+        "power_limit_location": "converter",
+        "f_sw": null,
+        "i_positive_max": null,
+        "v_int_max": null,
+        "c_dc_upper": null,
+        "topology": "THREE_LEG",
+        "a_loss": 0,
+        "i_grid_peak_max": null,
+        "i_cap_max": 1,
+        "neutral": null,
+        "i_negative_max": null,
+        "n_samples": 36,
+        "v_dc_min": null,
+        "v_mid_mean_max": null,
+        "pwm_strategy": "NONE",
+        "i_cap_lower_max": null,
+        "x_filter_grid_neutral": 0,
+        "i_grid_max": null,
+        "bus": "poc",
+        "grid_forming": false,
+        "b_filter_shunt": 0,
+        "q_mid_balance_max": null,
+        "r_filter_neutral": 0,
+        "x_filter_grid_matrix": null,
+        "esr_dc_upper": 0,
+        "p_loss_fixed": 20,
+        "pwm_dc_source_l": 0,
+        "r_filter_grid_matrix": null,
+        "i_sw": 0,
+        "midpoint_mean_model": "balanced",
+        "pwm_ac_ripple": false,
+        "r_filter": 0.13225,
+        "pwm_dc_voltage_envelope": false,
         "pwm_ac_harmonics": 64,
         "f": 50,
         "x_filter": 1.3225,
@@ -208,7 +232,10 @@
         "id": "synthetic",
         "r_filter_grid": 0,
         "c_loss": 0.01,
+        "pwm_current_envelope": false,
         "r_filter_grid_neutral": 0,
+        "single_phase_bridge": "full_bridge",
+        "v_dc_max": null,
         "c_dc": 0.0003,
         "x_filter_neutral": 0,
         "pwm_fundamental_samples": 360,
@@ -226,7 +253,11 @@
             0,
             0
         ],
+        "c_filter_star": "neutral",
+        "modulation": "svm",
         "In_max": null,
+        "In_peak_max": null,
+        "i_peak_max": null,
         "c_dc_lower": null,
         "esr_dc": 0,
         "pwm_ac_converter_reserve": [
@@ -2009,7 +2040,7 @@
             "expected_publishable": true,
             "accepted": true,
             "reactive_mode": "within_request",
-            "reactive_request_var": -2601.258683102031,
+            "reactive_request_var": -4335.431138503384,
             "negative_scale": 1,
             "plant_feasibility": "feasible",
             "policy_feasibility": "feasible",
@@ -2043,16 +2074,16 @@
             ],
             "current_command_A": [
                 {
-                    "real": 6.419841402247787,
-                    "imag": 3.42721829127275
+                    "real": 10.575822159556356,
+                    "imag": 6.496440005597296
                 },
                 {
-                    "real": -0.24186259656699624,
-                    "imag": -7.273354888250072
+                    "real": 0.3381709992306017,
+                    "imag": -12.407150658880855
                 },
                 {
-                    "real": -6.17797880568079,
-                    "imag": 3.8461365969773222
+                    "real": -10.913993158786957,
+                    "imag": 5.91071065328356
                 }
             ],
             "plant_diagnostic": null,
@@ -2064,43 +2095,43 @@
                     "optimal": true,
                     "accepted": true,
                     "raw_solver_status": "Solve_Succeeded",
-                    "p_poc_W": 2140.199606608635,
-                    "q_poc_var": -2601.258683076018,
-                    "p_dc_W": 2207.3702454636878,
+                    "p_poc_W": 3214.3479080857314,
+                    "q_poc_var": -4335.431138459981,
+                    "p_dc_W": 3382.0108298264963,
                     "physical_checked": true,
                     "physical_passed": true,
                     "physical_checks": [
                         {
                             "name": "converter_current_1",
                             "unit": "A",
-                            "value": 4.438117258465714,
+                            "value": 7.755007991613615,
                             "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
                             "passed": true
                         },
                         {
                             "name": "converter_current_2",
                             "unit": "A",
-                            "value": 4.438117258465714,
+                            "value": 7.755007991613616,
                             "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
                             "passed": true
                         },
                         {
                             "name": "converter_current_3",
                             "unit": "A",
-                            "value": 4.438117258465714,
+                            "value": 7.755007991613616,
                             "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
                             "passed": true
                         },
                         {
                             "name": "three_leg_zero_current",
                             "unit": "A",
-                            "value": 5.551115123125783e-16,
+                            "value": 1.047382306668854e-15,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2109,7 +2140,7 @@
                         {
                             "name": "converter_filter_kvl_1",
                             "unit": "V",
-                            "value": 5.329070518200751e-15,
+                            "value": 1.0658141036401503e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2118,7 +2149,7 @@
                         {
                             "name": "converter_filter_kvl_2",
                             "unit": "V",
-                            "value": 7.444291678311382e-15,
+                            "value": 3.536021118114686e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2127,7 +2158,7 @@
                         {
                             "name": "converter_filter_kvl_3",
                             "unit": "V",
-                            "value": 8.021313332746002e-15,
+                            "value": 1.906999940500488e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2136,7 +2167,7 @@
                         {
                             "name": "grid_filter_kvl_1",
                             "unit": "V",
-                            "value": 0,
+                            "value": 2.4424906541753444e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2145,7 +2176,7 @@
                         {
                             "name": "grid_filter_kvl_2",
                             "unit": "V",
-                            "value": 0,
+                            "value": 1.4752604115188976e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2154,7 +2185,7 @@
                         {
                             "name": "grid_filter_kvl_3",
                             "unit": "V",
-                            "value": 0,
+                            "value": 6.936895214610187e-15,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2163,7 +2194,7 @@
                         {
                             "name": "filter_kcl_1",
                             "unit": "A",
-                            "value": 0,
+                            "value": 1.10521491229934e-15,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2172,7 +2203,7 @@
                         {
                             "name": "filter_kcl_2",
                             "unit": "A",
-                            "value": 0,
+                            "value": 1.5423711185402538e-15,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2181,7 +2212,7 @@
                         {
                             "name": "filter_kcl_3",
                             "unit": "A",
-                            "value": 0,
+                            "value": 1.0007415106216803e-15,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2190,43 +2221,34 @@
                         {
                             "name": "poc_apparent_power",
                             "unit": "VA",
-                            "value": 3368.530999175477,
+                            "value": 5397.035818904996,
                             "lower": null,
-                            "upper": 6000,
-                            "tolerance": 0.01006,
+                            "upper": 10000,
+                            "tolerance": 0.0101,
                             "passed": true
                         },
                         {
                             "name": "dc_voltage_ripple",
                             "unit": "V",
-                            "value": 0.2382748264342536,
+                            "value": 2.759062992928893,
                             "lower": null,
-                            "upper": 7.5,
-                            "tolerance": 1.0075000000000001e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "capacitor_current",
-                            "unit": "A",
-                            "value": 0.03175881482872174,
-                            "lower": null,
-                            "upper": 1,
-                            "tolerance": 1.001e-5,
+                            "upper": 50,
+                            "tolerance": 1.0500000000000001e-5,
                             "passed": true
                         },
                         {
                             "name": "dc_source_power_max",
                             "unit": "VA",
-                            "value": 2207.3702455236876,
+                            "value": 3382.0108300178003,
                             "lower": null,
-                            "upper": 5000,
-                            "tolerance": 0.01005,
+                            "upper": 8333.333333333334,
+                            "tolerance": 0.010083333333333333,
                             "passed": true
                         },
                         {
                             "name": "dc_source_power_min",
                             "unit": "VA",
-                            "value": 2207.3702455236876,
+                            "value": 3382.0108300178003,
                             "lower": 0,
                             "upper": null,
                             "tolerance": 0.01,
@@ -2244,7 +2266,7 @@
                         {
                             "name": "reported_q_conv_residual",
                             "unit": "VA",
-                            "value": 4.547473508864641e-13,
+                            "value": 0,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -2262,7 +2284,7 @@
                         {
                             "name": "reported_q_poc_residual",
                             "unit": "VA",
-                            "value": 4.547473508864641e-13,
+                            "value": 9.094947017729282e-13,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -2271,7 +2293,7 @@
                         {
                             "name": "reported_p_dc_residual",
                             "unit": "VA",
-                            "value": 5.999982022331096e-8,
+                            "value": 1.913040250656195e-7,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -2280,7 +2302,7 @@
                         {
                             "name": "reported_dc_ripple_residual",
                             "unit": "V",
-                            "value": 1.8300272075286108e-15,
+                            "value": 1.563957110745336e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2307,7 +2329,7 @@
                         {
                             "name": "continuous_rail_headroom",
                             "unit": "V",
-                            "value": 104.01373642274058,
+                            "value": 73.86184430320331,
                             "lower": 0,
                             "upper": null,
                             "tolerance": 1.0e-5,
@@ -2352,7 +2374,7 @@
                         {
                             "name": "service_negative_sequence",
                             "unit": "A",
-                            "value": 1.184815992988891e-16,
+                            "value": 3.746717146038985e-16,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2361,19 +2383,19 @@
                         {
                             "name": "service_reactive_ray",
                             "unit": "VA",
-                            "value": -2601.2586830760183,
-                            "lower": -2601.258683102031,
+                            "value": -4335.4311384599805,
+                            "lower": -4335.431138503384,
                             "upper": 0,
-                            "tolerance": 0.01002601258683102,
+                            "tolerance": 0.010043354311385033,
                             "passed": true
                         },
                         {
                             "name": "service_volt_watt",
                             "unit": "VA",
-                            "value": 2140.199606608635,
+                            "value": 3214.3479080857314,
                             "lower": null,
-                            "upper": 5995.684515078749,
-                            "tolerance": 0.010059956845150788,
+                            "upper": 9992.80752513125,
+                            "tolerance": 0.010099928075251313,
                             "passed": true
                         }
                     ]
@@ -2385,43 +2407,43 @@
                     "optimal": true,
                     "accepted": true,
                     "raw_solver_status": "Solve_Succeeded",
-                    "p_poc_W": 4872.65962430607,
-                    "q_poc_var": -2601.2586830760183,
-                    "p_dc_W": 4999.999999938283,
+                    "p_poc_W": 8032.271994224713,
+                    "q_poc_var": -4335.431138459981,
+                    "p_dc_W": 8333.333333229699,
                     "physical_checked": true,
                     "physical_passed": true,
                     "physical_checks": [
                         {
                             "name": "converter_current_1",
                             "unit": "A",
-                            "value": 7.2773751343495645,
+                            "value": 12.411758420823709,
                             "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
                             "passed": true
                         },
                         {
                             "name": "converter_current_2",
                             "unit": "A",
-                            "value": 7.2773751343495645,
+                            "value": 12.411758420823709,
                             "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
                             "passed": true
                         },
                         {
                             "name": "converter_current_3",
                             "unit": "A",
-                            "value": 7.2773751343495645,
+                            "value": 12.411758420823709,
                             "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
                             "passed": true
                         },
                         {
                             "name": "three_leg_zero_current",
                             "unit": "A",
-                            "value": 8.881784197001252e-16,
+                            "value": 1.7763568394002505e-15,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2430,7 +2452,7 @@
                         {
                             "name": "converter_filter_kvl_1",
                             "unit": "V",
-                            "value": 1.4654943925052066e-14,
+                            "value": 4.707345624410664e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2439,7 +2461,7 @@
                         {
                             "name": "converter_filter_kvl_2",
                             "unit": "V",
-                            "value": 2.011802545442657e-14,
+                            "value": 2.9524418711792076e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2448,7 +2470,7 @@
                         {
                             "name": "converter_filter_kvl_3",
                             "unit": "V",
-                            "value": 1.1682163181672949e-14,
+                            "value": 4.30010460551607e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2457,7 +2479,7 @@
                         {
                             "name": "grid_filter_kvl_1",
                             "unit": "V",
-                            "value": 0,
+                            "value": 2.377536839667119e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2466,7 +2488,7 @@
                         {
                             "name": "grid_filter_kvl_2",
                             "unit": "V",
-                            "value": 0,
+                            "value": 2.2792854360404547e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2475,7 +2497,7 @@
                         {
                             "name": "grid_filter_kvl_3",
                             "unit": "V",
-                            "value": 0,
+                            "value": 2.2473722312241752e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2484,7 +2506,7 @@
                         {
                             "name": "filter_kcl_1",
                             "unit": "A",
-                            "value": 0,
+                            "value": 2.467030512745531e-16,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2493,7 +2515,7 @@
                         {
                             "name": "filter_kcl_2",
                             "unit": "A",
-                            "value": 0,
+                            "value": 1.1102230246251565e-15,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2502,7 +2524,7 @@
                         {
                             "name": "filter_kcl_3",
                             "unit": "A",
-                            "value": 0,
+                            "value": 1.0235750533041806e-15,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2511,43 +2533,34 @@
                         {
                             "name": "poc_apparent_power",
                             "unit": "VA",
-                            "value": 5523.52772697132,
+                            "value": 9127.615052440317,
                             "lower": null,
-                            "upper": 6000,
-                            "tolerance": 0.01006,
+                            "upper": 10000,
+                            "tolerance": 0.0101,
                             "passed": true
                         },
                         {
                             "name": "dc_voltage_ripple",
                             "unit": "V",
-                            "value": 0.3907096626900678,
+                            "value": 4.415833403795497,
                             "lower": null,
-                            "upper": 7.5,
-                            "tolerance": 1.0075000000000001e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "capacitor_current",
-                            "unit": "A",
-                            "value": 0.052076318824179374,
-                            "lower": null,
-                            "upper": 1,
-                            "tolerance": 1.001e-5,
+                            "upper": 50,
+                            "tolerance": 1.0500000000000001e-5,
                             "passed": true
                         },
                         {
                             "name": "dc_source_power_max",
                             "unit": "VA",
-                            "value": 4999.999999998282,
+                            "value": 8333.333333421,
                             "lower": null,
-                            "upper": 5000,
-                            "tolerance": 0.01005,
+                            "upper": 8333.333333333334,
+                            "tolerance": 0.010083333333333333,
                             "passed": true
                         },
                         {
                             "name": "dc_source_power_min",
                             "unit": "VA",
-                            "value": 4999.999999998282,
+                            "value": 8333.333333421,
                             "lower": 0,
                             "upper": null,
                             "tolerance": 0.01,
@@ -2556,7 +2569,7 @@
                         {
                             "name": "reported_p_conv_residual",
                             "unit": "VA",
-                            "value": 0,
+                            "value": 1.8189894035458565e-12,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -2565,7 +2578,7 @@
                         {
                             "name": "reported_q_conv_residual",
                             "unit": "VA",
-                            "value": 0,
+                            "value": 9.094947017729282e-13,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -2574,7 +2587,7 @@
                         {
                             "name": "reported_p_poc_residual",
                             "unit": "VA",
-                            "value": 0,
+                            "value": 9.094947017729282e-13,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -2583,7 +2596,7 @@
                         {
                             "name": "reported_q_poc_residual",
                             "unit": "VA",
-                            "value": 0,
+                            "value": 9.094947017729282e-13,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -2592,7 +2605,7 @@
                         {
                             "name": "reported_p_dc_residual",
                             "unit": "VA",
-                            "value": 5.999936547596008e-8,
+                            "value": 1.9130129658151418e-7,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -2601,7 +2614,7 @@
                         {
                             "name": "reported_dc_ripple_residual",
                             "unit": "V",
-                            "value": 1.1105821085248171e-15,
+                            "value": 3.32003356166816e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2628,7 +2641,7 @@
                         {
                             "name": "continuous_rail_headroom",
                             "unit": "V",
-                            "value": 102.56255327880938,
+                            "value": 70.03244169029756,
                             "lower": 0,
                             "upper": null,
                             "tolerance": 1.0e-5,
@@ -2673,7 +2686,7 @@
                         {
                             "name": "service_negative_sequence",
                             "unit": "A",
-                            "value": 4.1869132231567334e-16,
+                            "value": 4.440892098500626e-16,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2691,19 +2704,19 @@
                         {
                             "name": "service_reactive_ray",
                             "unit": "VA",
-                            "value": -2601.2586830760183,
-                            "lower": -2601.258683102031,
+                            "value": -4335.4311384599805,
+                            "lower": -4335.431138503384,
                             "upper": 0,
-                            "tolerance": 0.01002601258683102,
+                            "tolerance": 0.010043354311385033,
                             "passed": true
                         },
                         {
                             "name": "service_volt_watt",
                             "unit": "VA",
-                            "value": 4872.65962430607,
+                            "value": 8032.271994224712,
                             "lower": null,
-                            "upper": 5995.684515078749,
-                            "tolerance": 0.010059956845150788,
+                            "upper": 9992.80752513125,
+                            "tolerance": 0.010099928075251313,
                             "passed": true
                         }
                     ]
@@ -2715,7 +2728,7 @@
             "expected_publishable": true,
             "accepted": true,
             "reactive_mode": "within_request",
-            "reactive_request_var": -2854.888024653047,
+            "reactive_request_var": -4758.146707755078,
             "negative_scale": 1,
             "plant_feasibility": "feasible",
             "policy_feasibility": "feasible",
@@ -2749,16 +2762,16 @@
             ],
             "current_command_A": [
                 {
-                    "real": 6.4145978359781495,
-                    "imag": 3.7613807966067148
+                    "real": 10.563444641624587,
+                    "imag": 7.0526111357727705
                 },
                 {
-                    "real": 0.05015240517928919,
-                    "imag": -7.43589507932112
+                    "real": 0.8260180857799485,
+                    "imag": -12.674516979003881
                 },
                 {
-                    "real": -6.4647502411574385,
-                    "imag": 3.6745142827144055
+                    "real": -11.389462727404533,
+                    "imag": 5.6219058432311115
                 }
             ],
             "plant_diagnostic": null,
@@ -2770,43 +2783,43 @@
                     "optimal": true,
                     "accepted": true,
                     "raw_solver_status": "Solve_Succeeded",
-                    "p_poc_W": 2103.192680031883,
-                    "q_poc_var": -2854.8880246244976,
-                    "p_dc_W": 2174.527407361603,
+                    "p_poc_W": 3151.5839660212423,
+                    "q_poc_var": -4758.146707707338,
+                    "p_dc_W": 3329.8982856432726,
                     "physical_checked": true,
                     "physical_passed": true,
                     "physical_checks": [
                         {
                             "name": "converter_current_1",
                             "unit": "A",
-                            "value": 4.671878997538475,
+                            "value": 8.184170222262107,
                             "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
                             "passed": true
                         },
                         {
                             "name": "converter_current_2",
                             "unit": "A",
-                            "value": 4.671878997538476,
+                            "value": 8.184170222262107,
                             "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
                             "passed": true
                         },
                         {
                             "name": "converter_current_3",
                             "unit": "A",
-                            "value": 4.671878997538476,
+                            "value": 8.184170222262107,
                             "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
                             "passed": true
                         },
                         {
                             "name": "three_leg_zero_current",
                             "unit": "A",
-                            "value": 1.1102230246251565e-15,
+                            "value": 6.522560269672795e-16,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2815,7 +2828,7 @@
                         {
                             "name": "converter_filter_kvl_1",
                             "unit": "V",
-                            "value": 7.32410687763558e-15,
+                            "value": 5.617333549722722e-15,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2824,7 +2837,7 @@
                         {
                             "name": "converter_filter_kvl_2",
                             "unit": "V",
-                            "value": 2.044740276336181e-14,
+                            "value": 8.881784197001252e-16,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2833,7 +2846,7 @@
                         {
                             "name": "converter_filter_kvl_3",
                             "unit": "V",
-                            "value": 1.92808376785191e-14,
+                            "value": 1.637720085286689e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2842,7 +2855,7 @@
                         {
                             "name": "grid_filter_kvl_1",
                             "unit": "V",
-                            "value": 0,
+                            "value": 1.6431300764452317e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2851,7 +2864,7 @@
                         {
                             "name": "grid_filter_kvl_2",
                             "unit": "V",
-                            "value": 0,
+                            "value": 2.0062808300161304e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2860,7 +2873,7 @@
                         {
                             "name": "grid_filter_kvl_3",
                             "unit": "V",
-                            "value": 0,
+                            "value": 7.17448075233818e-15,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2869,7 +2882,7 @@
                         {
                             "name": "filter_kcl_1",
                             "unit": "A",
-                            "value": 0,
+                            "value": 8.8164920776615475e-16,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2878,7 +2891,7 @@
                         {
                             "name": "filter_kcl_2",
                             "unit": "A",
-                            "value": 0,
+                            "value": 1.2325475812854657e-15,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2887,7 +2900,7 @@
                         {
                             "name": "filter_kcl_3",
                             "unit": "A",
-                            "value": 0,
+                            "value": 1.4432899320127035e-15,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -2896,43 +2909,34 @@
                         {
                             "name": "poc_apparent_power",
                             "unit": "VA",
-                            "value": 3545.9561591317033,
+                            "value": 5707.227136442737,
                             "lower": null,
-                            "upper": 6000,
-                            "tolerance": 0.01006,
+                            "upper": 10000,
+                            "tolerance": 0.0101,
                             "passed": true
                         },
                         {
                             "name": "dc_voltage_ripple",
                             "unit": "V",
-                            "value": 0.25082508920576585,
+                            "value": 2.911749570405764,
                             "lower": null,
-                            "upper": 7.5,
-                            "tolerance": 1.0075000000000001e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "capacitor_current",
-                            "unit": "A",
-                            "value": 0.03343159527883042,
-                            "lower": null,
-                            "upper": 1,
-                            "tolerance": 1.001e-5,
+                            "upper": 50,
+                            "tolerance": 1.0500000000000001e-5,
                             "passed": true
                         },
                         {
                             "name": "dc_source_power_max",
                             "unit": "VA",
-                            "value": 2174.527407421602,
+                            "value": 3329.8982858345767,
                             "lower": null,
-                            "upper": 5000,
-                            "tolerance": 0.01005,
+                            "upper": 8333.333333333334,
+                            "tolerance": 0.010083333333333333,
                             "passed": true
                         },
                         {
                             "name": "dc_source_power_min",
                             "unit": "VA",
-                            "value": 2174.527407421602,
+                            "value": 3329.8982858345767,
                             "lower": 0,
                             "upper": null,
                             "tolerance": 0.01,
@@ -2941,7 +2945,7 @@
                         {
                             "name": "reported_p_conv_residual",
                             "unit": "VA",
-                            "value": 4.547473508864641e-13,
+                            "value": 9.094947017729282e-13,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -2950,7 +2954,7 @@
                         {
                             "name": "reported_q_conv_residual",
                             "unit": "VA",
-                            "value": 4.547473508864641e-13,
+                            "value": 0,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -2968,7 +2972,7 @@
                         {
                             "name": "reported_q_poc_residual",
                             "unit": "VA",
-                            "value": 0,
+                            "value": 9.094947017729282e-13,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -2977,7 +2981,7 @@
                         {
                             "name": "reported_p_dc_residual",
                             "unit": "VA",
-                            "value": 5.999936547596008e-8,
+                            "value": 1.913040250656195e-7,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -2986,7 +2990,7 @@
                         {
                             "name": "reported_dc_ripple_residual",
                             "unit": "V",
-                            "value": 1.0638028178764803e-15,
+                            "value": 2.710399819191012e-15,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -3013,7 +3017,7 @@
                         {
                             "name": "continuous_rail_headroom",
                             "unit": "V",
-                            "value": 105.09539738453358,
+                            "value": 75.25921467997672,
                             "lower": 0,
                             "upper": null,
                             "tolerance": 1.0e-5,
@@ -3058,7 +3062,7 @@
                         {
                             "name": "service_negative_sequence",
                             "unit": "A",
-                            "value": 3.5351301838705644e-16,
+                            "value": 2.5758161150233584e-16,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -3067,19 +3071,19 @@
                         {
                             "name": "service_reactive_ray",
                             "unit": "VA",
-                            "value": -2854.8880246244976,
-                            "lower": -2854.888024653047,
+                            "value": -4758.1467077073385,
+                            "lower": -4758.146707755078,
                             "upper": 0,
-                            "tolerance": 0.01002854888024653,
+                            "tolerance": 0.01004758146707755,
                             "passed": true
                         },
                         {
                             "name": "service_volt_watt",
                             "unit": "VA",
-                            "value": 2103.192680031883,
+                            "value": 3151.5839660212423,
                             "lower": null,
-                            "upper": 5126.098201189552,
-                            "tolerance": 0.010051260982011897,
+                            "upper": 8543.497001982587,
+                            "tolerance": 0.010085434970019826,
                             "passed": true
                         }
                     ]
@@ -3091,37 +3095,1101 @@
                     "optimal": true,
                     "accepted": true,
                     "raw_solver_status": "Solve_Succeeded",
-                    "p_poc_W": 4868.679757507414,
-                    "q_poc_var": -2854.8880246244976,
-                    "p_dc_W": 4999.99999993828,
+                    "p_poc_W": 8022.937007866196,
+                    "q_poc_var": -4758.1467077073385,
+                    "p_dc_W": 8333.333333229744,
                     "physical_checked": true,
                     "physical_passed": true,
                     "physical_checks": [
                         {
                             "name": "converter_current_1",
                             "unit": "A",
-                            "value": 7.4360642072548915,
+                            "value": 12.701404903753494,
                             "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
                             "passed": true
                         },
                         {
                             "name": "converter_current_2",
                             "unit": "A",
-                            "value": 7.436064207254891,
+                            "value": 12.701404903753492,
                             "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
                             "passed": true
                         },
                         {
                             "name": "converter_current_3",
                             "unit": "A",
-                            "value": 7.4360642072548915,
+                            "value": 12.70140490375349,
                             "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "three_leg_zero_current",
+                            "unit": "A",
+                            "value": 1.9860273225978185e-15,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "converter_filter_kvl_1",
+                            "unit": "V",
+                            "value": 9.930136612989092e-15,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "converter_filter_kvl_2",
+                            "unit": "V",
+                            "value": 2.327235087482141e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "converter_filter_kvl_3",
+                            "unit": "V",
+                            "value": 1.2932072993408848e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "grid_filter_kvl_1",
+                            "unit": "V",
+                            "value": 4.5288390936029406e-15,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "grid_filter_kvl_2",
+                            "unit": "V",
+                            "value": 2.4242552967656972e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "grid_filter_kvl_3",
+                            "unit": "V",
+                            "value": 2.444104990540732e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "filter_kcl_1",
+                            "unit": "A",
+                            "value": 2.793855500020871e-15,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "filter_kcl_2",
+                            "unit": "A",
+                            "value": 9.50197851991224e-16,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "filter_kcl_3",
+                            "unit": "A",
+                            "value": 3.7238012298709097e-16,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "poc_apparent_power",
+                            "unit": "VA",
+                            "value": 9327.77992473317,
+                            "lower": null,
+                            "upper": 10000,
+                            "tolerance": 0.0101,
+                            "passed": true
+                        },
+                        {
+                            "name": "dc_voltage_ripple",
+                            "unit": "V",
+                            "value": 4.518883315923008,
+                            "lower": null,
+                            "upper": 50,
+                            "tolerance": 1.0500000000000001e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "dc_source_power_max",
+                            "unit": "VA",
+                            "value": 8333.333333421047,
+                            "lower": null,
+                            "upper": 8333.333333333334,
+                            "tolerance": 0.010083333333333333,
+                            "passed": true
+                        },
+                        {
+                            "name": "dc_source_power_min",
+                            "unit": "VA",
+                            "value": 8333.333333421047,
+                            "lower": 0,
+                            "upper": null,
+                            "tolerance": 0.01,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_p_conv_residual",
+                            "unit": "VA",
+                            "value": 1.8189894035458565e-12,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 0.01,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_q_conv_residual",
+                            "unit": "VA",
+                            "value": 0,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 0.01,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_p_poc_residual",
+                            "unit": "VA",
+                            "value": 1.8189894035458565e-12,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 0.01,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_q_poc_residual",
+                            "unit": "VA",
+                            "value": 9.094947017729282e-13,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 0.01,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_p_dc_residual",
+                            "unit": "VA",
+                            "value": 1.9130311557091773e-7,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 0.01,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_dc_ripple_residual",
+                            "unit": "V",
+                            "value": 6.822598262261509e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_midpoint_ripple_residual",
+                            "unit": "V",
+                            "value": 0,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_midpoint_mean_residual",
+                            "unit": "V",
+                            "value": 0,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "continuous_rail_headroom",
+                            "unit": "V",
+                            "value": 71.37463644486115,
+                            "lower": 0,
+                            "upper": null,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "projection_fixed_voltage_1",
+                            "unit": "V",
+                            "value": 2.842170943040401e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "projection_fixed_voltage_2",
+                            "unit": "V",
+                            "value": 8.987733679556355e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "projection_fixed_voltage_3",
+                            "unit": "V",
+                            "value": 1.0345658394727079e-13,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "projection_fixed_midpoint_charge",
+                            "unit": "C",
+                            "value": 0,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-9,
+                            "passed": true
+                        },
+                        {
+                            "name": "service_negative_sequence",
+                            "unit": "A",
+                            "value": 1.1842378929335002e-15,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "service_preserved_Q",
+                            "unit": "VA",
+                            "value": 9.094947017729282e-13,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 0.01,
+                            "passed": true
+                        },
+                        {
+                            "name": "service_reactive_ray",
+                            "unit": "VA",
+                            "value": -4758.146707707338,
+                            "lower": -4758.146707755078,
+                            "upper": 0,
+                            "tolerance": 0.01004758146707755,
+                            "passed": true
+                        },
+                        {
+                            "name": "service_volt_watt",
+                            "unit": "VA",
+                            "value": 8022.937007866194,
+                            "lower": null,
+                            "upper": 8543.497001982587,
+                            "tolerance": 0.010085434970019826,
+                            "passed": true
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "label": "australian_fixed_boundary_sequence_vv_vw",
+            "expected_publishable": true,
+            "accepted": true,
+            "reactive_mode": "within_request",
+            "reactive_request_var": -4333.333333333324,
+            "negative_scale": 1,
+            "plant_feasibility": "feasible",
+            "policy_feasibility": "feasible",
+            "sensed_voltage_V": [
+                {
+                    "real": 254.265,
+                    "imag": 2.1910442715746297
+                },
+                {
+                    "real": -129.0300000000001,
+                    "imag": -219.1044271574629
+                },
+                {
+                    "real": -125.23499999999994,
+                    "imag": 216.91338288588835
+                }
+            ],
+            "grid_voltage_V": [
+                {
+                    "real": 254.265,
+                    "imag": 2.1910442715746297
+                },
+                {
+                    "real": -129.0300000000001,
+                    "imag": -219.1044271574629
+                },
+                {
+                    "real": -125.23499999999994,
+                    "imag": 216.91338288588835
+                }
+            ],
+            "current_command_A": [
+                {
+                    "real": 10.57588127752761,
+                    "imag": 6.493679901819692
+                },
+                {
+                    "real": 0.33575112025648735,
+                    "imag": -12.405821804656977
+                },
+                {
+                    "real": -10.911632397784096,
+                    "imag": 5.912141902837287
+                }
+            ],
+            "plant_diagnostic": null,
+            "stages": [
+                {
+                    "name": "reactive_tracking",
+                    "termination": "LOCALLY_SOLVED",
+                    "primal": "FEASIBLE_POINT",
+                    "optimal": true,
+                    "accepted": true,
+                    "raw_solver_status": "Solve_Succeeded",
+                    "p_poc_W": 3205.629798584892,
+                    "q_poc_var": -4333.3333332899365,
+                    "p_dc_W": 3373.08080302053,
+                    "physical_checked": true,
+                    "physical_passed": true,
+                    "physical_checks": [
+                        {
+                            "name": "converter_current_1",
+                            "unit": "A",
+                            "value": 7.746432326248919,
+                            "lower": null,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "converter_current_2",
+                            "unit": "A",
+                            "value": 7.746432326248919,
+                            "lower": null,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "converter_current_3",
+                            "unit": "A",
+                            "value": 7.746432326248919,
+                            "lower": null,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "three_leg_zero_current",
+                            "unit": "A",
+                            "value": 1.0190492755571723e-15,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "converter_filter_kvl_1",
+                            "unit": "V",
+                            "value": 1.6011864169946884e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "converter_filter_kvl_2",
+                            "unit": "V",
+                            "value": 2.229752420147902e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "converter_filter_kvl_3",
+                            "unit": "V",
+                            "value": 1.2436480258895385e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "grid_filter_kvl_1",
+                            "unit": "V",
+                            "value": 6.676124710113433e-15,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "grid_filter_kvl_2",
+                            "unit": "V",
+                            "value": 2.2504689002595296e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "grid_filter_kvl_3",
+                            "unit": "V",
+                            "value": 1.2434993501203062e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "filter_kcl_1",
+                            "unit": "A",
+                            "value": 1.070030537853108e-15,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "filter_kcl_2",
+                            "unit": "A",
+                            "value": 6.280369834735101e-16,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "filter_kcl_3",
+                            "unit": "A",
+                            "value": 1.1762602059271538e-15,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "poc_apparent_power",
+                            "unit": "VA",
+                            "value": 5390.161424575065,
+                            "lower": null,
+                            "upper": 10000,
+                            "tolerance": 0.0101,
+                            "passed": true
+                        },
+                        {
+                            "name": "dc_voltage_ripple",
+                            "unit": "V",
+                            "value": 2.756011957910889,
+                            "lower": null,
+                            "upper": 50,
+                            "tolerance": 1.0500000000000001e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "dc_source_power_max",
+                            "unit": "VA",
+                            "value": 3373.0808032118334,
+                            "lower": null,
+                            "upper": 8333.333333333334,
+                            "tolerance": 0.010083333333333333,
+                            "passed": true
+                        },
+                        {
+                            "name": "dc_source_power_min",
+                            "unit": "VA",
+                            "value": 3373.0808032118334,
+                            "lower": 0,
+                            "upper": null,
+                            "tolerance": 0.01,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_p_conv_residual",
+                            "unit": "VA",
+                            "value": 4.547473508864641e-13,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 0.01,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_q_conv_residual",
+                            "unit": "VA",
+                            "value": 9.094947017729282e-13,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 0.01,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_p_poc_residual",
+                            "unit": "VA",
+                            "value": 4.547473508864641e-13,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 0.01,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_q_poc_residual",
+                            "unit": "VA",
+                            "value": 9.094947017729282e-13,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 0.01,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_p_dc_residual",
+                            "unit": "VA",
+                            "value": 1.913035703182686e-7,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 0.01,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_dc_ripple_residual",
+                            "unit": "V",
+                            "value": 5.8621457832171254e-15,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_midpoint_ripple_residual",
+                            "unit": "V",
+                            "value": 0,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_midpoint_mean_residual",
+                            "unit": "V",
+                            "value": 0,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "continuous_rail_headroom",
+                            "unit": "V",
+                            "value": 73.86151281436692,
+                            "lower": 0,
+                            "upper": null,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "projection_fixed_voltage_1",
+                            "unit": "V",
+                            "value": 2.842170943040401e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "projection_fixed_voltage_2",
+                            "unit": "V",
+                            "value": 8.987733679556355e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "projection_fixed_voltage_3",
+                            "unit": "V",
+                            "value": 1.0345658394727079e-13,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "projection_fixed_midpoint_charge",
+                            "unit": "C",
+                            "value": 0,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-9,
+                            "passed": true
+                        },
+                        {
+                            "name": "service_negative_sequence",
+                            "unit": "A",
+                            "value": 9.834860530350588e-17,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "service_reactive_ray",
+                            "unit": "VA",
+                            "value": -4333.333333289937,
+                            "lower": -4333.333333333324,
+                            "upper": 0,
+                            "tolerance": 0.010043333333333333,
+                            "passed": true
+                        },
+                        {
+                            "name": "service_volt_watt",
+                            "unit": "VA",
+                            "value": 3205.6297985848923,
+                            "lower": null,
+                            "upper": 8543.497001982587,
+                            "tolerance": 0.010085434970019826,
+                            "passed": true
+                        }
+                    ]
+                },
+                {
+                    "name": "active_export",
+                    "termination": "LOCALLY_SOLVED",
+                    "primal": "FEASIBLE_POINT",
+                    "optimal": true,
+                    "accepted": true,
+                    "raw_solver_status": "Solve_Succeeded",
+                    "p_poc_W": 8032.316566831108,
+                    "q_poc_var": -4333.333333289937,
+                    "p_dc_W": 8333.333333282191,
+                    "physical_checked": true,
+                    "physical_passed": true,
+                    "physical_checks": [
+                        {
+                            "name": "converter_current_1",
+                            "unit": "A",
+                            "value": 12.410364356603559,
+                            "lower": null,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "converter_current_2",
+                            "unit": "A",
+                            "value": 12.410364356603555,
+                            "lower": null,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "converter_current_3",
+                            "unit": "A",
+                            "value": 12.410364356603557,
+                            "lower": null,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "three_leg_zero_current",
+                            "unit": "A",
+                            "value": 2.5121479338940403e-15,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "converter_filter_kvl_1",
+                            "unit": "V",
+                            "value": 1.0805156823142815e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "converter_filter_kvl_2",
+                            "unit": "V",
+                            "value": 1.2505665694398903e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "converter_filter_kvl_3",
+                            "unit": "V",
+                            "value": 3.696359138182859e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "grid_filter_kvl_1",
+                            "unit": "V",
+                            "value": 2.6660151455011122e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "grid_filter_kvl_2",
+                            "unit": "V",
+                            "value": 2.3966678379902654e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "grid_filter_kvl_3",
+                            "unit": "V",
+                            "value": 1.541571755377705e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "filter_kcl_1",
+                            "unit": "A",
+                            "value": 4.237308442054203e-16,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "filter_kcl_2",
+                            "unit": "A",
+                            "value": 3.510833468576701e-16,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "filter_kcl_3",
+                            "unit": "A",
+                            "value": 2.1276056357529605e-15,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "poc_apparent_power",
+                            "unit": "VA",
+                            "value": 9126.65805249606,
+                            "lower": null,
+                            "upper": 10000,
+                            "tolerance": 0.0101,
+                            "passed": true
+                        },
+                        {
+                            "name": "dc_voltage_ripple",
+                            "unit": "V",
+                            "value": 4.415337426099114,
+                            "lower": null,
+                            "upper": 50,
+                            "tolerance": 1.0500000000000001e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "dc_source_power_max",
+                            "unit": "VA",
+                            "value": 8333.333333473496,
+                            "lower": null,
+                            "upper": 8333.333333333334,
+                            "tolerance": 0.010083333333333333,
+                            "passed": true
+                        },
+                        {
+                            "name": "dc_source_power_min",
+                            "unit": "VA",
+                            "value": 8333.333333473496,
+                            "lower": 0,
+                            "upper": null,
+                            "tolerance": 0.01,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_p_conv_residual",
+                            "unit": "VA",
+                            "value": 9.094947017729282e-13,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 0.01,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_q_conv_residual",
+                            "unit": "VA",
+                            "value": 9.094947017729282e-13,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 0.01,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_p_poc_residual",
+                            "unit": "VA",
+                            "value": 0,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 0.01,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_q_poc_residual",
+                            "unit": "VA",
+                            "value": 9.094947017729282e-13,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 0.01,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_p_dc_residual",
+                            "unit": "VA",
+                            "value": 1.9130493456032127e-7,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 0.01,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_dc_ripple_residual",
+                            "unit": "V",
+                            "value": 4.8224034660661385e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_midpoint_ripple_residual",
+                            "unit": "V",
+                            "value": 0,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "reported_midpoint_mean_residual",
+                            "unit": "V",
+                            "value": 0,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "continuous_rail_headroom",
+                            "unit": "V",
+                            "value": 70.02578112831391,
+                            "lower": 0,
+                            "upper": null,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "projection_fixed_voltage_1",
+                            "unit": "V",
+                            "value": 2.842170943040401e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "projection_fixed_voltage_2",
+                            "unit": "V",
+                            "value": 8.987733679556355e-14,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "projection_fixed_voltage_3",
+                            "unit": "V",
+                            "value": 1.0345658394727079e-13,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "projection_fixed_midpoint_charge",
+                            "unit": "C",
+                            "value": 0,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-9,
+                            "passed": true
+                        },
+                        {
+                            "name": "service_negative_sequence",
+                            "unit": "A",
+                            "value": 1.3965097422251387e-15,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 1.0e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "service_preserved_Q",
+                            "unit": "VA",
+                            "value": 9.094947017729282e-13,
+                            "lower": 0,
+                            "upper": 0,
+                            "tolerance": 0.01,
+                            "passed": true
+                        },
+                        {
+                            "name": "service_reactive_ray",
+                            "unit": "VA",
+                            "value": -4333.3333332899365,
+                            "lower": -4333.333333333324,
+                            "upper": 0,
+                            "tolerance": 0.010043333333333333,
+                            "passed": true
+                        },
+                        {
+                            "name": "service_volt_watt",
+                            "unit": "VA",
+                            "value": 8032.316566831108,
+                            "lower": null,
+                            "upper": 8543.497001982587,
+                            "tolerance": 0.010085434970019826,
+                            "passed": true
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "label": "australian_fixed_boundary_energized_zero_PV",
+            "expected_publishable": true,
+            "accepted": true,
+            "reactive_mode": "within_request",
+            "reactive_request_var": -4335.431138503384,
+            "negative_scale": 1,
+            "plant_feasibility": "feasible",
+            "policy_feasibility": "feasible",
+            "sensed_voltage_V": [
+                {
+                    "real": 254.265,
+                    "imag": 2.1910442715746297
+                },
+                {
+                    "real": -129.0300000000001,
+                    "imag": -219.1044271574629
+                },
+                {
+                    "real": -125.23499999999994,
+                    "imag": 216.91338288588835
+                }
+            ],
+            "grid_voltage_V": [
+                {
+                    "real": 254.265,
+                    "imag": 2.1910442715746297
+                },
+                {
+                    "real": -129.0300000000001,
+                    "imag": -219.1044271574629
+                },
+                {
+                    "real": -125.23499999999994,
+                    "imag": 216.91338288588835
+                }
+            ],
+            "current_command_A": [
+                {
+                    "real": -0.17361958201080369,
+                    "imag": 6.494597400257335
+                },
+                {
+                    "real": 5.711296126980625,
+                    "imag": -3.0969397315128755
+                },
+                {
+                    "real": -5.537676544969821,
+                    "imag": -3.3976576687444595
+                }
+            ],
+            "plant_diagnostic": null,
+            "stages": [
+                {
+                    "name": "reactive_tracking",
+                    "termination": "LOCALLY_SOLVED",
+                    "primal": "FEASIBLE_POINT",
+                    "optimal": true,
+                    "accepted": true,
+                    "raw_solver_status": "Solve_Succeeded",
+                    "p_poc_W": -137.76585500448928,
+                    "q_poc_var": -4335.431138455809,
+                    "p_dc_W": 2.57633541236868e-12,
+                    "physical_checked": true,
+                    "physical_passed": true,
+                    "physical_checks": [
+                        {
+                            "name": "converter_current_1",
+                            "unit": "A",
+                            "value": 6.496917665376939,
+                            "lower": null,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "converter_current_2",
+                            "unit": "A",
+                            "value": 6.496917665376938,
+                            "lower": null,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
+                            "passed": true
+                        },
+                        {
+                            "name": "converter_current_3",
+                            "unit": "A",
+                            "value": 6.496917665376938,
+                            "lower": null,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
                             "passed": true
                         },
                         {
@@ -3136,7 +4204,7 @@
                         {
                             "name": "converter_filter_kvl_1",
                             "unit": "V",
-                            "value": 4.440892098500626e-15,
+                            "value": 5.333694441429199e-15,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -3145,7 +4213,7 @@
                         {
                             "name": "converter_filter_kvl_2",
                             "unit": "V",
-                            "value": 8.750360656168091e-15,
+                            "value": 2.222221696114844e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -3154,7 +4222,7 @@
                         {
                             "name": "converter_filter_kvl_3",
                             "unit": "V",
-                            "value": 3.972054645195637e-15,
+                            "value": 3.2174255591641477e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -3163,7 +4231,7 @@
                         {
                             "name": "grid_filter_kvl_1",
                             "unit": "V",
-                            "value": 0,
+                            "value": 2.4873471554948746e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -3172,7 +4240,7 @@
                         {
                             "name": "grid_filter_kvl_2",
                             "unit": "V",
-                            "value": 0,
+                            "value": 2.7512930457625504e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -3181,7 +4249,7 @@
                         {
                             "name": "grid_filter_kvl_3",
                             "unit": "V",
-                            "value": 0,
+                            "value": 1.3009994926074466e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -3190,7 +4258,7 @@
                         {
                             "name": "filter_kcl_1",
                             "unit": "A",
-                            "value": 0,
+                            "value": 6.505213034913027e-19,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -3199,7 +4267,7 @@
                         {
                             "name": "filter_kcl_2",
                             "unit": "A",
-                            "value": 0,
+                            "value": 1.2412670766236366e-15,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -3208,7 +4276,7 @@
                         {
                             "name": "filter_kcl_3",
                             "unit": "A",
-                            "value": 0,
+                            "value": 1.2262814116578437e-15,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -3217,1125 +4285,25 @@
                         {
                             "name": "poc_apparent_power",
                             "unit": "VA",
-                            "value": 5643.972733306462,
+                            "value": 4337.619460844547,
                             "lower": null,
-                            "upper": 6000,
-                            "tolerance": 0.01006,
+                            "upper": 10000,
+                            "tolerance": 0.0101,
                             "passed": true
                         },
                         {
                             "name": "dc_voltage_ripple",
                             "unit": "V",
-                            "value": 0.3992294040807198,
+                            "value": 2.311461847367847,
                             "lower": null,
-                            "upper": 7.5,
-                            "tolerance": 1.0075000000000001e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "capacitor_current",
-                            "unit": "A",
-                            "value": 0.05321188523404086,
-                            "lower": null,
-                            "upper": 1,
-                            "tolerance": 1.001e-5,
+                            "upper": 50,
+                            "tolerance": 1.0500000000000001e-5,
                             "passed": true
                         },
                         {
                             "name": "dc_source_power_max",
                             "unit": "VA",
-                            "value": 4999.999999998279,
-                            "lower": null,
-                            "upper": 5000,
-                            "tolerance": 0.01005,
-                            "passed": true
-                        },
-                        {
-                            "name": "dc_source_power_min",
-                            "unit": "VA",
-                            "value": 4999.999999998279,
-                            "lower": 0,
-                            "upper": null,
-                            "tolerance": 0.01,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_p_conv_residual",
-                            "unit": "VA",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 0.01,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_q_conv_residual",
-                            "unit": "VA",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 0.01,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_p_poc_residual",
-                            "unit": "VA",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 0.01,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_q_poc_residual",
-                            "unit": "VA",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 0.01,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_p_dc_residual",
-                            "unit": "VA",
-                            "value": 5.999936547596008e-8,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 0.01,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_dc_ripple_residual",
-                            "unit": "V",
-                            "value": 2.91802407155231e-15,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_midpoint_ripple_residual",
-                            "unit": "V",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_midpoint_mean_residual",
-                            "unit": "V",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "continuous_rail_headroom",
-                            "unit": "V",
-                            "value": 103.62576217911312,
-                            "lower": 0,
-                            "upper": null,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "projection_fixed_voltage_1",
-                            "unit": "V",
-                            "value": 2.842170943040401e-14,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "projection_fixed_voltage_2",
-                            "unit": "V",
-                            "value": 8.987733679556355e-14,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "projection_fixed_voltage_3",
-                            "unit": "V",
-                            "value": 1.0345658394727079e-13,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "projection_fixed_midpoint_charge",
-                            "unit": "C",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-9,
-                            "passed": true
-                        },
-                        {
-                            "name": "service_negative_sequence",
-                            "unit": "A",
-                            "value": 4.502148676309507e-16,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "service_preserved_Q",
-                            "unit": "VA",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 0.01,
-                            "passed": true
-                        },
-                        {
-                            "name": "service_reactive_ray",
-                            "unit": "VA",
-                            "value": -2854.8880246244976,
-                            "lower": -2854.888024653047,
-                            "upper": 0,
-                            "tolerance": 0.01002854888024653,
-                            "passed": true
-                        },
-                        {
-                            "name": "service_volt_watt",
-                            "unit": "VA",
-                            "value": 4868.679757507414,
-                            "lower": null,
-                            "upper": 5126.098201189552,
-                            "tolerance": 0.010051260982011897,
-                            "passed": true
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "label": "australian_fixed_boundary_sequence_vv_vw",
-            "expected_publishable": true,
-            "accepted": true,
-            "reactive_mode": "within_request",
-            "reactive_request_var": -2599.9999999999945,
-            "negative_scale": 1,
-            "plant_feasibility": "feasible",
-            "policy_feasibility": "feasible",
-            "sensed_voltage_V": [
-                {
-                    "real": 254.265,
-                    "imag": 2.1910442715746297
-                },
-                {
-                    "real": -129.0300000000001,
-                    "imag": -219.1044271574629
-                },
-                {
-                    "real": -125.23499999999994,
-                    "imag": 216.91338288588835
-                }
-            ],
-            "grid_voltage_V": [
-                {
-                    "real": 254.265,
-                    "imag": 2.1910442715746297
-                },
-                {
-                    "real": -129.0300000000001,
-                    "imag": -219.1044271574629
-                },
-                {
-                    "real": -125.23499999999994,
-                    "imag": 216.91338288588835
-                }
-            ],
-            "current_command_A": [
-                {
-                    "real": 6.41986627168644,
-                    "imag": 3.425559947264814
-                },
-                {
-                    "real": -0.24331119932540932,
-                    "imag": -7.272547253811756
-                },
-                {
-                    "real": -6.1765550723610305,
-                    "imag": 3.8469873065469415
-                }
-            ],
-            "plant_diagnostic": null,
-            "stages": [
-                {
-                    "name": "reactive_tracking",
-                    "termination": "LOCALLY_SOLVED",
-                    "primal": "FEASIBLE_POINT",
-                    "optimal": true,
-                    "accepted": true,
-                    "raw_solver_status": "Solve_Succeeded",
-                    "p_poc_W": 2124.3028237811636,
-                    "q_poc_var": -2599.999999973995,
-                    "p_dc_W": 2191.2187566924613,
-                    "physical_checked": true,
-                    "physical_passed": true,
-                    "physical_checks": [
-                        {
-                            "name": "converter_current_1",
-                            "unit": "A",
-                            "value": 4.4235554554639025,
-                            "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "converter_current_2",
-                            "unit": "A",
-                            "value": 4.4235554554639025,
-                            "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "converter_current_3",
-                            "unit": "A",
-                            "value": 4.4235554554639025,
-                            "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "three_leg_zero_current",
-                            "unit": "A",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "converter_filter_kvl_1",
-                            "unit": "V",
-                            "value": 7.105427357601002e-15,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "converter_filter_kvl_2",
-                            "unit": "V",
-                            "value": 2.5689130990050105e-14,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "converter_filter_kvl_3",
-                            "unit": "V",
-                            "value": 5.17892563931115e-15,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "grid_filter_kvl_1",
-                            "unit": "V",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "grid_filter_kvl_2",
-                            "unit": "V",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "grid_filter_kvl_3",
-                            "unit": "V",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "filter_kcl_1",
-                            "unit": "A",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "filter_kcl_2",
-                            "unit": "A",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "filter_kcl_3",
-                            "unit": "A",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "poc_apparent_power",
-                            "unit": "VA",
-                            "value": 3357.478590697102,
-                            "lower": null,
-                            "upper": 6000,
-                            "tolerance": 0.01006,
-                            "passed": true
-                        },
-                        {
-                            "name": "dc_voltage_ripple",
-                            "unit": "V",
-                            "value": 0.23749302845985198,
-                            "lower": null,
-                            "upper": 7.5,
-                            "tolerance": 1.0075000000000001e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "capacitor_current",
-                            "unit": "A",
-                            "value": 0.031654611722275065,
-                            "lower": null,
-                            "upper": 1,
-                            "tolerance": 1.001e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "dc_source_power_max",
-                            "unit": "VA",
-                            "value": 2191.218756752461,
-                            "lower": null,
-                            "upper": 5000,
-                            "tolerance": 0.01005,
-                            "passed": true
-                        },
-                        {
-                            "name": "dc_source_power_min",
-                            "unit": "VA",
-                            "value": 2191.218756752461,
-                            "lower": 0,
-                            "upper": null,
-                            "tolerance": 0.01,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_p_conv_residual",
-                            "unit": "VA",
-                            "value": 4.547473508864641e-13,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 0.01,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_q_conv_residual",
-                            "unit": "VA",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 0.01,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_p_poc_residual",
-                            "unit": "VA",
-                            "value": 4.547473508864641e-13,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 0.01,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_q_poc_residual",
-                            "unit": "VA",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 0.01,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_p_dc_residual",
-                            "unit": "VA",
-                            "value": 5.999982022331096e-8,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 0.01,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_dc_ripple_residual",
-                            "unit": "V",
-                            "value": 1.0478419066324667e-15,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_midpoint_ripple_residual",
-                            "unit": "V",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_midpoint_mean_residual",
-                            "unit": "V",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "continuous_rail_headroom",
-                            "unit": "V",
-                            "value": 104.01629995053308,
-                            "lower": 0,
-                            "upper": null,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "projection_fixed_voltage_1",
-                            "unit": "V",
-                            "value": 2.842170943040401e-14,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "projection_fixed_voltage_2",
-                            "unit": "V",
-                            "value": 8.987733679556355e-14,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "projection_fixed_voltage_3",
-                            "unit": "V",
-                            "value": 1.0345658394727079e-13,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "projection_fixed_midpoint_charge",
-                            "unit": "C",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-9,
-                            "passed": true
-                        },
-                        {
-                            "name": "service_negative_sequence",
-                            "unit": "A",
-                            "value": 1.5258555995074125e-16,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "service_reactive_ray",
-                            "unit": "VA",
-                            "value": -2599.999999973995,
-                            "lower": -2599.9999999999945,
-                            "upper": 0,
-                            "tolerance": 0.010026,
-                            "passed": true
-                        },
-                        {
-                            "name": "service_volt_watt",
-                            "unit": "VA",
-                            "value": 2124.302823781163,
-                            "lower": null,
-                            "upper": 5126.098201189552,
-                            "tolerance": 0.010051260982011897,
-                            "passed": true
-                        }
-                    ]
-                },
-                {
-                    "name": "active_export",
-                    "termination": "LOCALLY_SOLVED",
-                    "primal": "FEASIBLE_POINT",
-                    "optimal": true,
-                    "accepted": true,
-                    "raw_solver_status": "Solve_Succeeded",
-                    "p_poc_W": 4872.678500210008,
-                    "q_poc_var": -2599.999999973995,
-                    "p_dc_W": 4999.999999938267,
-                    "physical_checked": true,
-                    "physical_passed": true,
-                    "physical_checks": [
-                        {
-                            "name": "converter_current_1",
-                            "unit": "A",
-                            "value": 7.276616239615916,
-                            "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "converter_current_2",
-                            "unit": "A",
-                            "value": 7.276616239615916,
-                            "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "converter_current_3",
-                            "unit": "A",
-                            "value": 7.276616239615915,
-                            "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "three_leg_zero_current",
-                            "unit": "A",
-                            "value": 9.930136612989092e-16,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "converter_filter_kvl_1",
-                            "unit": "V",
-                            "value": 1.7763568394002505e-15,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "converter_filter_kvl_2",
-                            "unit": "V",
-                            "value": 1.3322676295501878e-14,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "converter_filter_kvl_3",
-                            "unit": "V",
-                            "value": 1.9560100690747752e-14,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "grid_filter_kvl_1",
-                            "unit": "V",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "grid_filter_kvl_2",
-                            "unit": "V",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "grid_filter_kvl_3",
-                            "unit": "V",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "filter_kcl_1",
-                            "unit": "A",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "filter_kcl_2",
-                            "unit": "A",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "filter_kcl_3",
-                            "unit": "A",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "poc_apparent_power",
-                            "unit": "VA",
-                            "value": 5522.95172586848,
-                            "lower": null,
-                            "upper": 6000,
-                            "tolerance": 0.01006,
-                            "passed": true
-                        },
-                        {
-                            "name": "dc_voltage_ripple",
-                            "unit": "V",
-                            "value": 0.3906689189466259,
-                            "lower": null,
-                            "upper": 7.5,
-                            "tolerance": 1.0075000000000001e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "capacitor_current",
-                            "unit": "A",
-                            "value": 0.05207088823370214,
-                            "lower": null,
-                            "upper": 1,
-                            "tolerance": 1.001e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "dc_source_power_max",
-                            "unit": "VA",
-                            "value": 4999.999999998268,
-                            "lower": null,
-                            "upper": 5000,
-                            "tolerance": 0.01005,
-                            "passed": true
-                        },
-                        {
-                            "name": "dc_source_power_min",
-                            "unit": "VA",
-                            "value": 4999.999999998268,
-                            "lower": 0,
-                            "upper": null,
-                            "tolerance": 0.01,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_p_conv_residual",
-                            "unit": "VA",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 0.01,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_q_conv_residual",
-                            "unit": "VA",
-                            "value": 4.547473508864641e-13,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 0.01,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_p_poc_residual",
-                            "unit": "VA",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 0.01,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_q_poc_residual",
-                            "unit": "VA",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 0.01,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_p_dc_residual",
-                            "unit": "VA",
-                            "value": 6.000118446536362e-8,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 0.01,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_dc_ripple_residual",
-                            "unit": "V",
-                            "value": 5.95813146472877e-15,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_midpoint_ripple_residual",
-                            "unit": "V",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "reported_midpoint_mean_residual",
-                            "unit": "V",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "continuous_rail_headroom",
-                            "unit": "V",
-                            "value": 102.55727733812469,
-                            "lower": 0,
-                            "upper": null,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "projection_fixed_voltage_1",
-                            "unit": "V",
-                            "value": 2.842170943040401e-14,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "projection_fixed_voltage_2",
-                            "unit": "V",
-                            "value": 8.987733679556355e-14,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "projection_fixed_voltage_3",
-                            "unit": "V",
-                            "value": 1.0345658394727079e-13,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "projection_fixed_midpoint_charge",
-                            "unit": "C",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-9,
-                            "passed": true
-                        },
-                        {
-                            "name": "service_negative_sequence",
-                            "unit": "A",
-                            "value": 3.700743415417188e-16,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "service_preserved_Q",
-                            "unit": "VA",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 0.01,
-                            "passed": true
-                        },
-                        {
-                            "name": "service_reactive_ray",
-                            "unit": "VA",
-                            "value": -2599.999999973995,
-                            "lower": -2599.9999999999945,
-                            "upper": 0,
-                            "tolerance": 0.010026,
-                            "passed": true
-                        },
-                        {
-                            "name": "service_volt_watt",
-                            "unit": "VA",
-                            "value": 4872.678500210008,
-                            "lower": null,
-                            "upper": 5126.098201189552,
-                            "tolerance": 0.010051260982011897,
-                            "passed": true
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "label": "australian_fixed_boundary_energized_zero_PV",
-            "expected_publishable": true,
-            "accepted": true,
-            "reactive_mode": "within_request",
-            "reactive_request_var": -2601.258683102031,
-            "negative_scale": 1,
-            "plant_feasibility": "feasible",
-            "policy_feasibility": "feasible",
-            "sensed_voltage_V": [
-                {
-                    "real": 254.265,
-                    "imag": 2.1910442715746297
-                },
-                {
-                    "real": -129.0300000000001,
-                    "imag": -219.1044271574629
-                },
-                {
-                    "real": -125.23499999999994,
-                    "imag": 216.91338288588835
-                }
-            ],
-            "grid_voltage_V": [
-                {
-                    "real": 254.265,
-                    "imag": 2.1910442715746297
-                },
-                {
-                    "real": -129.0300000000001,
-                    "imag": -219.1044271574629
-                },
-                {
-                    "real": -125.23499999999994,
-                    "imag": 216.91338288588835
-                }
-            ],
-            "current_command_A": [
-                {
-                    "real": -0.06693602115824451,
-                    "imag": 3.427218289445393
-                },
-                {
-                    "real": 3.0015261135534814,
-                    "imag": -1.6556408499714037
-                },
-                {
-                    "real": -2.9345900923952373,
-                    "imag": -1.7715774394739892
-                }
-            ],
-            "plant_diagnostic": null,
-            "stages": [
-                {
-                    "name": "reactive_tracking",
-                    "termination": "LOCALLY_SOLVED",
-                    "primal": "FEASIBLE_POINT",
-                    "optimal": true,
-                    "accepted": true,
-                    "raw_solver_status": "Solve_Succeeded",
-                    "p_poc_W": -50.80444005910795,
-                    "q_poc_var": -2601.258681689053,
-                    "p_dc_W": 4.038653092508504e-13,
-                    "physical_checked": true,
-                    "physical_passed": true,
-                    "physical_checks": [
-                        {
-                            "name": "converter_current_1",
-                            "unit": "A",
-                            "value": 3.4278718812752467,
-                            "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "converter_current_2",
-                            "unit": "A",
-                            "value": 3.4278718812752467,
-                            "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "converter_current_3",
-                            "unit": "A",
-                            "value": 3.427871881275247,
-                            "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "three_leg_zero_current",
-                            "unit": "A",
-                            "value": 4.965068306494546e-16,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "converter_filter_kvl_1",
-                            "unit": "V",
-                            "value": 7.998423002109694e-15,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "converter_filter_kvl_2",
-                            "unit": "V",
-                            "value": 1.6165091241761062e-14,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "converter_filter_kvl_3",
-                            "unit": "V",
-                            "value": 1.831026719408895e-14,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "grid_filter_kvl_1",
-                            "unit": "V",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "grid_filter_kvl_2",
-                            "unit": "V",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "grid_filter_kvl_3",
-                            "unit": "V",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "filter_kcl_1",
-                            "unit": "A",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "filter_kcl_2",
-                            "unit": "A",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "filter_kcl_3",
-                            "unit": "A",
-                            "value": 0,
-                            "lower": 0,
-                            "upper": 0,
-                            "tolerance": 1.0e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "poc_apparent_power",
-                            "unit": "VA",
-                            "value": 2601.754757887912,
-                            "lower": null,
-                            "upper": 6000,
-                            "tolerance": 0.01006,
-                            "passed": true
-                        },
-                        {
-                            "name": "dc_voltage_ripple",
-                            "unit": "V",
-                            "value": 0.18403650241365543,
-                            "lower": null,
-                            "upper": 7.5,
-                            "tolerance": 1.0075000000000001e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "capacitor_current",
-                            "unit": "A",
-                            "value": 0.024529579097159117,
-                            "lower": null,
-                            "upper": 1,
-                            "tolerance": 1.001e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "dc_source_power_max",
-                            "unit": "VA",
-                            "value": 6.000028918151656e-8,
+                            "value": 1.9130708039938327e-7,
                             "lower": null,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -4344,7 +4312,7 @@
                         {
                             "name": "dc_source_power_min",
                             "unit": "VA",
-                            "value": 6.000028918151656e-8,
+                            "value": 1.9130708039938327e-7,
                             "lower": 0,
                             "upper": null,
                             "tolerance": 0.01,
@@ -4353,7 +4321,7 @@
                         {
                             "name": "reported_p_conv_residual",
                             "unit": "VA",
-                            "value": 1.2079226507921703e-13,
+                            "value": 1.5631940186722204e-13,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -4380,7 +4348,7 @@
                         {
                             "name": "reported_q_poc_residual",
                             "unit": "VA",
-                            "value": 4.547473508864641e-13,
+                            "value": 9.094947017729282e-13,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -4389,7 +4357,7 @@
                         {
                             "name": "reported_p_dc_residual",
                             "unit": "VA",
-                            "value": 5.999988531620731e-8,
+                            "value": 1.913045040639709e-7,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -4398,7 +4366,7 @@
                         {
                             "name": "reported_dc_ripple_residual",
                             "unit": "V",
-                            "value": 2.5453542647181083e-15,
+                            "value": 1.6722774617295084e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -4425,7 +4393,7 @@
                         {
                             "name": "continuous_rail_headroom",
                             "unit": "V",
-                            "value": 105.02857181329239,
+                            "value": 76.15136648585664,
                             "lower": 0,
                             "upper": null,
                             "tolerance": 1.0e-5,
@@ -4470,7 +4438,7 @@
                         {
                             "name": "service_negative_sequence",
                             "unit": "A",
-                            "value": 0,
+                            "value": 2.9605947323337506e-16,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -4479,19 +4447,19 @@
                         {
                             "name": "service_reactive_ray",
                             "unit": "VA",
-                            "value": -2601.2586816890525,
-                            "lower": -2601.258683102031,
+                            "value": -4335.431138455808,
+                            "lower": -4335.431138503384,
                             "upper": 0,
-                            "tolerance": 0.01002601258683102,
+                            "tolerance": 0.010043354311385033,
                             "passed": true
                         },
                         {
                             "name": "service_volt_watt",
                             "unit": "VA",
-                            "value": -50.804440059108,
+                            "value": -137.76585500448923,
                             "lower": null,
-                            "upper": 5995.684515078749,
-                            "tolerance": 0.010059956845150788,
+                            "upper": 9992.80752513125,
+                            "tolerance": 0.010099928075251313,
                             "passed": true
                         }
                     ]
@@ -4503,43 +4471,43 @@
                     "optimal": true,
                     "accepted": true,
                     "raw_solver_status": "Solve_Succeeded",
-                    "p_poc_W": -50.8044400591082,
-                    "q_poc_var": -2601.258681689053,
-                    "p_dc_W": 1.463672932855431e-13,
+                    "p_poc_W": -137.76585500449207,
+                    "q_poc_var": -4335.431138455808,
+                    "p_dc_W": -1.111307226797642e-13,
                     "physical_checked": true,
                     "physical_passed": true,
                     "physical_checks": [
                         {
                             "name": "converter_current_1",
                             "unit": "A",
-                            "value": 3.427871881275247,
+                            "value": 6.496917665376939,
                             "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
                             "passed": true
                         },
                         {
                             "name": "converter_current_2",
                             "unit": "A",
-                            "value": 3.4278718812752467,
+                            "value": 6.496917665376938,
                             "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
                             "passed": true
                         },
                         {
                             "name": "converter_current_3",
                             "unit": "A",
-                            "value": 3.427871881275247,
+                            "value": 6.496917665376938,
                             "lower": null,
-                            "upper": 10,
-                            "tolerance": 1.0100000000000002e-5,
+                            "upper": 15.942028985507248,
+                            "tolerance": 1.0159420289855074e-5,
                             "passed": true
                         },
                         {
                             "name": "three_leg_zero_current",
                             "unit": "A",
-                            "value": 4.440892098500626e-16,
+                            "value": 9.930136612989092e-16,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -4548,7 +4516,7 @@
                         {
                             "name": "converter_filter_kvl_1",
                             "unit": "V",
-                            "value": 7.136584070361083e-15,
+                            "value": 5.339468714465245e-15,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -4557,7 +4525,7 @@
                         {
                             "name": "converter_filter_kvl_2",
                             "unit": "V",
-                            "value": 1.6165091241761062e-14,
+                            "value": 2.780438251636946e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -4566,7 +4534,7 @@
                         {
                             "name": "converter_filter_kvl_3",
                             "unit": "V",
-                            "value": 1.9007848236747456e-14,
+                            "value": 9.979663786127904e-15,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -4575,7 +4543,7 @@
                         {
                             "name": "grid_filter_kvl_1",
                             "unit": "V",
-                            "value": 0,
+                            "value": 2.442717734692625e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -4584,7 +4552,7 @@
                         {
                             "name": "grid_filter_kvl_2",
                             "unit": "V",
-                            "value": 0,
+                            "value": 2.5746644041865564e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -4593,7 +4561,7 @@
                         {
                             "name": "grid_filter_kvl_3",
                             "unit": "V",
-                            "value": 0,
+                            "value": 1.306105549923297e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -4602,7 +4570,7 @@
                         {
                             "name": "filter_kcl_1",
                             "unit": "A",
-                            "value": 0,
+                            "value": 2.710505431213761e-17,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -4611,7 +4579,7 @@
                         {
                             "name": "filter_kcl_2",
                             "unit": "A",
-                            "value": 0,
+                            "value": 4.002966042486721e-16,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -4620,7 +4588,7 @@
                         {
                             "name": "filter_kcl_3",
                             "unit": "A",
-                            "value": 0,
+                            "value": 4.710277376051325e-16,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -4629,34 +4597,25 @@
                         {
                             "name": "poc_apparent_power",
                             "unit": "VA",
-                            "value": 2601.7547578879125,
+                            "value": 4337.6194608445485,
                             "lower": null,
-                            "upper": 6000,
-                            "tolerance": 0.01006,
+                            "upper": 10000,
+                            "tolerance": 0.0101,
                             "passed": true
                         },
                         {
                             "name": "dc_voltage_ripple",
                             "unit": "V",
-                            "value": 0.1840365024136567,
+                            "value": 2.311461847367852,
                             "lower": null,
-                            "upper": 7.5,
-                            "tolerance": 1.0075000000000001e-5,
-                            "passed": true
-                        },
-                        {
-                            "name": "capacitor_current",
-                            "unit": "A",
-                            "value": 0.02452957909715929,
-                            "lower": null,
-                            "upper": 1,
-                            "tolerance": 1.001e-5,
+                            "upper": 50,
+                            "tolerance": 1.0500000000000001e-5,
                             "passed": true
                         },
                         {
                             "name": "dc_source_power_max",
                             "unit": "VA",
-                            "value": 6.000015417839677e-8,
+                            "value": 1.913042950718591e-7,
                             "lower": null,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -4665,7 +4624,7 @@
                         {
                             "name": "dc_source_power_min",
                             "unit": "VA",
-                            "value": 6.000015417839677e-8,
+                            "value": 1.913042950718591e-7,
                             "lower": 0,
                             "upper": null,
                             "tolerance": 0.01,
@@ -4674,7 +4633,7 @@
                         {
                             "name": "reported_p_conv_residual",
                             "unit": "VA",
-                            "value": 7.105427357601002e-15,
+                            "value": 5.684341886080802e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -4683,7 +4642,7 @@
                         {
                             "name": "reported_q_conv_residual",
                             "unit": "VA",
-                            "value": 4.547473508864641e-13,
+                            "value": 0,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -4692,7 +4651,7 @@
                         {
                             "name": "reported_p_poc_residual",
                             "unit": "VA",
-                            "value": 6.394884621840902e-14,
+                            "value": 5.684341886080802e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -4701,7 +4660,7 @@
                         {
                             "name": "reported_q_poc_residual",
                             "unit": "VA",
-                            "value": 0,
+                            "value": 9.094947017729282e-13,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -4710,7 +4669,7 @@
                         {
                             "name": "reported_p_dc_residual",
                             "unit": "VA",
-                            "value": 6.000000781110348e-8,
+                            "value": 1.9130440620258177e-7,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -4719,7 +4678,7 @@
                         {
                             "name": "reported_dc_ripple_residual",
                             "unit": "V",
-                            "value": 1.3839571271152536e-15,
+                            "value": 3.5309979619107814e-14,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -4746,7 +4705,7 @@
                         {
                             "name": "continuous_rail_headroom",
                             "unit": "V",
-                            "value": 105.02857181329239,
+                            "value": 76.15136648585666,
                             "lower": 0,
                             "upper": null,
                             "tolerance": 1.0e-5,
@@ -4791,7 +4750,7 @@
                         {
                             "name": "service_negative_sequence",
                             "unit": "A",
-                            "value": 2.983634727541207e-16,
+                            "value": 8.881784197001252e-16,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 1.0e-5,
@@ -4800,7 +4759,7 @@
                         {
                             "name": "service_preserved_Q",
                             "unit": "VA",
-                            "value": 4.547473508864641e-13,
+                            "value": 9.094947017729282e-13,
                             "lower": 0,
                             "upper": 0,
                             "tolerance": 0.01,
@@ -4809,19 +4768,19 @@
                         {
                             "name": "service_reactive_ray",
                             "unit": "VA",
-                            "value": -2601.258681689053,
-                            "lower": -2601.258683102031,
+                            "value": -4335.431138455809,
+                            "lower": -4335.431138503384,
                             "upper": 0,
-                            "tolerance": 0.01002601258683102,
+                            "tolerance": 0.010043354311385033,
                             "passed": true
                         },
                         {
                             "name": "service_volt_watt",
                             "unit": "VA",
-                            "value": -50.80444005910814,
+                            "value": -137.765855004492,
                             "lower": null,
-                            "upper": 5995.684515078749,
-                            "tolerance": 0.010059956845150788,
+                            "upper": 9992.80752513125,
+                            "tolerance": 0.010099928075251313,
                             "passed": true
                         }
                     ]
