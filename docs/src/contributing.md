@@ -34,7 +34,8 @@ A new network *element*. Put it in `src/components/`.
 Register the new page once under the study topic and device family it supports.
 The [device modeling and scheduling overview](components/index.md) links the
 generator, storage and EV families. See
-[PE battery storage](components/devices.md) as the reference example.
+[PE battery storage](components/pe_storage.md) and `src/components/devices.jl` as the
+reference example.
 
 ## Adding a problem specification
 

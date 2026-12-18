@@ -1,11 +1,11 @@
 # Battery storage API
 
-Start with the [battery storage overview](battery_storage.md) for model selection,
-units and the distinction between energy and charge-based SoC.
+Start with the [battery storage models](battery_storage.md) page for model
+selection, units and the distinction between stored energy and SoC.
 
 ## Power-energy storage
 
-See the [PE model](devices.md) for equations and usage, and
+See the [PE model](pe_storage.md) for equations and usage, and
 [Multi-period OPF](../problems/multiperiod.md) for scheduling and solve results.
 The [scheduling API](../api/multiperiod.md) documents the shared solver and result
 type used by PE storage and EV sessions.
@@ -16,8 +16,8 @@ StorageDevice
 
 ## Current-voltage-charge storage
 
-See the [IVQ model](ivq_battery.md) for the cell/converter boundary, chemistry
-assumptions and numerical limits.
+See the [IVQ model](ivq_battery.md) for the cell and converter equations, and
+[cell chemistry data](battery_chemistry_data.md) for building a chemistry.
 
 ```@docs
 IVQBattery
