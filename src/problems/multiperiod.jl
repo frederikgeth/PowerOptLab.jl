@@ -136,7 +136,7 @@ end
 """
     solve_multiperiod_opf(nets, devices; kwargs...) -> MultiperiodResult
 
-Co-optimise a sequence of network snapshots `nets` (one BMOPFTools net dict per
+Co-optimize a sequence of network snapshots `nets` (one BMOPFTools net dict per
 period, in chronological order) with a set of storage/EV `devices` whose state of
 charge couples the periods. The snapshots share one JuMP model and one objective
 (the sum of each snapshot's generation cost); the devices arbitrage across time
@@ -148,8 +148,11 @@ slack import price set via each net's `voltage_source` `cost`, or differing load
 # Arguments
 - `nets::Vector` — `T` network dicts (`parse_bmopf` output), one per period.
 - `devices::Vector` — [`AbstractDevice`](@ref) instances implementing the
-  validation/stamp/link/extract lifecycle. Built-in storage and EV devices
-  require their bus/terminals to exist in every snapshot.
+  validation/stamp/link/extract lifecycle: [`StorageDevice`](@ref),
+  [`EVDevice`](@ref), [`ChargingSession`](@ref) and [`IVQBattery`](@ref) can be
+  mixed in one horizon. Their bus/terminals must exist in every snapshot.
+  `dispatch[id]` for an `IVQBattery` has the fields listed in
+  [`MultiperiodIVQResult`](@ref).
 
 # Keywords
 - `dt_h=1.0` — uniform period duration in hours (compatibility shorthand).

@@ -160,20 +160,25 @@ horizon enforces ``\sum_t i_t \Delta t_t = 0``:
 ```
 
 The DC energy of a period is the integral of terminal voltage times current
-along that path. With ``\langle f \rangle_t`` the mean of ``f`` over the SoC
-interval of period ``t``, the pack power coupled to the inverter is
+along that path. The charge balance gives ``i_t \Delta t_t = q_\text{cell}
+(\mathrm{soc}_t - \mathrm{soc}_{t+1})``, so the integral can be written with
+``U`` and ``W``, the antiderivatives of OCV (V) and ``R`` (Ω) with respect to
+SoC. The pack power coupled to the inverter is
 
 ```math
-P_{\text{dc},t} = n_\text{s} n_\text{p}\, i_t \left(\langle \mathrm{OCV} \rangle_t - i_t \langle R \rangle_t\right),
-\qquad
-\langle f \rangle_t = \tfrac16\left(f(\mathrm{soc}_t) + 4 f(\bar{s}_t) + f(\mathrm{soc}_{t+1})\right),
+P_{\text{dc},t} = \frac{n_\text{s} n_\text{p}\, q_\text{cell}}{\Delta t_t}
+\Bigl[\bigl(U(\mathrm{soc}_t) - U(\mathrm{soc}_{t+1})\bigr)
+ - i_t \bigl(W(\mathrm{soc}_t) - W(\mathrm{soc}_{t+1})\bigr)\Bigr].
 ```
 
-where ``\bar{s}_t`` is the mid-period SoC. Simpson's rule is exact for a cubic
-in SoC, so the energy integral is exact for constant and linear OCV, and for
-tabulated (piecewise-cubic) OCV while a period stays within one knot interval.
-Across a knot its error has not been quantified. `v_cell` and `v_pack` in the
-results are this period-mean voltage, so `p_dc = v_pack · i_pack`.
+This is the exact energy of the Rint model for a constant current, for every
+chemistry built by [`thevenin_chemistry`](@ref), [`linear_chemistry`](@ref)
+and [`tabulated_chemistry`](@ref): their OCV and resistance are constant,
+affine or PCHIP, and the PCHIP antiderivative is a piecewise quartic. A
+`BatteryChemistry` built directly from arbitrary functions has no closed-form
+antiderivative; it uses Simpson's rule for the mean OCV and resistance over the
+period, which is exact for a cubic in SoC. `v_cell` and `v_pack` in the
+results are the period-mean voltage, so `p_dc = v_pack · i_pack`.
 
 The terminal voltage ``\mathrm{OCV}(s) - i_t R(s)`` must stay within
 `v_cell_min` and `v_cell_max` over the whole period. The model enforces the
@@ -182,9 +187,9 @@ limits at both period boundaries and reports those voltages as
 voltage is monotone along the path, so the boundary checks cover the period.
 With a tabulated `R(soc)` the interior is not checked.
 
-A model that evaluated OCV only at ``\mathrm{soc}_t`` would credit a discharge
-at the higher starting voltage and charge at the lower one. Every cycle would
-then gain about ``\mathrm{OCV}' \, Q \, \Delta\mathrm{soc}^2`` of energy, which an
+A model that evaluates OCV only at ``\mathrm{soc}_t`` credits a discharge
+at the higher starting voltage and charges at the lower one. Every cycle then
+gains about ``\mathrm{OCV}' \, Q \, \Delta\mathrm{soc}^2`` of energy, which an
 optimizer uses even at constant prices. The test suite checks for this
 directly: at equal prices, a lossless battery with OCV rising 1.2 V across its
 window must not lower the supply cost.
@@ -192,6 +197,21 @@ window must not lower the supply cost.
 Terminal state is set by `cyclic=true` (return to `soc_init`) or `soc_final`.
 The objective is the horizon energy cost: each snapshot's cost rate times
 ``\Delta t_t``.
+
+### Scheduling with other devices and checking the result
+
+`IVQBattery` implements the same device lifecycle as [`StorageDevice`](@ref),
+so [`solve_multiperiod_opf`](@ref) schedules IVQ batteries, PE storage and EV
+charging in one horizon. [`solve_multiperiod_ivq`](@ref) is that solve
+restricted to IVQ batteries.
+
+Each battery's `dispatch[id].diagnostics` holds residuals recomputed from the
+chemistry functions in physical units: the charge balance (Ah), terminal SoC
+error, SoC, current and voltage limit violations, and `dc_energy_error_wh`, the
+DC energy delivered to the inverter minus an independent 200-interval
+quadrature of the Rint model. The voltage check samples 201 points along each
+period's SoC path, so it also covers a tabulated `R(soc)`. Check
+[`solve_status`](@ref) and these residuals before using a schedule.
 
 !!! warning "Nonconvex — expect local optima"
     The coupled cell + inverter model over several periods is nonconvex
@@ -300,7 +320,6 @@ per-unit conditioning. Planned:
 2. **Shared `v_dc`**: couple the inverter DC rail to the battery terminal voltage
    (so the three-phase switching-polytope sees the true SoC-dependent DC rail).
 3. **Temperature / degradation** hooks on `R(soc)` and capacity.
-4. Co-optimise IVQ batteries alongside PE [`StorageDevice`](@ref)s in one horizon.
 
 ## API
 

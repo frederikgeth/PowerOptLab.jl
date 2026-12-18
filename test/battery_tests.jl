@@ -41,6 +41,20 @@
         ocv_points=[3.0, 4.0], q_cell=1.0)                    # no resistance given
 end
 
+@testset "BatteryChemistry: PCHIP antiderivative" begin
+    # The closed-form antiderivative must match a fine composite-Simpson
+    # quadrature of the interpolant itself, inside and outside the table.
+    chem = illustrative_lfp()
+    U = PowerOptLab._antiderivative(chem.ocv)
+    quad(a, b) = PowerOptLab._ivq_path_mean(chem.ocv, a, b; n=20_000) * (b - a)
+    for (a, b) in ((0.0, 1.0), (0.05, 0.98), (0.12, 0.31), (-0.2, 0.4), (0.9, 1.3))
+        @test U(b) - U(a) ≈ quad(a, b)  atol=1e-9                     # V·(SoC fraction)
+    end
+    @test U(0.0) == 0.0
+    # Constant and arbitrary functions have no PCHIP antiderivative.
+    @test PowerOptLab._antiderivative(x -> 3.0) === nothing
+end
+
 @testset "BatteryChemistry: preloaded library is monotone and cited" begin
     for chem in (illustrative_lfp(), illustrative_nmc(), illustrative_nca(),
                  illustrative_lead_acid(), illustrative_leaf())
@@ -335,6 +349,50 @@ end
     @test sum(d.p_dc) * 1.0 + ohmic_wh ≈ 0.0  atol=IVQ_ATOL_WH
 end
 
+@testset "IVQ multi-period: scheduled with PE storage through solve_multiperiod_opf" begin
+    # One horizon, one model: a PE StorageDevice and an IVQBattery at the same bus.
+    nets = [single_bus_net(; src_cost=0.20, pload=0.0),
+            single_bus_net(; src_cost=0.05, pload=0.0)]
+    chem = linear_chemistry(; v_full=3.6, v_empty=3.0, r_internal=0.01, q_cell=50.0,
+                            soc_min=0.05, soc_max=0.95)
+    ivq = IVQBattery(id="ivq", bus="bus1", chemistry=chem, n_series=300, n_parallel=1,
+                     soc_init=0.6, inverter=AdvancedInverter(id="ivq", bus="bus1", s_max=100e3),
+                     cyclic=true)
+    pe = StorageDevice(id="pe", bus="bus1", p_charge_max=20e3, p_discharge_max=20e3,
+                       energy_max=40e3, energy_init=20e3, cyclic=true)
+    # Ipopt's default bound relaxation: with bound_relax_factor=0 this mixed
+    # horizon reaches the 1000-iteration limit, while each device alone solves.
+    mixed_options = (tol=1e-9, acceptable_iter=0, max_iter=3000)
+    res = solve_multiperiod_opf(nets, [pe, ivq]; dt_h=1.0, solver_options=mixed_options)
+    @test res.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
+    @test res.dispatch["pe"].p_net[1] > 0 && res.dispatch["pe"].p_net[2] < 0
+    d = res.dispatch["ivq"]
+    @test d.p_poc[1] > 0 && d.p_poc[2] < 0
+    g = d.diagnostics
+    @test maximum(abs.(g.charge_balance_ah)) <= 1e-6                  # Ah
+    @test abs(g.terminal_soc_error) <= 1e-8                           # SoC fraction
+    @test maximum(g.voltage_limit_violation_v) <= IVQ_ATOL_V
+    @test maximum(g.current_limit_violation_a) <= 1e-6                # A
+    # The model's DC energy is exact; only solver and reference-quadrature
+    # rounding remain.
+    @test maximum(abs.(g.dc_energy_error_wh)) <= IVQ_ATOL_WH
+    # The snapshot ledger records the battery's POC injection.
+    @test res.snapshots[1]["custom_injection"]["p"] ≈
+          res.dispatch["pe"].p_net[1] + d.p_poc[1]  atol=1e-6         # W
+
+    # solve_multiperiod_ivq is the same solve restricted to IVQ batteries.
+    alone = solve_multiperiod_ivq(nets, [ivq]; dt_h=1.0, solver_options=mixed_options)
+    via_opf = solve_multiperiod_opf(nets, [ivq]; dt_h=1.0, solver_options=mixed_options)
+    @test alone.objective ≈ via_opf.objective  atol=IVQ_ATOL_COST
+    @test alone.dispatch["ivq"].soc ≈ via_opf.dispatch["ivq"].soc  atol=1e-8
+    @test solve_diagnostics(alone).device_diagnostics["ivq"].terminal_soc_error ≈ 0.0  atol=1e-8
+
+    # `configure!` reaches the shared model before the optimizer is attached.
+    seen = Ref(false)
+    solve_multiperiod_ivq(nets, [ivq]; dt_h=1.0, configure! = m -> (seen[] = true))
+    @test seen[]
+end
+
 @testset "IVQ multi-period: tabulated (LFP) chemistry via smooth operator" begin
     # Tabulated OCV(soc) ⇒ the registered smooth-operator path, end to end.
     nets = [single_bus_net(; src_cost=0.20, pload=0.0),
@@ -350,6 +408,11 @@ end
     @test sum(d.i_cell) * 1.0 ≈ 0.0  atol=1e-4               # coulomb closure
     @test all(chem.soc_min - 1e-6 .<= d.soc .<= chem.soc_max + 1e-6)   # within the window
     @test all(chem.v_cell_min - 1e-3 .<= d.v_cell .<= chem.v_cell_max + 1e-3)
+    # PCHIP OCV across several knots: the antiderivative form is exact, so the
+    # DC energy agrees with an independent 200-interval quadrature of the
+    # chemistry functions (a 3-point Simpson rule was off by ≈ 89 Wh here).
+    @test maximum(abs.(d.diagnostics.dc_energy_error_wh)) <= IVQ_ATOL_WH
+    @test maximum(d.diagnostics.voltage_limit_violation_v) <= 1e-3      # V
 end
 
 @testset "IVQ multi-period: R(soc) resistance table through a solve" begin
@@ -366,6 +429,18 @@ end
     res = solve_multiperiod_ivq(nets, [bat]; dt_h=1.0)
     @test res.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
     @test sum(res.dispatch["b"].i_cell) * 1.0 ≈ 0.0  atol=1e-4
+    @test maximum(abs.(res.dispatch["b"].diagnostics.dc_energy_error_wh)) <= IVQ_ATOL_WH
+
+    # A chemistry built from arbitrary functions has no closed-form
+    # antiderivative and uses Simpson's rule for the period means. Its OCV is
+    # affine in SoC, so that rule is exact here too.
+    plain = PowerOptLab.BatteryChemistry("plain", s -> 3.0 + 0.6s, s -> 0.02,
+        nothing, nothing, 50.0, 2.9, 3.8, 50.0, 50.0, 0.05, 0.95, "test")
+    bat2 = IVQBattery(id="b", bus="bus1", chemistry=plain, n_series=300,
+                      n_parallel=1, soc_init=0.5, inverter=inv, cyclic=true)
+    res2 = solve_multiperiod_ivq(nets, [bat2]; dt_h=1.0)
+    @test res2.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
+    @test maximum(abs.(res2.dispatch["b"].diagnostics.dc_energy_error_wh)) <= IVQ_ATOL_WH
 end
 
 @testset "IVQ multi-period: soc_final pins the terminal state (T=1)" begin

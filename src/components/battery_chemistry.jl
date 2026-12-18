@@ -115,17 +115,23 @@ struct BatteryChemistry
     end
 end
 
-# Monotone cubic (Fritsch–Carlson / PCHIP) interpolant of `(xs, ys)`, returned as
-# a closure. It is **smooth** (C¹, continuous first derivative — what an
-# interior-point solver needs) and **shape-preserving** (no overshoot, so a
-# monotone OCV curve stays monotone), and is held flat outside `[xs[1], xs[end]]`
-# so the optimiser cannot extrapolate into non-physical voltage. The closure is
-# generic in its argument (accepts `ForwardDiff.Dual`), so it registers directly
-# as a JuMP nonlinear operator with automatic-differentiation derivatives.
+# Monotone cubic (Fritsch–Carlson / PCHIP) interpolant of `(xs, ys)`. It is C¹
+# and shape-preserving (no overshoot, so a monotone OCV curve stays monotone),
+# and is held flat outside `[xs[1], xs[end]]` so the optimizer cannot
+# extrapolate into nonphysical voltage. Evaluation is generic in its argument
+# (accepts `ForwardDiff.Dual`), so it registers directly as a JuMP nonlinear
+# operator with automatic-differentiation derivatives.
 #
-# A plain cubic spline would be C² but can overshoot — the very defect (free
-# voltage ⇒ free energy) we criticise in the source paper's raw splines — so
-# monotonicity is preferred over the extra derivative.
+# A C² cubic spline can overshoot, which turns a monotone OCV table into one
+# that hands out energy, so monotonicity is preferred over the extra derivative.
+struct _PCHIP <: Function
+    xs::Vector{Float64}
+    ys::Vector{Float64}
+    h::Vector{Float64}
+    d::Vector{Float64}
+    cumulative::Vector{Float64}     # ∫ from xs[1] to xs[k]
+end
+
 function _monotone_cubic(xs::Vector{Float64}, ys::Vector{Float64})
     n = length(xs)
     h = [xs[i+1] - xs[i] for i in 1:n-1]
@@ -140,24 +146,62 @@ function _monotone_cubic(xs::Vector{Float64}, ys::Vector{Float64})
             d[i] = (w1 + w2) / (w1 / Δ[i-1] + w2 / Δ[i])
         end
     end
-    return function (x)
-        x <= xs[1] && return ys[1] + zero(x)
-        x >= xs[n] && return ys[n] + zero(x)
-        k = 1
-        @inbounds while k < n - 1 && x > xs[k+1]
-            k += 1
-        end
-        @inbounds begin
-            t = (x - xs[k]) / h[k]
-            t2 = t * t; t3 = t2 * t
-            h00 =  2t3 - 3t2 + 1
-            h10 =  t3 - 2t2 + t
-            h01 = -2t3 + 3t2
-            h11 =  t3 - t2
-            return h00 * ys[k] + h10 * h[k] * d[k] + h01 * ys[k+1] + h11 * h[k] * d[k+1]
-        end
+    # Exact segment integrals of the cubic Hermite form.
+    cumulative = zeros(n)
+    for k in 1:n-1
+        cumulative[k+1] = cumulative[k] +
+            h[k] * ((ys[k] + ys[k+1]) / 2 + h[k] * (d[k] - d[k+1]) / 12)
+    end
+    return _PCHIP(xs, ys, h, d, cumulative)
+end
+
+_pchip_segment(p::_PCHIP, x) = begin
+    k = 1
+    @inbounds while k < length(p.xs) - 1 && x > p.xs[k+1]
+        k += 1
+    end
+    k
+end
+
+function (p::_PCHIP)(x)
+    xs, ys = p.xs, p.ys; n = length(xs)
+    x <= xs[1] && return ys[1] + zero(x)
+    x >= xs[n] && return ys[n] + zero(x)
+    k = _pchip_segment(p, x)
+    @inbounds begin
+        hk = p.h[k]
+        t = (x - xs[k]) / hk
+        t2 = t * t; t3 = t2 * t
+        return (2t3 - 3t2 + 1) * ys[k] + (t3 - 2t2 + t) * hk * p.d[k] +
+               (-2t3 + 3t2) * ys[k+1] + (t3 - t2) * hk * p.d[k+1]
     end
 end
+
+# Antiderivative of a PCHIP interpolant, zero at xs[1] and continued linearly
+# outside the table, where the interpolant is held flat.
+struct _PCHIPIntegral <: Function
+    p::_PCHIP
+end
+
+function (F::_PCHIPIntegral)(x)
+    p = F.p; xs, ys = p.xs, p.ys; n = length(xs)
+    x <= xs[1] && return ys[1] * (x - xs[1])
+    x >= xs[n] && return p.cumulative[n] + ys[n] * (x - xs[n])
+    k = _pchip_segment(p, x)
+    @inbounds begin
+        hk = p.h[k]
+        t = (x - xs[k]) / hk
+        t2 = t * t; t3 = t2 * t; t4 = t3 * t
+        return p.cumulative[k] + hk * (
+            (t4 / 2 - t3 + t) * ys[k] + (t4 / 4 - 2t3 / 3 + t2 / 2) * hk * p.d[k] +
+            (-t4 / 2 + t3) * ys[k+1] + (t4 / 4 - t3 / 3) * hk * p.d[k+1])
+    end
+end
+
+# Closed-form antiderivative of a chemistry function, or `nothing` when none is
+# known (a `BatteryChemistry` built directly from an arbitrary function).
+_antiderivative(f::_PCHIP) = _PCHIPIntegral(f)
+_antiderivative(f) = nothing
 
 """
     thevenin_chemistry(; name, v_nominal, r_internal, q_cell, kwargs...)
