@@ -68,10 +68,11 @@ makedocs(
                 ],
             ],
             "Battery storage" => [
-                "Battery storage overview" => "components/battery_storage.md",
+                "Battery storage models" => "components/battery_storage.md",
                 "Comparing PE and IVQ" => "tutorials/battery_storage_models.md",
-                "Power-energy model" => "components/devices.md",
+                "Power-energy model" => "components/pe_storage.md",
                 "Current-voltage-charge model" => "components/ivq_battery.md",
+                "Cell chemistry data" => "components/battery_chemistry_data.md",
                 "Battery storage API" => "components/battery_storage_api.md",
             ],
             "Electric vehicles" => [

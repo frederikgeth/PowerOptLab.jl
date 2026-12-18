@@ -358,6 +358,50 @@ For a research application, record the OCV/resistance test protocol, capacity,
 current and voltage limits, temperature and state of health. The
 `illustrative_*` presets provide demonstration shapes rather than calibration.
 
+## Check energy conservation when OCV varies
+
+The cycles above use a constant OCV, so every ampere-hour carries the same
+energy. With ``OCV(soc)=3.0+0.6soc`` it does not: discharging from a high SoC
+releases more energy per ampere-hour than recharging at a lower SoC absorbs. A
+schedule must account for the voltage along the whole SoC path of each period,
+not only at its start. Otherwise each cycle gains energy the cell does not
+have, and an optimizer exploits it.
+
+The stored energy of the pack is ``U(soc)=n_s n_p q_{cell}\int_0^{soc} OCV\,ds``,
+which is ``n_s n_p q_{cell}(3.0\,soc+0.3\,soc^2)`` for this line. Over one
+period, the DC energy delivered must equal the drop in stored energy minus the
+cell's ohmic loss ``n_s n_p R i_{cell}^2 \Delta t``. Discharge in the expensive
+interval now stops where the cell voltage at the *end* of the interval reaches
+3.0 V: ``3.0+0.6(0.5-i/q_{cell})-Ri=3.0``, so ``i=0.3/(0.6/q_{cell}+R)``.
+
+```julia
+ivq_linear = solve_multiperiod_ivq(nets, [pack(linear_cell)];
+    dt_h=dt_h, s_base=ac_power_base, solver_options=options)
+@assert solve_status(ivq_linear).publishable
+ivql = ivq_linear.dispatch["bat"]
+
+stored_wh(soc) = ns*np*q_cell*(3.0*soc + 0.3*soc^2)
+for t in 1:2
+    ohmic_wh = ns*np*resistance*ivql.i_cell[t]^2*dt_h
+    @assert abs(ivql.p_dc[t]*dt_h - (stored_wh(ivql.soc[t]) - stored_wh(ivql.soc[t+1]) - ohmic_wh)) < 0.1
+end
+@assert maximum(abs.(ivql.diagnostics.dc_energy_error_wh)) < 0.1
+@assert maximum(ivql.diagnostics.voltage_limit_violation_v) < 0.001
+
+end_limited_current = 0.3/(0.6/q_cell + resistance)
+@assert abs(ivql.i_cell[1] - end_limited_current) < 1e-4
+@assert abs(ivql.v_cell_end[1] - 3.0) < 0.001
+println("Linear-OCV cycle: i_cell = ", round.(ivql.i_cell; digits=4),
+        " A; end-of-discharge voltage = ", round(ivql.v_cell_end[1]; digits=4), " V")
+```
+
+The discharge current is set by the voltage at the end of the interval, which
+is lower than at its start. A PE model with a fixed rating has no equivalent:
+the same stored energy at a lower OCV delivers less power before reaching the
+voltage limit. The `diagnostics` field holds the energy and voltage residuals
+checked here for any IVQ schedule; see the
+[IVQ time discretization](../components/ivq_battery.md#Time-discretization).
+
 ## Interpret and extend the comparison
 
 This experiment shows both agreement and a reason for disagreement. PE matches
@@ -376,6 +420,7 @@ The current IVQ/inverter coupling enforces DC power balance. Set inverter
 track the instantaneous SoC-dependent cell terminal rail. A conclusion about
 that switching limit needs a model that represents the coupling explicitly.
 
-Continue with [PE storage](../components/devices.md),
-[IVQ equations and scope](../components/ivq_battery.md) and the
+Continue with [PE storage](../components/pe_storage.md),
+[IVQ equations and scope](../components/ivq_battery.md),
+[cell chemistry data](../components/battery_chemistry_data.md) and the
 [battery storage API](../components/battery_storage_api.md).

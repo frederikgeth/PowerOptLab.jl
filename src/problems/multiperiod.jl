@@ -16,9 +16,9 @@ Result of [`solve_multiperiod_opf`](@ref).
   (SI), one per input net, in order.
 - `dispatch::Dict{String,NamedTuple}` — per device id, SI trajectories over the
   horizon: `p_charge`, `p_discharge`, `p_net` (discharge positive), `q`
-  (each length `T`), and `soc` (length `T+1`, energy in Wh at each step boundary,
-  `soc[1]` = initial). `energy_wh` is the explicit energy name (`soc` is retained
-  for compatibility). PE devices also report phase P/Q, conductor currents,
+  (each length `T`), and `energy_wh` (length `T+1`, stored energy in Wh at each
+  step boundary, `energy_wh[1]` = initial). `soc` is a compatibility alias with
+  the same Wh values; it is not a dimensionless state of charge. PE devices also report phase P/Q, conductor currents,
   operating-mode metadata and independent physical residuals in `diagnostics`.
 - `solve::SolveStatus` — exact normalized status and publication decision.
 """
@@ -136,7 +136,7 @@ end
 """
     solve_multiperiod_opf(nets, devices; kwargs...) -> MultiperiodResult
 
-Co-optimise a sequence of network snapshots `nets` (one BMOPFTools net dict per
+Co-optimize a sequence of network snapshots `nets` (one BMOPFTools net dict per
 period, in chronological order) with a set of storage/EV `devices` whose state of
 charge couples the periods. The snapshots share one JuMP model and one objective
 (the sum of each snapshot's generation cost); the devices arbitrage across time
@@ -148,8 +148,11 @@ slack import price set via each net's `voltage_source` `cost`, or differing load
 # Arguments
 - `nets::Vector` — `T` network dicts (`parse_bmopf` output), one per period.
 - `devices::Vector` — [`AbstractDevice`](@ref) instances implementing the
-  validation/stamp/link/extract lifecycle. Built-in storage and EV devices
-  require their bus/terminals to exist in every snapshot.
+  validation/stamp/link/extract lifecycle: [`StorageDevice`](@ref),
+  [`EVDevice`](@ref), [`ChargingSession`](@ref) and [`IVQBattery`](@ref) can be
+  mixed in one horizon. Their bus/terminals must exist in every snapshot.
+  `dispatch[id]` for an `IVQBattery` has the fields listed in
+  [`MultiperiodIVQResult`](@ref).
 
 # Keywords
 - `dt_h=1.0` — uniform period duration in hours (compatibility shorthand).
@@ -167,7 +170,7 @@ optimality. Inspect `dispatch[id].diagnostics` in physical units.
 
 # Returns
 A [`MultiperiodResult`](@ref) with the per-period solutions and each device's SI
-charge/discharge/SOC trajectory.
+charge, discharge and stored-energy trajectories.
 """
 function solve_multiperiod_opf(nets::AbstractVector, devices::AbstractVector;
                                dt_h::Real=1.0,

@@ -29,9 +29,14 @@ inter-temporal state of charge. Powers are SI watts, energies SI watt-hours.
 
 # Optional
 - `phase_terminals=["1"]`, `neutral="n"` — the inverter's phase conductor(s) and
-  the return terminal (`nothing` if referenced directly to ground).
+  the return terminal (`nothing` if referenced directly to ground). Each phase
+  injects between its terminal and `neutral` (wye connection); phase-to-phase
+  (delta) ports are not supported.
 - `energy_min=0.0` — lower energy bound (Wh).
-- `q_min=0.0`, `q_max=0.0` — reactive-power box (var); default is unity power factor.
+- `q_min=0.0`, `q_max=0.0` — reactive-power box (var); default is unity power
+  factor. Without `s_max` or `i_max`, P and Q are limited independently, so the
+  capability is a rectangle rather than a circle; supply `s_max` (or `i_max`)
+  when you allow reactive power.
 - `eff_charge=1.0`, `eff_discharge=1.0` — one-way efficiencies (0,1].
 - `cyclic=true` — require the terminal state of charge to equal `energy_init`.
 - `energy_final=nothing` — if set, pin the terminal energy to this value (Wh),
@@ -44,6 +49,9 @@ inter-temporal state of charge. Powers are SI watts, energies SI watt-hours.
 - `operation=:relaxed`, `complementarity_tolerance=1e-8` — normalized product
   bound on bidirectional operation. `:complementarity` requires an MPCC solver;
   `:independent` is an explicitly unphysical outer relaxation in general.
+
+The model has no self-discharge, no degradation cost and no state-dependent
+power derating: the power limits apply at every stored energy.
 """
 Base.@kwdef struct StorageDevice <: AbstractDevice
     id::String

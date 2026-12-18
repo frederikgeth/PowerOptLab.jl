@@ -34,7 +34,7 @@ See the [EV API](api.md) for the full field list of [`EVDevice`](@ref).
 
 ## Shared physics and migration
 
-The device uses the [PE storage energy balance](../components/devices.md).
+The device uses the [PE storage energy balance](../components/pe_storage.md).
 Its availability and departure constraints are described in the
 [scientific model](model.md). Read the [operating-mode guide](modes.md) before
 using V2G, and the [compatibility guide](migration.md) when reproducing studies

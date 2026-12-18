@@ -115,17 +115,23 @@ struct BatteryChemistry
     end
 end
 
-# Monotone cubic (Fritsch–Carlson / PCHIP) interpolant of `(xs, ys)`, returned as
-# a closure. It is **smooth** (C¹, continuous first derivative — what an
-# interior-point solver needs) and **shape-preserving** (no overshoot, so a
-# monotone OCV curve stays monotone), and is held flat outside `[xs[1], xs[end]]`
-# so the optimiser cannot extrapolate into non-physical voltage. The closure is
-# generic in its argument (accepts `ForwardDiff.Dual`), so it registers directly
-# as a JuMP nonlinear operator with automatic-differentiation derivatives.
+# Monotone cubic (Fritsch–Carlson / PCHIP) interpolant of `(xs, ys)`. It is C¹
+# and shape-preserving (no overshoot, so a monotone OCV curve stays monotone),
+# and is held flat outside `[xs[1], xs[end]]` so the optimizer cannot
+# extrapolate into nonphysical voltage. Evaluation is generic in its argument
+# (accepts `ForwardDiff.Dual`), so it registers directly as a JuMP nonlinear
+# operator with automatic-differentiation derivatives.
 #
-# A plain cubic spline would be C² but can overshoot — the very defect (free
-# voltage ⇒ free energy) we criticise in the source paper's raw splines — so
-# monotonicity is preferred over the extra derivative.
+# A C² cubic spline can overshoot, which turns a monotone OCV table into one
+# that hands out energy, so monotonicity is preferred over the extra derivative.
+struct _PCHIP <: Function
+    xs::Vector{Float64}
+    ys::Vector{Float64}
+    h::Vector{Float64}
+    d::Vector{Float64}
+    cumulative::Vector{Float64}     # ∫ from xs[1] to xs[k]
+end
+
 function _monotone_cubic(xs::Vector{Float64}, ys::Vector{Float64})
     n = length(xs)
     h = [xs[i+1] - xs[i] for i in 1:n-1]
@@ -140,24 +146,62 @@ function _monotone_cubic(xs::Vector{Float64}, ys::Vector{Float64})
             d[i] = (w1 + w2) / (w1 / Δ[i-1] + w2 / Δ[i])
         end
     end
-    return function (x)
-        x <= xs[1] && return ys[1] + zero(x)
-        x >= xs[n] && return ys[n] + zero(x)
-        k = 1
-        @inbounds while k < n - 1 && x > xs[k+1]
-            k += 1
-        end
-        @inbounds begin
-            t = (x - xs[k]) / h[k]
-            t2 = t * t; t3 = t2 * t
-            h00 =  2t3 - 3t2 + 1
-            h10 =  t3 - 2t2 + t
-            h01 = -2t3 + 3t2
-            h11 =  t3 - t2
-            return h00 * ys[k] + h10 * h[k] * d[k] + h01 * ys[k+1] + h11 * h[k] * d[k+1]
-        end
+    # Exact segment integrals of the cubic Hermite form.
+    cumulative = zeros(n)
+    for k in 1:n-1
+        cumulative[k+1] = cumulative[k] +
+            h[k] * ((ys[k] + ys[k+1]) / 2 + h[k] * (d[k] - d[k+1]) / 12)
+    end
+    return _PCHIP(xs, ys, h, d, cumulative)
+end
+
+_pchip_segment(p::_PCHIP, x) = begin
+    k = 1
+    @inbounds while k < length(p.xs) - 1 && x > p.xs[k+1]
+        k += 1
+    end
+    k
+end
+
+function (p::_PCHIP)(x)
+    xs, ys = p.xs, p.ys; n = length(xs)
+    x <= xs[1] && return ys[1] + zero(x)
+    x >= xs[n] && return ys[n] + zero(x)
+    k = _pchip_segment(p, x)
+    @inbounds begin
+        hk = p.h[k]
+        t = (x - xs[k]) / hk
+        t2 = t * t; t3 = t2 * t
+        return (2t3 - 3t2 + 1) * ys[k] + (t3 - 2t2 + t) * hk * p.d[k] +
+               (-2t3 + 3t2) * ys[k+1] + (t3 - t2) * hk * p.d[k+1]
     end
 end
+
+# Antiderivative of a PCHIP interpolant, zero at xs[1] and continued linearly
+# outside the table, where the interpolant is held flat.
+struct _PCHIPIntegral <: Function
+    p::_PCHIP
+end
+
+function (F::_PCHIPIntegral)(x)
+    p = F.p; xs, ys = p.xs, p.ys; n = length(xs)
+    x <= xs[1] && return ys[1] * (x - xs[1])
+    x >= xs[n] && return p.cumulative[n] + ys[n] * (x - xs[n])
+    k = _pchip_segment(p, x)
+    @inbounds begin
+        hk = p.h[k]
+        t = (x - xs[k]) / hk
+        t2 = t * t; t3 = t2 * t; t4 = t3 * t
+        return p.cumulative[k] + hk * (
+            (t4 / 2 - t3 + t) * ys[k] + (t4 / 4 - 2t3 / 3 + t2 / 2) * hk * p.d[k] +
+            (-t4 / 2 + t3) * ys[k+1] + (t4 / 4 - t3 / 3) * hk * p.d[k+1])
+    end
+end
+
+# Closed-form antiderivative of a chemistry function, or `nothing` when none is
+# known (a `BatteryChemistry` built directly from an arbitrary function).
+_antiderivative(f::_PCHIP) = _PCHIPIntegral(f)
+_antiderivative(f) = nothing
 
 """
     thevenin_chemistry(; name, v_nominal, r_internal, q_cell, kwargs...)
@@ -313,7 +357,7 @@ end
 # for the (representative, not measured) capacity/limits.
 
 """
-    illustrative_lfp(; q_cell=100.0, r_internal=0.006, kwargs...)
+    illustrative_lfp(; q_cell=100.0, r_internal=0.0008, kwargs...)
 
 **Illustrative** lithium iron phosphate (LFP) shape — a flat ~3.2–3.3 V plateau
 between sharp knees. The flat OCV is where a constant-voltage PE-model is least
@@ -321,8 +365,11 @@ wrong in mid-SoC yet where the terminal-voltage and current limits still bite
 hardest at the knees — a good stress case for the IVQ model. Hand-drawn to a
 typical LFP voltage band (knee ≈ 2.5 V, nominal ≈ 3.2 V, charged ≈ 3.65 V); *not*
 a fit. `q_cell`/`r_internal` are representative round numbers, not a specific cell.
+The 0.8 mΩ resistance is of the sub-milliohm order of large prismatic cells, so
+the default 1C current is reachable within the voltage limits on the plateau
+(1C charge raises the terminal voltage by 0.08 V).
 """
-function illustrative_lfp(; q_cell::Float64=100.0, r_internal::Float64=0.006,
+function illustrative_lfp(; q_cell::Float64=100.0, r_internal::Float64=0.0008,
                           i_charge_max::Float64=q_cell, i_discharge_max::Float64=q_cell,
                           soc_min::Float64=0.05, soc_max::Float64=0.98)
     soc = [0.0, 0.03, 0.08, 0.15, 0.30, 0.50, 0.70, 0.85, 0.92, 0.97, 1.0]
@@ -377,13 +424,15 @@ function illustrative_nca(; q_cell::Float64=3.2, r_internal::Float64=0.035,
 end
 
 """
-    illustrative_lead_acid(; q_cell=100.0, r_internal=0.004, kwargs...)
+    illustrative_lead_acid(; q_cell=100.0, r_internal=0.0007, kwargs...)
 
 **Illustrative** lead-acid shape — a roughly linear OCV from ≈ 1.75 V (empty) to
 ≈ 2.15 V (full) per cell, via [`linear_chemistry`](@ref). Consistent with the
 textbook flooded/AGM OCV–SoC relation (e.g. IEEE 1188); endpoints only, *not* a fit.
+`r_internal` is per cell: 0.7 mΩ is one sixth of a round 4 mΩ for a 12 V block,
+so the default 1C discharge sags the cell by 0.07 V.
 """
-function illustrative_lead_acid(; q_cell::Float64=100.0, r_internal::Float64=0.004,
+function illustrative_lead_acid(; q_cell::Float64=100.0, r_internal::Float64=0.0007,
                                 i_charge_max::Float64=0.2q_cell, i_discharge_max::Float64=q_cell,
                                 soc_min::Float64=0.2, soc_max::Float64=1.0)
     return linear_chemistry(; name="illustrative-lead-acid", v_full=2.15, v_empty=1.75,

@@ -7,7 +7,8 @@ bytes were packed from. The Git tree keeps only compact review files.
 
 | Manifest | Status | Contents |
 |---|---|---|
-| `current.json` (= `current-e05b2c7d.json`) | Current | CSIRO 10 kVA LCL / sinusoidal-PWM fixture with the declared 13 A / 25 A ratings: matched benchmark (15 points, PF/OPF agreement), 60 matched EMT references, carrier-domain (972 points) and DC-boundary validations |
+| `current.json` (= `current-0739178e.json`) | Current | CSIRO 10 kVA LCL / sinusoidal-PWM fixture with the declared 13 A / 25 A ratings: matched benchmark (15 points, PF/OPF agreement), 60 matched EMT references, carrier-domain (972 points) and DC-boundary validations |
+| `current-e05b2c7d.json` | Superseded | Same campaign generated before the storage changes; its source hashes no longer match `src/`. Physical results are identical to `current-0739178e.json` |
 
 The previous manifest, `current-936bc27b.json` (6 kVA fixture), and its bundle are
 in Git history at `9056e49`; see [study history](../HISTORY.md).

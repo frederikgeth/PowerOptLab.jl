@@ -54,10 +54,8 @@ A current–voltage battery: `n_series × n_parallel` cells of a
 - `cyclic::Bool=true` — require terminal SoC to return to `soc_init`.
 - `soc_final::Union{Float64,Nothing}=nothing` — pin terminal SoC (overrides `cyclic`).
 
-The multi-period charge balance uses a forward update `q[t+1] = q[t] − i[t]·Δt`,
-which is *exact* for the piecewise-constant current of each period (there is one
-current variable per period, not per time node). A true trapezoidal rule needs
-currents at all `T+1` nodes with consistent endpoint semantics and is deferred.
+In [`solve_multiperiod_ivq`](@ref) each period has one constant cell current;
+the charge balance `soc[t+1] = soc[t] − i[t]·Δt/q` is exact for it.
 """
 Base.@kwdef struct IVQBattery <: AbstractDevice
     id::String
@@ -169,10 +167,77 @@ function _stamp_battery!(ctx, battery::IVQBattery, inv_handles)
     return _BatHandles(ipu, vpu, vbase, ibase, soc, ns, np)
 end
 
-function stamp_device!(ctx, battery::IVQBattery; kwargs...)
+# Stamp `battery` and its inverter into one snapshot. Without `period` the SoC is
+# fixed at `soc_init` (one operating point, as in `solve_ivq_battery`). With
+# `period=t` the SoC at the two boundaries of period t are decision variables
+# shared with the neighboring periods, and `link_device!` adds the charge
+# balance; this is the form `solve_multiperiod_opf` uses.
+function stamp_device!(ctx, battery::IVQBattery;
+                       period::Union{Nothing,Integer}=nothing, kwargs...)
     inverter = stamp_device!(ctx, battery.inverter)
-    pack = _stamp_battery!(ctx, battery, inverter)
-    return (inverter=inverter, pack=pack)
+    if period === nothing
+        pack = _stamp_battery!(ctx, battery, inverter)
+        return (inverter=inverter, pack=pack)
+    end
+    m = _opf_model(ctx)
+    state = _ivq_model_state!(m, battery)
+    soc_start = _ivq_soc_node!(m, battery, state, period)
+    soc_end = _ivq_soc_node!(m, battery, state, period + 1)
+    return _stamp_battery_mp!(ctx, battery, soc_start, soc_end, inverter, state)
+end
+
+# Per-period handles of a battery in a multi-period model. The current and
+# voltages are per-unit on the battery's DC bases; `soc_*` are the shared SoC
+# nodes. `vpu_mean` is the Simpson period-mean voltage, used for the DC power
+# only when the chemistry has no closed-form antiderivative.
+struct _IVQPeriodHandles
+    inverter
+    ipu
+    vpu_start
+    vpu_end
+    vpu_mean
+    vbase::Float64
+    ibase::Float64
+    soc_start
+    soc_end
+    state
+end
+
+# Model-level state shared by all periods of one battery: its chemistry
+# functions and their antiderivatives as model expressions (operators are
+# registered once), and its SoC node variables, created on first use so that
+# consecutive periods share the boundary between them.
+function _ivq_model_state!(m::JuMP.Model, battery::IVQBattery)
+    store = get!(m.ext, :poweroptlab_ivq_batteries, Dict{String,Any}())
+    get!(store, battery.id) do
+        chem = battery.chemistry; id = battery.id
+        op(f, name) = JuMP.add_nonlinear_operator(m, 1, f; name=Symbol(name, "_", id))
+        ocv, ocv_integral = if chem.ocv_affine !== nothing
+            a, b = chem.ocv_affine
+            (s -> JuMP.@expression(m, a + b * s), s -> JuMP.@expression(m, a * s + b * s^2 / 2))
+        else
+            F = _antiderivative(chem.ocv)
+            (op(chem.ocv, :ocv), F === nothing ? nothing : op(F, :ocv_integral))
+        end
+        r, r_integral = if chem.r_constant !== nothing
+            R = chem.r_constant
+            (_ -> R, s -> R * s)
+        else
+            F = _antiderivative(chem.r_internal)
+            (op(chem.r_internal, :rint), F === nothing ? nothing : op(F, :rint_integral))
+        end
+        (ocv=ocv, ocv_integral=ocv_integral, r=r, r_integral=r_integral,
+         nodes=Dict{Int,JuMP.VariableRef}())
+    end
+end
+
+function _ivq_soc_node!(m, battery::IVQBattery, state, k::Integer)
+    get!(state.nodes, k) do
+        chem = battery.chemistry
+        JuMP.@variable(m, base_name="soc_$(battery.id)[$k]",
+            lower_bound=chem.soc_min, upper_bound=chem.soc_max,
+            start=battery.soc_init)
+    end
 end
 
 function extract_device(battery::IVQBattery, handles::NamedTuple,
@@ -211,6 +276,7 @@ Result of [`solve_ivq_battery`](@ref). SI units throughout.
 - `v_cell`, `i_cell` — cell terminal voltage (V) and signed current (A; > 0 discharge).
 - `v_pack`, `i_pack` — pack terminal voltage (V) and current (A).
 - `bus::Dict{String,Any}` — the BMOPFTools `result["bus"]`.
+- `solve::SolveStatus` — normalized status and publication decision.
 """
 struct IVQBatteryResult <: AbstractSolveResult
     termination_status::String
@@ -317,18 +383,30 @@ end
 
 # ── Multi-period ─────────────────────────────────────────────────────────────
 #
-# Several snapshots co-optimised in one model with each battery's state of charge
-# linking the periods — the IVQ analogue of `solve_multiperiod_opf`. Now the SoC
-# is a decision variable, so the terminal voltage `OCV(soc)` is a function of a
-# variable: for a `linear`/`thevenin` chemistry (affine OCV) it embeds as a plain
-# expression; for a `tabulated` chemistry the monotone-cubic OCV(soc) (and any
-# R(soc)) is registered ONCE as a smooth JuMP nonlinear operator and reused
-# across snapshots.
+# Several snapshots co-optimized in one model, with each battery's state of
+# charge linking the periods: the IVQ analogue of `solve_multiperiod_opf`. The
+# SoC is a decision variable, so OCV(soc) is a function of a variable. For an
+# affine OCV (`linear`/`thevenin`) it is a plain expression; for a `tabulated`
+# chemistry the PCHIP OCV(soc), and any R(soc), is registered once as a JuMP
+# nonlinear operator and reused across snapshots.
 #
-# Because each snapshot's current is piecewise-constant over its period, the
-# charge balance q[t+1] = q[t] − i[t]·Δt is exact (`:forward`); a `:trapezoidal`
-# option averages consecutive period currents for users who model nodal currents.
-
+# Time discretization. Each period has one cell current i, held constant over
+# the period, so the SoC moves linearly from soc[t] to soc[t+1]:
+#
+#   * charge:  soc[t+1] = soc[t] − i·Δt / q        (exact for constant i)
+#   * energy:  ∫ v·i dt = q·[(U(s₀) − U(s₁)) − i·(W(s₀) − W(s₁))]
+#              with U, W the antiderivatives of OCV and R in SoC
+#   * voltage: v(s) = OCV(s) − i·R(s) must lie in [v_min, v_max] for every s on the path
+#
+# The energy form follows from i·Δt = q·(s₀ − s₁) and is exact for every
+# chemistry built by the constructors here (affine, constant, or PCHIP, whose
+# antiderivative is a piecewise quartic). A `BatteryChemistry` built from an
+# arbitrary function falls back to Simpson's rule for the path means.
+# Evaluating OCV only at soc[t] instead credits a discharge at the higher start
+# voltage and charges at the lower one: a cycle then gains about OCV′·Q·Δsoc² of
+# energy that the optimizer can use. With monotone OCV and constant R the
+# terminal voltage is monotone along the path, so its bounds at the two period
+# boundaries bound the whole period.
 """
     MultiperiodIVQResult
 
@@ -337,9 +415,21 @@ Result of [`solve_multiperiod_ivq`](@ref). SI units throughout.
 # Fields
 - `termination_status::String`, `objective::Float64`.
 - `snapshots::Vector{Dict{String,Any}}` — the per-period BMOPFTools result dict.
-- `dispatch::Dict{String,NamedTuple}` — per battery id: `i_cell`, `v_cell`,
-  `i_pack`, `v_pack`, `p_poc`, `q_poc`, `p_dc` (each length `T`) and `soc`
-  (length `T+1`, 0–1, with `soc[1]` the initial state). SI throughout.
+- `dispatch::Dict{String,NamedTuple}` — per battery id, each of length `T`:
+  `i_cell`, `i_pack` (A, > 0 discharge); `v_cell`, `v_pack`, the period-mean
+  terminal voltage (V), so that `p_dc = v_pack·i_pack` is the period-mean DC
+  power (W); `v_cell_start`, `v_cell_end`, the cell terminal voltage (V) at the
+  two period boundaries, where the voltage limits are enforced; `p_poc`, `q_poc`
+  (W, var); `p_conv`, `p_loss`, the inverter's converter-side power and loss
+  (W). `soc` has length `T+1` (0–1, `soc[1]` the initial state).
+  `diagnostics` holds physical residuals recomputed from the chemistry
+  functions: `charge_balance_ah`, `terminal_soc_error`, `soc_bound_violation`,
+  `current_limit_violation_a`, `voltage_limit_violation_v` (the Rint voltage
+  sampled at 201 points along each period's SoC path), and
+  `dc_energy_error_wh` (the DC energy delivered to the inverter minus
+  the integral of pack voltage times current over the period, evaluated from
+  the chemistry functions by a 200-interval Simpson rule).
+- `solve::SolveStatus` — normalized status and publication decision.
 
 The coupled cell + inverter model is nonconvex, so `solve_multiperiod_ivq` finds
 a local optimum and may not converge for every configuration; a non-`LOCALLY_SOLVED`
@@ -357,62 +447,157 @@ solve_status(result::MultiperiodIVQResult) = result.solve
 
 solve_diagnostics(result::MultiperiodIVQResult) =
     (objective=result.objective, periods=length(result.snapshots),
-     devices=length(result.dispatch))
+     devices=length(result.dispatch),
+     device_diagnostics=Dict(id => d.diagnostics for (id, d) in result.dispatch))
 
-# Stamp one battery into snapshot `ctx` at SoC variable `soc_t`, coupling its DC
-# power to the inverter `ih`. Modelled in PACK quantities per-unit on the
-# battery's own DC bases (well-conditioned; see `_stamp_battery!`). `ocv_op`/`r_op`
-# are the registered smooth operators (or `nothing` when OCV is affine / R
-# constant). Returns (ipu, vpu, vbase, ibase).
-function _stamp_battery_mp!(ctx, battery::IVQBattery, soc_t, ih, ocv_op, r_op)
+# Stamp one battery into snapshot `ctx` for the period from SoC `soc_start` to
+# `soc_end`: the cell current and its limits, and the terminal-voltage limits at
+# both period boundaries. The DC coupling to the inverter needs the period
+# length and is added by `link_device!`.
+function _stamp_battery_mp!(ctx, battery::IVQBattery, soc_start, soc_end, ih, state)
     m = _opf_model(ctx)
     chem = battery.chemistry
     ns = battery.n_series; np = battery.n_parallel
-    vbase, ibase = _dc_bases(chem, ns, np); pbase = vbase * ibase
+    vbase, ibase = _dc_bases(chem, ns, np)
 
     ipu = JuMP.@variable(m, base_name = "ipu_$(battery.id)", start = 0.0)   # > 0 discharge
     JuMP.@constraint(m, ipu >= -np * chem.i_charge_max / ibase)
     JuMP.@constraint(m, ipu <=  np * chem.i_discharge_max / ibase)
+    i_cell = JuMP.@expression(m, ipu * ibase / np)                         # A
 
-    ocv_expr = if chem.ocv_affine !== nothing
-        a, b = chem.ocv_affine
-        JuMP.@expression(m, a + b * soc_t)
-    else
-        ocv_op(soc_t)
+    # With monotone OCV and constant R the terminal voltage is monotone along
+    # the period's SoC path, so its bounds at the boundaries bound the period.
+    vpu_bounds = map((soc_start, soc_end)) do s
+        v = JuMP.@expression(m, ns * (state.ocv(s) - i_cell * state.r(s)) / vbase)
+        JuMP.@constraint(m, v >= ns * chem.v_cell_min / vbase)
+        JuMP.@constraint(m, v <= ns * chem.v_cell_max / vbase)
+        v
     end
-    r_expr = chem.r_constant !== nothing ? chem.r_constant : r_op(soc_t)
 
-    # Pack terminal voltage (per-unit): vpu = [n_series·(OCV(soc) − i_cell·R)] / vbase.
-    vpu = JuMP.@expression(m, (ns * ocv_expr - ipu * ibase * (ns * r_expr / np)) / vbase)
-    JuMP.@constraint(m, vpu >= ns * chem.v_cell_min / vbase)
-    JuMP.@constraint(m, vpu <= ns * chem.v_cell_max / vbase)
-
-    JuMP.@constraint(m, vpu * ipu * pbase == ih.p_dc * ih.sb)
-    return ipu, vpu, vbase, ibase
+    vpu_mean = if state.ocv_integral === nothing || state.r_integral === nothing
+        mid = JuMP.@expression(m, 0.5 * (soc_start + soc_end))
+        mean(f) = (f(soc_start) + 4 * f(mid) + f(soc_end)) / 6
+        JuMP.@expression(m, ns * (mean(state.ocv) - i_cell * mean(state.r)) / vbase)
+    else
+        nothing
+    end
+    return _IVQPeriodHandles(ih, ipu, vpu_bounds[1], vpu_bounds[2], vpu_mean,
+                             vbase, ibase, soc_start, soc_end, state)
 end
 
-function link_device!(model, battery::IVQBattery, handles::NamedTuple, sb,
+function link_device!(model, battery::IVQBattery, handles::AbstractVector, sb,
                       grid::TimeGrid)
-    soc = handles.soc
-    current = handles.current
-    ibase = handles.ibase
-    capacity_ah = battery.chemistry.q_cell * battery.n_parallel
-    for t in 1:length(grid)
+    T = length(grid)
+    chem = battery.chemistry
+    ns = battery.n_series; np = battery.n_parallel
+    soc = [handles[1].soc_start; [h.soc_end for h in handles]]
+    capacity_ah = chem.q_cell * np
+    JuMP.@constraint(model, soc[1] == battery.soc_init)
+    for t in 1:T
+        h = handles[t]
         JuMP.@constraint(model,
-            soc[t+1] == soc[t] - grid[t] * current[t] * ibase / capacity_ah)
+            soc[t+1] == soc[t] - grid[t] * h.ipu * h.ibase / capacity_ah)
+        # DC coupling. With the charge balance, i·Δt = q·(s₀ − s₁) per cell, so
+        # the period's DC energy is ns·np·q·[(U(s₀) − U(s₁)) − i·(W(s₀) − W(s₁))],
+        # with U and W the antiderivatives of OCV and R: exact for any period.
+        pbase = h.vbase * h.ibase
+        inverter_pu = JuMP.@expression(model, h.inverter.p_dc * h.inverter.sb / pbase)
+        if h.vpu_mean === nothing
+            U = h.state.ocv_integral; W = h.state.r_integral
+            i_cell = JuMP.@expression(model, h.ipu * h.ibase / np)
+            JuMP.@constraint(model,
+                ns * np * chem.q_cell * ((U(soc[t]) - U(soc[t+1])) -
+                    i_cell * (W(soc[t]) - W(soc[t+1]))) / (grid[t] * pbase) == inverter_pu)
+        else
+            JuMP.@constraint(model, h.vpu_mean * h.ipu == inverter_pu)
+        end
     end
     if battery.soc_final !== nothing
-        JuMP.@constraint(model, soc[length(grid)+1] == battery.soc_final)
+        JuMP.@constraint(model, soc[T+1] == battery.soc_final)
     elseif battery.cyclic
-        JuMP.@constraint(model, soc[length(grid)+1] == soc[1])
+        JuMP.@constraint(model, soc[T+1] == soc[1])
     end
-    return soc
+    return (soc=soc, durations_h=copy(grid.durations_h))
 end
+
+# Mean of f over the straight SoC path from a to b, by composite Simpson's rule
+# on `n` (even) subintervals. Independent of the model's three-point rule.
+function _ivq_path_mean(f, a, b; n::Int=200)
+    abs(b - a) <= eps(Float64) && return float(f(a))
+    h = (b - a) / n
+    acc = f(a) + f(b)
+    for k in 1:n-1
+        acc += (isodd(k) ? 4 : 2) * f(a + k * h)
+    end
+    return acc * h / 3 / (b - a)
+end
+
+function extract_device(battery::IVQBattery, handles::AbstractVector, state, sb,
+                        status::SolveStatus)
+    chem = battery.chemistry
+    ns = battery.n_series; np = battery.n_parallel
+    T = length(handles)
+    dt = state.durations_h
+    solved = status.publishable
+    val(x) = solved ? JuMP.value(x) : NaN
+    soc = [val(x) for x in state.soc]
+    i_pack = [val(h.ipu) * h.ibase for h in handles]
+    i_cell = i_pack ./ np
+    ih(t) = handles[t].inverter
+    p_dc = [val(ih(t).p_dc) * ih(t).sb for t in 1:T]
+    # Period-mean pack voltage, so that p_dc = v_pack·i_pack. An idle period has
+    # no current; report its open-circuit voltage.
+    v_pack = [abs(i_pack[t]) > 1e-9 * handles[t].ibase ? p_dc[t] / i_pack[t] :
+              ns * chem.ocv(soc[t]) for t in 1:T]
+
+    # Physical residuals recomputed from the chemistry functions and the
+    # reported SoC and current, not from the model's own expressions.
+    capacity_ah = chem.q_cell * np
+    v_path(t, s) = chem.ocv(s) - i_cell[t] * chem.r_internal(s)
+    path(t) = range(soc[t], soc[t+1]; length=201)
+    voltage_violation = [solved ? maximum(max(chem.v_cell_min - v_path(t, s),
+                                              v_path(t, s) - chem.v_cell_max, 0.0)
+                                          for s in path(t)) : NaN for t in 1:T]
+    dc_energy_ref = [solved ? ns * np * i_cell[t] * dt[t] *
+        (_ivq_path_mean(chem.ocv, soc[t], soc[t+1]) -
+         i_cell[t] * _ivq_path_mean(chem.r_internal, soc[t], soc[t+1])) : NaN
+        for t in 1:T]
+    target = battery.soc_final !== nothing ? battery.soc_final :
+        battery.cyclic ? battery.soc_init : nothing
+    diagnostics = (
+        charge_balance_ah = diff(soc) .* capacity_ah .+ dt .* i_pack,
+        terminal_soc_error = target === nothing ? nothing : soc[end] - target,
+        soc_bound_violation = max.(chem.soc_min .- soc, soc .- chem.soc_max, 0.0),
+        current_limit_violation_a = max.(i_cell .- chem.i_discharge_max,
+                                         .-i_cell .- chem.i_charge_max, 0.0),
+        voltage_limit_violation_v = voltage_violation,
+        dc_energy_error_wh = p_dc .* dt .- dc_energy_ref,
+    )
+    return (
+        i_cell = i_cell,
+        v_cell = v_pack ./ ns,
+        v_cell_start = [val(h.vpu_start) * h.vbase / ns for h in handles],
+        v_cell_end = [val(h.vpu_end) * h.vbase / ns for h in handles],
+        i_pack = i_pack,
+        v_pack = v_pack,
+        p_poc = [val(ih(t).p_poc) * ih(t).sb for t in 1:T],
+        q_poc = [val(ih(t).q_poc) * ih(t).sb for t in 1:T],
+        p_conv = [val(ih(t).p_conv) * ih(t).sb for t in 1:T],
+        p_loss = [val(ih(t).p_loss) * ih(t).sb for t in 1:T],
+        p_dc = p_dc,
+        soc = soc,
+        diagnostics = diagnostics,
+    )
+end
+
+_snapshot_device_injection(::IVQBattery, h::_IVQPeriodHandles, status::SolveStatus) =
+    (p=status.publishable ? JuMP.value(h.inverter.p_poc) * h.inverter.sb : NaN,
+     q=status.publishable ? JuMP.value(h.inverter.q_poc) * h.inverter.sb : NaN)
 
 """
     solve_multiperiod_ivq(nets, batteries; kwargs...) -> MultiperiodIVQResult
 
-Co-optimise a chronological sequence of network snapshots `nets` with a set of
+Co-optimize a chronological sequence of network snapshots `nets` with a set of
 [`IVQBattery`](@ref) devices whose state of charge couples the periods. Each
 battery arbitrages across time subject to its cell voltage/current limits, SoC
 window, and terminal/cyclic condition, exchanging power through its
@@ -425,17 +610,28 @@ snapshots (e.g. a time-varying slack import price via each net's `voltage_source
 - `nets::Vector` — `T` network dicts (`parse_bmopf` output), one per period.
 - `batteries::Vector{IVQBattery}` — each battery's `bus`/inverter must exist in
   every snapshot. `soc_init` sets the horizon start; `cyclic`/`soc_final` the
-  terminal condition. The charge balance is a forward update, exact for the
-  piecewise-constant per-period current, so it conserves charge exactly.
+  terminal condition.
+
+Each period has one constant cell current. The charge balance is exact for that
+current. The DC energy of a period is the integral of terminal voltage times
+current along its SoC path, written with the antiderivatives of OCV and R; it is
+exact for the chemistries built by [`thevenin_chemistry`](@ref),
+[`linear_chemistry`](@ref) and [`tabulated_chemistry`](@ref). The cell voltage
+limits are enforced at both period boundaries.
 
 # Keywords
 - `dt_h=1.0` — uniform period duration in hours (compatibility shorthand).
 - `time_grid=nothing` — a [`TimeGrid`](@ref) for nonuniform durations; when
   supplied it takes precedence over `dt_h`.
 - `per_unit=true`, `s_base=1e6`, `optimizer=Ipopt.Optimizer`, `verbose=false`,
-  `solver_options=()`. Results are SI regardless of `per_unit`. Per-unit
-  conditions the coupled nonconvex solve and converges far more reliably across
-  platforms/Ipopt builds; `per_unit=false` reproduces a raw SI solve.
+  `solver_options=()`, `configure! = identity`. Results are SI regardless of
+  `per_unit`. The test suite solves its IVQ cases in per-unit;
+  `per_unit=false` gives a raw SI solve.
+
+This is [`solve_multiperiod_opf`](@ref) restricted to `IVQBattery` devices, with
+the result wrapped as a `MultiperiodIVQResult`. To schedule IVQ batteries
+together with [`StorageDevice`](@ref) or EV devices, pass them all to
+`solve_multiperiod_opf`.
 """
 function solve_multiperiod_ivq(nets::AbstractVector, batteries::AbstractVector;
                                dt_h::Real=1.0,
@@ -444,110 +640,13 @@ function solve_multiperiod_ivq(nets::AbstractVector, batteries::AbstractVector;
                                s_base::Float64=1e6,
                                optimizer=Ipopt.Optimizer,
                                verbose::Bool=false,
-                               solver_options=())
-    T = length(nets)
-    T >= 1 || throw(ArgumentError("need at least one snapshot"))
-    grid = _resolve_time_grid(T, dt_h, time_grid)
+                               solver_options=(),
+                               configure!::Function=identity)
     all(b -> b isa IVQBattery, batteries) || throw(ArgumentError(
         "batteries must contain only IVQBattery values"))
-    ids = [b.id for b in batteries]
-    allunique(ids) || throw(ArgumentError("battery ids must be unique: $ids"))
-    foreach(b -> validate_device(b, nets; periods=T), batteries)
-    isfinite(s_base) && s_base > 0 || throw(ArgumentError("s_base must be finite and > 0"))
-
-    model = JuMP.Model(optimizer)
-    verbose || JuMP.set_silent(model)
-    _set_solver_options!(model, solver_options)
-
-    # Per battery: register smooth OCV/R operators once (tabulated only), and the
-    # SoC trajectory bounded to the chemistry's usable window.
-    ocv_ops = Dict{String,Any}(); r_ops = Dict{String,Any}()
-    socs = Dict{String,Any}()
-    for b in batteries
-        chem = b.chemistry
-        if chem.ocv_affine === nothing
-            ocv_ops[b.id] = JuMP.add_nonlinear_operator(model, 1, chem.ocv;
-                                name = Symbol("ocv_$(b.id)"))
-        end
-        if chem.r_constant === nothing
-            r_ops[b.id] = JuMP.add_nonlinear_operator(model, 1, chem.r_internal;
-                              name = Symbol("rint_$(b.id)"))
-        end
-        soc = JuMP.@variable(model, [1:T+1], base_name = "soc_$(b.id)",
-                             lower_bound = chem.soc_min, upper_bound = chem.soc_max,
-                             start = b.soc_init)
-        JuMP.@constraint(model, soc[1] == b.soc_init)
-        socs[b.id] = soc
-    end
-
-    ipack = Dict(id => Vector{Any}(undef, T) for id in ids)   # per-unit pack current
-    vpack = Dict(id => Vector{Any}(undef, T) for id in ids)   # per-unit pack voltage
-    ppoc  = Dict(id => Vector{Any}(undef, T) for id in ids)
-    qpoc  = Dict(id => Vector{Any}(undef, T) for id in ids)
-
-    dcbases = Dict(b.id => _dc_bases(b.chemistry, b.n_series, b.n_parallel) for b in batteries)
-
-    stamp_all(t) = ctx -> begin
-        for b in batteries
-            ih = stamp_device!(ctx, b.inverter)
-            ipu, vpu, _, _ = _stamp_battery_mp!(ctx, b, socs[b.id][t], ih,
-                                                get(ocv_ops, b.id, nothing),
-                                                get(r_ops, b.id, nothing))
-            ipack[b.id][t] = ipu; vpack[b.id][t] = vpu
-            ppoc[b.id][t] = ih.p_poc; qpoc[b.id][t] = ih.q_poc
-        end
-    end
-
-    # Pass t_index=t so time-series nets materialise their period-t snapshot (a
-    # plain snapshot net ignores it); otherwise every period would reuse index 1.
-    multi = build_multi_context(nets; model, hook_factory=stamp_all, per_unit,
-                                s_base, optimizer, verbose, solver_options)
-    ctxs = multi.contexts
-    bases = _opf_bases(ctxs[1])
-    sb = bases === nothing ? 1.0 : bases.s_base
-
-    # Charge balance q[t+1] = q[t] − i[t]·Δt (soc = q_pack/qp), then the terminal
-    # state. Forward is EXACT for the piecewise-constant period current (one
-    # current per period), so it conserves charge: for a cyclic horizon the SoC
-    # closure Σ i[t]·Δt = 0 is enforced term-for-term. The per-unit pack current
-    # ipu maps to SI amps as ipu·ibase.
-    for b in batteries
-        _, ibase = dcbases[b.id]
-        link_device!(model, b,
-            (soc=socs[b.id], current=ipack[b.id], ibase=ibase), nothing, grid)
-    end
-
-    # Weight each snapshot's cost rate by the period length so the objective is a
-    # horizon energy cost (generation_cost is a per-snapshot rate).
-    JuMP.@objective(model, Min,
-        sum(grid[t] * generation_cost(ctxs[t]) for t in 1:T))
-    BMOPFTools.optimize_opf!(ctxs...)
-
-    outcome = _solve_outcome(model)
-    status = string(outcome.termination_status)
-    solved = _publishable(outcome)
-    obj = solved ? JuMP.objective_value(model) : NaN
-    snapshots = [_extract_result(ctxs[t], outcome) for t in 1:T]
-
-    dispatch = Dict{String,NamedTuple}()
-    for b in batteries
-        id = b.id; ns = b.n_series; np = b.n_parallel
-        vbase, ibase = dcbases[id]
-        val(x) = solved ? JuMP.value(x) : NaN
-        ipk = [val(ipack[id][t]) * ibase for t in 1:T]   # per-unit → SI
-        vpk = [val(vpack[id][t]) * vbase for t in 1:T]
-        dispatch[id] = (
-            i_cell = ipk ./ np,                           # cell = pack / n
-            v_cell = vpk ./ ns,
-            i_pack = ipk,
-            v_pack = vpk,
-            p_poc  = [val(ppoc[id][t]) * sb for t in 1:T],
-            q_poc  = [val(qpoc[id][t]) * sb for t in 1:T],
-            p_dc   = ipk .* vpk,
-            soc    = [val(socs[id][k]) for k in 1:T+1],
-        )
-    end
-
-    return MultiperiodIVQResult(status, obj, snapshots, dispatch,
-                                SolveStatus(outcome))
+    result = solve_multiperiod_opf(nets, batteries; dt_h, time_grid, per_unit,
+                                   s_base, optimizer, verbose, solver_options,
+                                   configure!)
+    return MultiperiodIVQResult(result.termination_status, result.objective,
+                                result.snapshots, result.dispatch, result.solve)
 end
