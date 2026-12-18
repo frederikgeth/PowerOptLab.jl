@@ -42,6 +42,6 @@ Positive P/Q are injection; negative Q is absorption. Night export is negative (
 
 All switched references pass every declared hardware check.
 
-**Solve times** (diagnostic, this machine): Local control median 28.8 s; OPF, same volt-var service median 41.2 s; OPF, volt-var released median 23.0 s. OPF size: 2696 variables, 8113 constraints for 12 sites. Scaling beyond one feeder is not yet measured.
+**Solve times** (diagnostic, this machine): Local control median 10.9 s; OPF, same volt-var service median 11.1 s; OPF, volt-var released median 5.0 s. OPF size: 2696 variables, 8113 constraints for 12 sites. Scaling beyond one feeder is not yet measured.
 
 Per-site records: [devices.csv](results/engineering_benchmark/devices.csv) (requested and delivered Q, curtailment, losses, named limits). Reproduce: see the [study README](README.md).

@@ -1,0 +1,575 @@
+{
+    "Manifest_sha256": "16d715278750b58fa1faa32f7d8c5037536176545aad04429dbf387f15beb7c9",
+    "operating_limits": {
+        "dc_min_V": 842.5,
+        "dc_max_V": 857.5,
+        "phase_peak_A": 25,
+        "neutral_peak_A": 25,
+        "capacitor_rms_A": 13
+    },
+    "validation_bands": {
+        "fundamental_absolute_A": 0.01,
+        "energy_relative": 1.0e-6,
+        "mesh_current_A": 0.01,
+        "mesh_dc_2omega_V": 0.01,
+        "dc_2omega_relative": 0.02,
+        "mesh_peak_current_A": 0.01,
+        "fundamental_relative": 0.01,
+        "mesh_dc_extrema_V": 0.01,
+        "dc_2omega_absolute_V": 0.5
+    },
+    "solver_options": {
+        "tol": 1.0e-9,
+        "bound_relax_factor": 0,
+        "nlp_scaling_method": "none",
+        "max_iter": 1000,
+        "mu_strategy": "monotone"
+    },
+    "source_sha256": {
+        "src/formulations/experiments.jl": "aa8d24ef1b6b283c56ab7c32107d6e1be7afd4dd212494fd893ac4fea81de75d",
+        "src/interfaces.jl": "e940c50d72678d8597b112a2bc8abad7c2aae0314e8871c7bf8132b856ab1786",
+        "src/components/inverter_pwm_allocation.jl": "f1eaeaa1e5a46afded52c5323adf0f74be560d816a7a2113e381332d1f64814e",
+        "scripts/australian_pv/thermal_energy.jl": "91374438f2659e7d44b123e29af4607767508028894493e4ef64365a09ac3f0e",
+        "src/problems/bilevel.jl": "8ccb662d19c083e47031f0b95d0ed6577817f05e5aef39032068c3b53bb2e23c",
+        "src/components/inverter_operating_constraints.jl": "8375ad59b869019a3467364ef8898c7b901a9f0057c98483dfcb22f8472de056",
+        "src/problems/state_estimation_patterns.jl": "196e073470c207b4b991f0924cbc86d7f4ecfc7ae9f922f3b06a36092b8eec07",
+        "scripts/australian_pv/audit.jl": "4cf28ca4836fe4580df5d43b593750f5fb6f1df7a3773d2ffb28b50d5b9ca030",
+        "src/problems/operating_envelope.jl": "62b293c4870ed3f94d7cce67c2a2b79381b873d5cf1718bcd760534930f0a72e",
+        "src/components/generalized_generator.jl": "19e87be2a42f03a37e36a7c2c5fe61494312d32148724393305de83cbb3e9470",
+        "src/problems/inverter_control_experiments.jl": "2208b92c43f7e88df036ab879a64cf7d0078b9a0eabe41dcde8df5a2c022e147",
+        "src/problems/state_estimation.jl": "c8b22af7e0b5f038824755d477e289d5feb1cd90015fe1f57295e0e0f3b3bb16",
+        "scripts/australian_pv/switching_engineering.jl": "8f346ec24bfe6fae10df32d3e696653087a3ec479918755489d595bdba70f171",
+        "src/components/inverter_switching_envelope.jl": "4fd2fdf0c6b7a9fa2748f50c104622e1da758d68cf8e33e987cc80dd927c2043",
+        "scripts/australian_pv/prepare_emt.jl": "0510dba048ef2a93d56073bd51e3c756593ec496fca8b05b0e3bfd294b23e9e3",
+        "src/formulations/hull_bounds.jl": "84ee2f82ee0c80463f8babfdf99b465b56e133bc274410461d38deb80d843e89",
+        "src/deprecated.jl": "830a1467e162cedb66f91093eb4b8696801222ea1d6af3f0fbf9f9241d17be46",
+        "src/components/inverter_pcc_control.jl": "879ff00593614f52d7f51af3e7e3396b3cfa7fff2462c6cf2313fd0221670d92",
+        "src/problems/multiperiod.jl": "d123a71840cd14a7acdeca9d3081ecc26a2344d4560f7360b063b606d9eb1e68",
+        "scripts/australian_pv/prepare.jl": "7d7596dc22eca47c17bdc831ba5db56bfffbe75159eec4065fd4275c4f589fe8",
+        "src/algorithms/pade.jl": "c0d89a18564a94f08b11098689371b705f313ffd9aecc71e3537422d2b772c29",
+        "src/components/generator_data.jl": "3caa922fc4941205fef9e17f48b8cb8b5d834d84f155509cbc84ce77deea6af8",
+        "src/algorithms/operability_continuation.jl": "dfbd1590e17a919f105cad1a7f8bd4278c0c91952929f5050436195ba793159c",
+        "src/contracts.jl": "9d09adcd53e2e27fa4eedcd7976d95c391f2eb5b3bd3861d3ad054a23de7c95b",
+        "src/problems/operability.jl": "0c7912033fb6e31b69c4671f2ae8a86e94c640c57e4ca6ba845a6243c196858d",
+        "src/problems/state_estimation_support.jl": "79778517f9268ef65b7fb1313a2511272ec17fe2ec9ad67ee4badb144d897264",
+        "src/algorithms/helm.jl": "6b3c421ba4651041922f31798cb8dda665e100c318d73e32c3547cfab3cad48b",
+        "scripts/australian_pv/engineering_records.jl": "d9bc5db3dfe141bc17841f5b3c43a1232b6b76f529ac86a890c119ce3bb23331",
+        "src/formulations/selectors.jl": "5377fbd4669921dc792ec4d29c8c166efb931f8c9bfe658f38b92a29548a08eb",
+        "src/problems/closed_loop_evidence.jl": "efa0c91c9cecef03e643ef56bddf51842391d28bc2dacb9665d550f6f7b5889c",
+        "src/problems/inverter_control_sizing.jl": "a39390cb83cb6d9c31155be2c72686f9c6cf5e3c4fc80a1c79ab6a9fa8eb4647",
+        "src/problems/state_estimation_injections.jl": "a5f04ef35308546b1673e23cf6a3e49874c2d12e764863264bc55378ae30c9ec",
+        "src/components/battery_chemistry.jl": "a4f302c1bf551ab45943645b6f26af7ea8aec1a9218f57c1044bc647e75e0e08",
+        "src/components/inverter_carrier_thermal.jl": "d9f70f2fd920425f147434fc68bc07a3ab94cc14a225fdb60aeef5a8ed2bac3f",
+        "scripts/australian_pv/coordinated_engineering.jl": "211bc3cc6f7c963b17defa778e3de4b677f9908c21dbb956f2fbbc4c08a51e1a",
+        "src/PowerOptLab.jl": "f6da54d365649f804559f73f43d74cf0d3bc309689cece8d1232cab05e98c44c",
+        "src/components/inverter_feasibility.jl": "8f2247d42a68a281eb7845d3bc27cc55f6732635037149aaaca192177ea573cd",
+        "src/formulations/jump.jl": "8d1480ed914a90b20302cd7b495fc470e18697dc15083897bf1d1f1808991e26",
+        "src/problems/voltage_aware_inverter_fleet.jl": "f2d49d61517334ce612de84860c7bf53be4c97e3194527c9ab97f7ca7fc1837e",
+        "src/components/devices.jl": "162ea575f2d2bbf1ace757ac298f962e734c5ea143bdd1380e269666ee696f53",
+        "src/formulations/cases.jl": "eb901e45c2db22d0d331292019446b2767673000a454a5262d6bce41a135b7fc",
+        "src/formulations/control_intent.jl": "9429c437e8dea0ce4f50b227b7c5187395d28b404d127d0103a43805834b0664",
+        "src/problems/constrained_state_estimation.jl": "8504e43e43dddf7e6c1a79e34bce2d7f28035ee8d8f776cec002c16adb752413",
+        "src/components/advanced_inverter.jl": "aa8a91953114a01fa0a3cc4f1706d4cddd32b7ce13f4b880d86d12091b66a43f",
+        "src/formulations/error_tools.jl": "a4e6292df32cbaea08e25fecfa54f2e76a92b87c935ca8dca1ac05ed6ff4c1ff",
+        "src/problems/generator_opf.jl": "b0540ace7f36b5c5fb5067b7a1efbc6af4db42e1623d5af403307060f6a782fb",
+        "src/formulations/primitives.jl": "d919b895117a6e1ae3e68c7bb1723dd57ba852bad679e96219d3ebb164040506",
+        "scripts/australian_pv/four_leg.jl": "30f4606ca25ee6c5aa42aea724a2a3a9a7dec868e6d93e403dead9258e24e855",
+        "src/formulations/relations.jl": "d0846f193d6705ee59a83729cf0e8eb928294dcab0f9136e70a87070951f4d8c",
+        "src/upstream.jl": "5a572a22e30cde54cd65e8cdeceddd6b5f0b2e46e0032d07a6819c139b93a61d",
+        "src/components/inverter_phase_allocation.jl": "9dc9e52fbe424c2b6e3fc1221f1147a15e7000ec5d70e4e550c04465b0a73f57",
+        "src/components/inverter_service_allocation.jl": "af409930f2257697d3f7db8155cb0343f06717de9dbb57cabbf2f52655639058",
+        "src/components/ivq_battery.jl": "b5e5fa285f7d47c1e438a871990303e18cc5b3d623bbcc33ba39cd8b2922c5de",
+        "src/problems/inverter_control_study.jl": "b89a884b42f7f34e6ce47244341b1aae4fba85ce8094aafc216cb16bef950a23",
+        "scripts/australian_pv/run.jl": "c8a2bffca9bfcce52a9dd8b03e048dfdd6efea6b81f01e74630d041bf0c33c49",
+        "src/problems/parameter_estimation.jl": "61c0cd98dd1c1dfe21be96000354d748cde3ad5ccb9c77e1da3a11848a032365",
+        "src/problems/inverse_carson.jl": "4fb49831f9ddc6339bec733c4399e3a979ed75ee9dae7ddde88296c820058d51",
+        "scripts/australian_pv/emt_circuit.jl": "834d625fa3b25a60f4597305deec00bb4a4715a7d44bf18aa7b2ca04ec5801d0",
+        "scripts/enwl_advanced_ibr/common.jl": "22fc5aed51e469e8d314c39980fcc6fd8b4a02c7f664dfb2310f5944e37f3054",
+        "scripts/australian_pv/voltage_aware.jl": "2ed95ccccceee8d9d526f1971c7d74aaa6b71444fe46e9d01cdb8221588d64d6",
+        "src/components/inverter_current_projection.jl": "3111f4a25cfa0566d36d23893a6921b79fe6dd118a5ad50c807da72b6086f469",
+        "src/components/inverter_solver_continuation.jl": "31312f8717322d44379506b0919019a3571c826f0ee03ce83275d1ea46defdf1",
+        "src/problems/ipopt_state_estimation.jl": "629fe0c90e6a69f0c24b71a0dde8d0b857fa9b5fa29bd0356d28e3601eef1b4b",
+        "src/components/evse.jl": "dfafe56bccafa827a7c80088a57a20cc25493c389f811a6db4a80fce8333d047",
+        "src/problems/state_estimation_measurements.jl": "63da160b4770de3690c589779493b1bd3700f0617fd00b04a23b8b2730191364",
+        "scripts/australian_pv/prepare_engineering_boundary_emt.jl": "fd340a8168aed7d82228bacd8667faf7d24a71782c5d49db1a17ee54fa29a36e",
+        "src/components/inverter_controls.jl": "f910e7850d12359eb34052f9140a636a4125118c97b5d1e8f70037cd9bbdc820",
+        "src/components/inverter_dc_energy.jl": "2ce25cbd1f8a3eaad623ab4df5fa102049c33fc4e7c95a35ed0457cc0f166c2b"
+    },
+    "julia_version": "1.12.6",
+    "sizing_changed": false,
+    "fixture_limits": "declared",
+    "git_status": "",
+    "timing": {
+        "discard_cycles": 6,
+        "switching_Hz": 8000,
+        "steps_per_carrier": [
+            32,
+            64,
+            128
+        ],
+        "cycles": 10
+    },
+    "git_revision": "75c9c825ad297f64cd1e1377709e82783dd3c0ae",
+    "scope": "fixed POC LCL-filter circuits; switched source supplies the measured carrier-ripple filter loss; no dynamic feeder/service loop or all-time drift certificate",
+    "Project_sha256": "83ace552995ed4135fd5b842c9de970e95d03968170215bd559d08334749aa1a",
+    "cases": [
+        {
+            "pwm_dc_voltage_envelope": true,
+            "allocation_stages": [
+                {
+                    "raw_status": "Solve_Succeeded",
+                    "accepted": true,
+                    "stage": "reactive_tracking",
+                    "termination": "LOCALLY_SOLVED"
+                },
+                {
+                    "raw_status": "Solve_Succeeded",
+                    "accepted": true,
+                    "stage": "active_export",
+                    "termination": "LOCALLY_SOLVED"
+                },
+                {
+                    "raw_status": "Solve_Succeeded",
+                    "accepted": true,
+                    "stage": "negative_sequence_support",
+                    "termination": "LOCALLY_SOLVED"
+                }
+            ],
+            "dc_2omega_peak_rating_V": 50,
+            "dc_energy_model": "nonlinear",
+            "dc_voltage_V": 850,
+            "mean_converter_loss_W": 38.69747515967507,
+            "p_available_W": 8333.333333333334,
+            "frequency_Hz": 50,
+            "grid_current_rating_A": null,
+            "grid_current": [
+                [
+                    0.9808324664805369,
+                    0.4347824634368852
+                ],
+                [
+                    -0.1138835742561831,
+                    -1.0668139856620775
+                ],
+                [
+                    -0.8669488922243537,
+                    0.6320315222251925
+                ]
+            ],
+            "pwm_current_envelope": true,
+            "neutral_R_ohm": 0,
+            "phase_R_ohm": 0.155,
+            "topology": "THREE_LEG",
+            "dc_capacitance_F": 4.0e-5,
+            "allocation_request": {
+                "reactive_request_var": -300,
+                "p_rated_W": 10000,
+                "negative_sequence_request_A": [
+                    1,
+                    0
+                ],
+                "active_fraction": 0.1,
+                "p_available_W": 8333.333333333334
+            },
+            "neutral_L_H": 0,
+            "grid_neutral_R_ohm": 0,
+            "p_dc_W": 722.1135892594201,
+            "compensate_carrier_filter_loss": true,
+            "grid_voltage": [
+                [
+                    230,
+                    0
+                ],
+                [
+                    -114.99999999999994,
+                    -199.1858428704209
+                ],
+                [
+                    -114.99999999999994,
+                    199.1858428704209
+                ]
+            ],
+            "fundamental_reference_accepted": true,
+            "reference_physical_check_count": 41,
+            "filter_capacitance_F": 9.945e-6,
+            "dc_guard_enabled": true,
+            "filter_voltage": [
+                [
+                    229.857814308298,
+                    0.45313177312550995
+                ],
+                [
+                    -114.53648488149835,
+                    -199.2892721817387
+                ],
+                [
+                    -115.32132942679954,
+                    198.8361404086132
+                ]
+            ],
+            "current": [
+                [
+                    0.9872465595961349,
+                    1.1528604879792026
+                ],
+                [
+                    0.5047831898112463,
+                    -1.4314077697385805
+                ],
+                [
+                    -1.4920297494073815,
+                    0.2785472817593781
+                ]
+            ],
+            "grid_phase_L_H": 0.0014,
+            "converter_voltage": [
+                [
+                    228.44041722304343,
+                    1.9766470560332354
+                ],
+                [
+                    -112.50838758910439,
+                    -198.82352746353976
+                ],
+                [
+                    -115.93202963393894,
+                    196.84688040750655
+                ]
+            ],
+            "expect_averaged_hardware_accepted": true,
+            "phase_peak_rating_A": 25,
+            "modulation": "sinusoidal",
+            "expect_switched_hardware_accepted": true,
+            "phase_current_rating_A": 15.9933348036755,
+            "capacitor_current_rating_A": 13,
+            "reference_pwm_strategy": "SPWM",
+            "phase_L_H": 0.004336,
+            "neutral_current_rating_A": null,
+            "neutral_peak_rating_A": null,
+            "dc_voltage_max_rating_V": 857.5,
+            "scope": "fixed-sizing LF/carrier voltage boundary; 25 A module peak ceiling",
+            "filter_damping_R_ohm": 3.49,
+            "dc_voltage_min_rating_V": 842.5,
+            "dc_switching_voltage_bound_V": 7.489999235667257,
+            "grid_neutral_L_H": 0,
+            "case_id": "combined",
+            "grid_peak_rating_A": 25,
+            "modulation_utilization": 0.9888,
+            "filter_star": "floating",
+            "grid_phase_R_ohm": 0.05
+        },
+        {
+            "pwm_dc_voltage_envelope": false,
+            "allocation_stages": [
+                {
+                    "raw_status": "Solve_Succeeded",
+                    "accepted": true,
+                    "stage": "reactive_tracking",
+                    "termination": "LOCALLY_SOLVED"
+                },
+                {
+                    "raw_status": "Solve_Succeeded",
+                    "accepted": true,
+                    "stage": "active_export",
+                    "termination": "LOCALLY_SOLVED"
+                },
+                {
+                    "raw_status": "Solve_Succeeded",
+                    "accepted": true,
+                    "stage": "negative_sequence_support",
+                    "termination": "LOCALLY_SOLVED"
+                }
+            ],
+            "dc_2omega_peak_rating_V": 50,
+            "dc_energy_model": "nonlinear",
+            "dc_voltage_V": 850,
+            "mean_converter_loss_W": 43.09971960065646,
+            "p_available_W": 8333.333333333334,
+            "frequency_Hz": 50,
+            "grid_current_rating_A": null,
+            "grid_current": [
+                [
+                    1.6845287736894095,
+                    0.4347422795908776
+                ],
+                [
+                    -0.465696682362442,
+                    -1.2687448313498428
+                ],
+                [
+                    -1.2188320913269677,
+                    0.8340025517589651
+                ]
+            ],
+            "pwm_current_envelope": true,
+            "neutral_R_ohm": 0,
+            "phase_R_ohm": 0.155,
+            "topology": "THREE_LEG",
+            "dc_capacitance_F": 4.0e-5,
+            "allocation_request": {
+                "reactive_request_var": -300,
+                "p_rated_W": 10000,
+                "negative_sequence_request_A": [
+                    1,
+                    0
+                ],
+                "active_fraction": 0.1,
+                "p_available_W": 8333.333333333334
+            },
+            "neutral_L_H": 0,
+            "grid_neutral_R_ohm": 0,
+            "p_dc_W": 1050.4798938913468,
+            "compensate_carrier_filter_loss": true,
+            "grid_voltage": [
+                [
+                    230,
+                    0
+                ],
+                [
+                    -114.99999999999994,
+                    -199.1858428704209
+                ],
+                [
+                    -114.99999999999994,
+                    199.1858428704209
+                ]
+            ],
+            "fundamental_reference_accepted": true,
+            "reference_physical_check_count": 38,
+            "filter_capacitance_F": 9.945e-6,
+            "dc_guard_enabled": false,
+            "filter_voltage": [
+                [
+                    229.893016797437,
+                    0.762631564805202
+                ],
+                [
+                    -114.46526171231525,
+                    -199.45410421064395
+                ],
+                [
+                    -115.42775508512165,
+                    198.69147264583873
+                ]
+            ],
+            "current": [
+                [
+                    1.6899772063625327,
+                    1.1529408171810325
+                ],
+                [
+                    0.1534874335574981,
+                    -1.6331217330191299
+                ],
+                [
+                    -1.8434646399200305,
+                    0.48018091583809747
+                ]
+            ],
+            "grid_phase_L_H": 0.0014,
+            "converter_voltage": [
+                [
+                    228.58443353842833,
+                    3.243415173167111
+                ],
+                [
+                    -112.2168415957395,
+                    -199.4981583300011
+                ],
+                [
+                    -116.3675919426887,
+                    196.254743156834
+                ]
+            ],
+            "expect_averaged_hardware_accepted": true,
+            "phase_peak_rating_A": 25,
+            "modulation": "sinusoidal",
+            "expect_switched_hardware_accepted": false,
+            "phase_current_rating_A": 15.9933348036755,
+            "capacitor_current_rating_A": 13,
+            "reference_pwm_strategy": "SPWM",
+            "phase_L_H": 0.004336,
+            "neutral_current_rating_A": null,
+            "neutral_peak_rating_A": null,
+            "dc_voltage_max_rating_V": 857.5,
+            "scope": "fixed-sizing LF/carrier voltage boundary; 25 A module peak ceiling",
+            "filter_damping_R_ohm": 3.49,
+            "dc_voltage_min_rating_V": 842.5,
+            "dc_switching_voltage_bound_V": null,
+            "grid_neutral_L_H": 0,
+            "case_id": "lf_only_boundary",
+            "grid_peak_rating_A": 25,
+            "modulation_utilization": 0.9888,
+            "filter_star": "floating",
+            "grid_phase_R_ohm": 0.05
+        },
+        {
+            "pwm_dc_voltage_envelope": true,
+            "allocation_stages": [
+                {
+                    "raw_status": "Solve_Succeeded",
+                    "accepted": true,
+                    "stage": "phase_reactive_tracking",
+                    "termination": "LOCALLY_SOLVED"
+                },
+                {
+                    "raw_status": "Solve_Succeeded",
+                    "accepted": true,
+                    "stage": "phase_active_export",
+                    "termination": "LOCALLY_SOLVED"
+                }
+            ],
+            "dc_2omega_peak_rating_V": 50,
+            "dc_energy_model": "nonlinear",
+            "dc_voltage_V": 850,
+            "mean_converter_loss_W": 55.9958375083256,
+            "p_available_W": 8333.333333333334,
+            "frequency_Hz": 50,
+            "grid_current_rating_A": null,
+            "grid_current": [
+                [
+                    1.0316332766771348,
+                    2.6086952172933775
+                ],
+                [
+                    -0.5158166383385673,
+                    -0.8934206249917794
+                ],
+                [
+                    -0.5158166383385673,
+                    0.8934206249917794
+                ]
+            ],
+            "pwm_current_envelope": true,
+            "neutral_R_ohm": 0.064,
+            "phase_R_ohm": 0.155,
+            "topology": "FOUR_LEG",
+            "dc_capacitance_F": 0.00022,
+            "allocation_request": {
+                "reactive_request_var": [
+                    -600,
+                    0,
+                    0
+                ],
+                "p_rated_W": 10000,
+                "negative_sequence_request_A": null,
+                "active_fraction": 0.1,
+                "p_available_W": 8333.333333333334
+            },
+            "neutral_L_H": 0.0018,
+            "grid_neutral_R_ohm": 0,
+            "p_dc_W": 776.5206801024401,
+            "compensate_carrier_filter_loss": true,
+            "grid_voltage": [
+                [
+                    230,
+                    0
+                ],
+                [
+                    -114.99999999999994,
+                    -199.1858428704209
+                ],
+                [
+                    -114.99999999999994,
+                    199.1858428704209
+                ]
+            ],
+            "fundamental_reference_accepted": true,
+            "reference_physical_check_count": 42,
+            "filter_capacitance_F": 9.945e-6,
+            "dc_guard_enabled": true,
+            "filter_voltage": [
+                [
+                    228.90421758161935,
+                    0.5841707741137403
+                ],
+                [
+                    -114.63284391783131,
+                    -199.45738190829505
+                ],
+                [
+                    -115.41873774600244,
+                    199.00364589504596
+                ]
+            ],
+            "current": [
+                [
+                    1.0376055291097501,
+                    3.323798724100221
+                ],
+                [
+                    0.10337200856471944,
+                    -1.2583211554793343
+                ],
+                [
+                    -1.1414240910468514,
+                    0.5396377922823979
+                ]
+            ],
+            "grid_phase_L_H": 0.0014,
+            "converter_voltage": [
+                [
+                    223.06419923987312,
+                    2.679255061788813
+                ],
+                [
+                    -114.37592961514781,
+                    -199.34513403504744
+                ],
+                [
+                    -117.80393676274707,
+                    197.69892291182677
+                ]
+            ],
+            "expect_averaged_hardware_accepted": true,
+            "phase_peak_rating_A": 25,
+            "modulation": "sinusoidal",
+            "expect_switched_hardware_accepted": true,
+            "phase_current_rating_A": 16.018373258501523,
+            "capacitor_current_rating_A": 13,
+            "reference_pwm_strategy": "SPWM",
+            "phase_L_H": 0.004336,
+            "neutral_current_rating_A": 16.018373258501523,
+            "neutral_peak_rating_A": 25,
+            "dc_voltage_max_rating_V": 857.5,
+            "scope": "fixed-sizing LF/carrier voltage boundary; 25 A module peak ceiling",
+            "filter_damping_R_ohm": 3.49,
+            "dc_voltage_min_rating_V": 842.5,
+            "dc_switching_voltage_bound_V": 2.5699342262987663,
+            "grid_neutral_L_H": 0,
+            "case_id": "four_leg_combined",
+            "grid_peak_rating_A": 25,
+            "modulation_utilization": 0.9888,
+            "filter_star": "neutral",
+            "grid_phase_R_ohm": 0.05
+        }
+    ],
+    "hardware": {
+        "s_max": 10000,
+        "v_nom": 230,
+        "i_limit_pu": 1.1,
+        "v_dc": 850,
+        "v_dc_max": 900,
+        "v_dc_min": 800,
+        "f_sw": 8000,
+        "dead_time": 7.0e-7,
+        "modulation": "sinusoidal",
+        "c_dc": 4.0e-5,
+        "c_dc_four_leg": 0.00022,
+        "l_conv": 0.004336,
+        "r_conv": 0.155,
+        "l_grid": 0.0014,
+        "r_grid": 0.05,
+        "c_filter": 9.945e-6,
+        "r_damping": 3.49,
+        "l_neutral": 0.0018,
+        "r_neutral": 0.064,
+        "phase_peak_A": 25,
+        "dv2_max": 50,
+        "i_cap_max": null,
+        "p_loss_fixed": 20,
+        "a_loss": 4,
+        "c_loss": 0.07,
+        "single_phase_i_max": 47.8
+    }
+}
