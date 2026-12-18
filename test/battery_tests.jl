@@ -250,6 +250,91 @@ end
     end
 end
 
+# Ideal 230 V supply at the battery bus: no line, so every watt-hour the battery
+# exchanges is priced at the source and none is lost in the network.
+ivq_ideal_supply(price) = parse_bmopf("""
+{"bus": {"poc": {"terminal_names": ["1","n"], "perfectly_grounded_terminals": ["n"]}},
+ "voltage_source": {"grid": {"bus": "poc", "terminal_map": ["1"],
+     "v_magnitude": [230.0], "v_angle": [0.0], "cost": [$price]}},
+ "load": {"demand": {"bus": "poc", "terminal_map": ["1","n"],
+     "configuration": "SINGLE_PHASE", "p_nom": [2000.0], "q_nom": [0.0]}}}
+"""; from_string=true)
+
+# Stored chemical energy (Wh) of an ns×np pack of a linear chemistry at SoC s:
+# U(s) = ns·np·q·∫₀ˢ OCV dσ, with OCV(σ) = a + b·σ. Closed form, independent of
+# the model's quadrature.
+ivq_linear_energy_wh(a, b, q, ns, np, s) = ns * np * q * (a * s + b * s^2 / 2)
+
+const IVQ_TIGHT = (tol=1e-9, acceptable_iter=0, max_iter=1000, bound_relax_factor=0.0)
+# Absolute tolerances for quantities from an Ipopt solve at tol=1e-9 on a
+# kW-scale problem; the measured residuals are below 1e-4 of each.
+const IVQ_ATOL_WH = 0.05      # Wh
+const IVQ_ATOL_V = 1e-4       # V
+const IVQ_ATOL_COST = 1e-6    # currency
+
+@testset "IVQ multi-period: no energy is created when OCV varies with SoC" begin
+    # Lossless cell (R = 0) behind a lossless converter, the same price in every
+    # period, and OCV rising 1.2 V across the SoC window. Cycling gains nothing,
+    # so the optimum supply cost equals the cost without the battery and the
+    # battery's net exchange over the cyclic horizon is zero. Evaluating OCV
+    # only at the start of each period fails both checks: it credits ≈ 140 Wh per
+    # 2 h cycle for this case.
+    ns, np, q = 100, 2, 10.0
+    chem = linear_chemistry(; v_empty=3.0, v_full=4.2, r_internal=0.0, q_cell=q,
+        v_cell_min=2.9, v_cell_max=4.3, i_charge_max=5.0, i_discharge_max=5.0,
+        soc_min=0.05, soc_max=0.95)
+    inv = AdvancedInverter(id="bat", bus="poc", s_max=2000.0, i_max=10.0, v_dc=ns*3.6)
+    for prices in ([0.10, 0.10], [0.10, 0.10, 0.10, 0.10])
+        bat = IVQBattery(id="bat", bus="poc", chemistry=chem, n_series=ns,
+                         n_parallel=np, soc_init=0.95, inverter=inv, cyclic=true)
+        res = solve_multiperiod_ivq(ivq_ideal_supply.(prices), [bat]; dt_h=1.0,
+                                    s_base=2000.0, solver_options=IVQ_TIGHT)
+        @test res.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
+        d = res.dispatch["bat"]
+        no_battery_cost = sum(2.0 * p for p in prices)          # 2 kW × 1 h × price/kWh
+        @test res.objective ≈ no_battery_cost  atol=IVQ_ATOL_COST
+        @test sum(d.p_poc) * 1.0 ≈ 0.0  atol=IVQ_ATOL_WH         # Wh over the cycle
+        # Per period: DC energy equals the drop in stored energy (closed form).
+        for t in eachindex(prices)
+            dU = ivq_linear_energy_wh(3.0, 1.2, q, ns, np, d.soc[t]) -
+                 ivq_linear_energy_wh(3.0, 1.2, q, ns, np, d.soc[t+1])
+            @test d.p_dc[t] * 1.0 ≈ dU  atol=IVQ_ATOL_WH
+        end
+    end
+end
+
+@testset "IVQ multi-period: energy balance with resistance and the end-of-period voltage limit" begin
+    # Discharge in the expensive period is limited by the cell voltage at the END
+    # of the period: v(soc[t+1]) = OCV(soc[t+1]) − i·R ≥ v_min. Checking it only at
+    # soc[t] would let the discharge continue to soc_min.
+    ns, np, q, R = 300, 1, 50.0, 0.01
+    chem = linear_chemistry(; v_full=3.6, v_empty=3.0, r_internal=R, q_cell=q,
+        v_cell_min=3.3, soc_min=0.05, soc_max=0.95)
+    inv = AdvancedInverter(id="b", bus="bus1", s_max=100e3)
+    bat = IVQBattery(id="b", bus="bus1", chemistry=chem, n_series=ns, n_parallel=np,
+                     soc_init=0.9, inverter=inv, cyclic=true)
+    nets = [single_bus_net(; src_cost=0.20, pload=0.0),
+            single_bus_net(; src_cost=0.05, pload=0.0)]
+    res = solve_multiperiod_ivq(nets, [bat]; dt_h=1.0, solver_options=IVQ_TIGHT)
+    @test res.termination_status in ("LOCALLY_SOLVED", "OPTIMAL")
+    d = res.dispatch["b"]
+    @test d.i_cell[1] > 0 && d.i_cell[2] < 0
+    for t in 1:2
+        # Boundary voltages recomputed from the Rint law, not read from the model.
+        v0 = chem.ocv(d.soc[t]) - d.i_cell[t] * R
+        v1 = chem.ocv(d.soc[t+1]) - d.i_cell[t] * R
+        @test d.v_cell_start[t] ≈ v0  atol=IVQ_ATOL_V
+        @test d.v_cell_end[t] ≈ v1  atol=IVQ_ATOL_V
+        @test min(v0, v1) >= chem.v_cell_min - IVQ_ATOL_V
+        @test max(v0, v1) <= chem.v_cell_max + IVQ_ATOL_V
+    end
+    @test d.v_cell_end[1] ≈ chem.v_cell_min  atol=IVQ_ATOL_V      # the end limit binds
+    # Cycle energy: DC energy delivered plus cell ohmic loss equals the change in
+    # stored energy, which is zero for the cyclic horizon.
+    ohmic_wh = ns * np * R * sum(abs2, d.i_cell) * 1.0
+    @test sum(d.p_dc) * 1.0 + ohmic_wh ≈ 0.0  atol=IVQ_ATOL_WH
+end
+
 @testset "IVQ multi-period: tabulated (LFP) chemistry via smooth operator" begin
     # Tabulated OCV(soc) ⇒ the registered smooth-operator path, end to end.
     nets = [single_bus_net(; src_cost=0.20, pload=0.0),

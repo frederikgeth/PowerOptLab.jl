@@ -15,7 +15,9 @@ Where the power–energy ("PE") model — [`StorageDevice`](@ref) plus the
 state-of-charge balance in [`solve_multiperiod_opf`](@ref) — tracks energy with
 fixed one-way charging and discharging efficiencies, the IVQ model tracks
 **charge** and represents the cell **terminal voltage explicitly**. Voltage and
-current limits are constrained individually at the modeled operating points.
+current limits are constrained individually: at the operating point in a
+single-snapshot solve, and at both boundaries of every period in a multi-period
+solve.
 Two consequences matter for dispatch:
 
 - **Explicit modeled cell limits.** IVQ constrains the voltage and current of the
@@ -127,10 +129,11 @@ requires the corresponding cell data, fitted voltage model and network assumptio
 
 ## Multi-period arbitrage
 
-[`solve_multiperiod_ivq`](@ref) co-optimises a chronological sequence of
-snapshots with the SoC linking the periods — now `soc` is a *decision variable*,
-so `OCV(soc)` enters the model as a function of it (embedded for affine
-chemistries; a registered smooth operator for tabulated ones).
+[`solve_multiperiod_ivq`](@ref) co-optimizes a chronological sequence of
+snapshots, with the SoC linking the periods. The SoC is a decision variable, so
+`OCV(soc)` enters the model as a function of it: an affine expression for
+constant and linear chemistries, and a registered nonlinear operator for
+tabulated ones.
 
 ```julia
 nets = [net_expensive, net_cheap]            # e.g. differing voltage_source `cost`
@@ -141,15 +144,54 @@ res.dispatch["bat"].soc      # SoC trajectory (length T+1)
 res.dispatch["bat"].i_cell   # signed cell current per period
 ```
 
-The charge balance is a forward update ``q_{t+1} = q_t - i_t\,\Delta t``, which is
-**exact** for the piecewise-constant current of each period (there is one current
-variable per period), so it conserves charge exactly — for a cyclic horizon the
-closure ``\sum_t i_t\,\Delta t = 0`` is enforced term-for-term. (A true
-trapezoidal rule would need currents at all ``T{+}1`` time *nodes* with consistent
-endpoint semantics; the earlier per-interval average silently broke coulomb
-conservation and was removed.) Terminal state is set by `cyclic=true` (return to
-`soc_init`) or `soc_final`. The objective is the horizon energy cost (each
-snapshot's cost rate ``\times\,\Delta t``).
+### Time discretization
+
+Each period ``t`` of length ``\Delta t_t`` (h) has one cell current ``i_t``
+(A, positive on discharge), held constant over the period. The state of charge
+therefore moves linearly from ``\mathrm{soc}_t`` to ``\mathrm{soc}_{t+1}``, and
+three quantities follow from that path.
+
+The charge balance removes ``i_t \Delta t_t`` ampere-hours from a cell of
+capacity ``q_\text{cell}`` (Ah). It is exact for a constant current, so a cyclic
+horizon enforces ``\sum_t i_t \Delta t_t = 0``:
+
+```math
+\mathrm{soc}_{t+1} = \mathrm{soc}_t - \frac{i_t\,\Delta t_t}{q_\text{cell}}.
+```
+
+The DC energy of a period is the integral of terminal voltage times current
+along that path. With ``\langle f \rangle_t`` the mean of ``f`` over the SoC
+interval of period ``t``, the pack power coupled to the inverter is
+
+```math
+P_{\text{dc},t} = n_\text{s} n_\text{p}\, i_t \left(\langle \mathrm{OCV} \rangle_t - i_t \langle R \rangle_t\right),
+\qquad
+\langle f \rangle_t = \tfrac16\left(f(\mathrm{soc}_t) + 4 f(\bar{s}_t) + f(\mathrm{soc}_{t+1})\right),
+```
+
+where ``\bar{s}_t`` is the mid-period SoC. Simpson's rule is exact for a cubic
+in SoC, so the energy integral is exact for constant and linear OCV, and for
+tabulated (piecewise-cubic) OCV while a period stays within one knot interval.
+Across a knot its error has not been quantified. `v_cell` and `v_pack` in the
+results are this period-mean voltage, so `p_dc = v_pack · i_pack`.
+
+The terminal voltage ``\mathrm{OCV}(s) - i_t R(s)`` must stay within
+`v_cell_min` and `v_cell_max` over the whole period. The model enforces the
+limits at both period boundaries and reports those voltages as
+`v_cell_start` and `v_cell_end`. For monotone OCV and constant resistance the
+voltage is monotone along the path, so the boundary checks cover the period.
+With a tabulated `R(soc)` the interior is not checked.
+
+A model that evaluated OCV only at ``\mathrm{soc}_t`` would credit a discharge
+at the higher starting voltage and charge at the lower one. Every cycle would
+then gain about ``\mathrm{OCV}' \, Q \, \Delta\mathrm{soc}^2`` of energy, which an
+optimizer uses even at constant prices. The test suite checks for this
+directly: at equal prices, a lossless battery with OCV rising 1.2 V across its
+window must not lower the supply cost.
+
+Terminal state is set by `cyclic=true` (return to `soc_init`) or `soc_final`.
+The objective is the horizon energy cost: each snapshot's cost rate times
+``\Delta t_t``.
 
 !!! warning "Nonconvex — expect local optima"
     The coupled cell + inverter model over several periods is nonconvex
