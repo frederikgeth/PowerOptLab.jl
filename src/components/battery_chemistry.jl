@@ -357,7 +357,7 @@ end
 # for the (representative, not measured) capacity/limits.
 
 """
-    illustrative_lfp(; q_cell=100.0, r_internal=0.006, kwargs...)
+    illustrative_lfp(; q_cell=100.0, r_internal=0.0008, kwargs...)
 
 **Illustrative** lithium iron phosphate (LFP) shape — a flat ~3.2–3.3 V plateau
 between sharp knees. The flat OCV is where a constant-voltage PE-model is least
@@ -365,8 +365,11 @@ wrong in mid-SoC yet where the terminal-voltage and current limits still bite
 hardest at the knees — a good stress case for the IVQ model. Hand-drawn to a
 typical LFP voltage band (knee ≈ 2.5 V, nominal ≈ 3.2 V, charged ≈ 3.65 V); *not*
 a fit. `q_cell`/`r_internal` are representative round numbers, not a specific cell.
+The 0.8 mΩ resistance is of the sub-milliohm order of large prismatic cells, so
+the default 1C current is reachable within the voltage limits on the plateau
+(1C charge raises the terminal voltage by 0.08 V).
 """
-function illustrative_lfp(; q_cell::Float64=100.0, r_internal::Float64=0.006,
+function illustrative_lfp(; q_cell::Float64=100.0, r_internal::Float64=0.0008,
                           i_charge_max::Float64=q_cell, i_discharge_max::Float64=q_cell,
                           soc_min::Float64=0.05, soc_max::Float64=0.98)
     soc = [0.0, 0.03, 0.08, 0.15, 0.30, 0.50, 0.70, 0.85, 0.92, 0.97, 1.0]
@@ -421,13 +424,15 @@ function illustrative_nca(; q_cell::Float64=3.2, r_internal::Float64=0.035,
 end
 
 """
-    illustrative_lead_acid(; q_cell=100.0, r_internal=0.004, kwargs...)
+    illustrative_lead_acid(; q_cell=100.0, r_internal=0.0007, kwargs...)
 
 **Illustrative** lead-acid shape — a roughly linear OCV from ≈ 1.75 V (empty) to
 ≈ 2.15 V (full) per cell, via [`linear_chemistry`](@ref). Consistent with the
 textbook flooded/AGM OCV–SoC relation (e.g. IEEE 1188); endpoints only, *not* a fit.
+`r_internal` is per cell: 0.7 mΩ is one sixth of a round 4 mΩ for a 12 V block,
+so the default 1C discharge sags the cell by 0.07 V.
 """
-function illustrative_lead_acid(; q_cell::Float64=100.0, r_internal::Float64=0.004,
+function illustrative_lead_acid(; q_cell::Float64=100.0, r_internal::Float64=0.0007,
                                 i_charge_max::Float64=0.2q_cell, i_discharge_max::Float64=q_cell,
                                 soc_min::Float64=0.2, soc_max::Float64=1.0)
     return linear_chemistry(; name="illustrative-lead-acid", v_full=2.15, v_empty=1.75,

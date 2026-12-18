@@ -49,7 +49,9 @@ v(\text{soc}, i) = \mathrm{OCV}(\text{soc}) - i \cdot R(\text{soc}),
 This is the implemented 0th-order equivalent-circuit approximation, rather than
 the paper's empirical spline surface. With positive resistance, terminal voltage
 sags under discharge and rises under charge, using the supplied OCV and resistance
-curves. Rint omits polarization dynamics, relaxation, rate dependence and hysteresis (which
+curves. The only cell loss is the resistive ``i^2 R``; the model has no coulombic
+(charge) inefficiency and no self-discharge, so charge is conserved exactly.
+Rint omits polarization dynamics, relaxation, rate dependence and hysteresis (which
 matter especially for LFP — a hysteresis-aware RC model is the usual next step).
 The pack scales the cell by
 its series/parallel counts: ``v_\text{pack} = n_\text{series}\,v_\text{cell}``,

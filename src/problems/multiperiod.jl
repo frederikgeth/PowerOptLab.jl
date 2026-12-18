@@ -16,9 +16,9 @@ Result of [`solve_multiperiod_opf`](@ref).
   (SI), one per input net, in order.
 - `dispatch::Dict{String,NamedTuple}` — per device id, SI trajectories over the
   horizon: `p_charge`, `p_discharge`, `p_net` (discharge positive), `q`
-  (each length `T`), and `soc` (length `T+1`, energy in Wh at each step boundary,
-  `soc[1]` = initial). `energy_wh` is the explicit energy name (`soc` is retained
-  for compatibility). PE devices also report phase P/Q, conductor currents,
+  (each length `T`), and `energy_wh` (length `T+1`, stored energy in Wh at each
+  step boundary, `energy_wh[1]` = initial). `soc` is a compatibility alias with
+  the same Wh values; it is not a dimensionless state of charge. PE devices also report phase P/Q, conductor currents,
   operating-mode metadata and independent physical residuals in `diagnostics`.
 - `solve::SolveStatus` — exact normalized status and publication decision.
 """
@@ -170,7 +170,7 @@ optimality. Inspect `dispatch[id].diagnostics` in physical units.
 
 # Returns
 A [`MultiperiodResult`](@ref) with the per-period solutions and each device's SI
-charge/discharge/SOC trajectory.
+charge, discharge and stored-energy trajectories.
 """
 function solve_multiperiod_opf(nets::AbstractVector, devices::AbstractVector;
                                dt_h::Real=1.0,

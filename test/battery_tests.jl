@@ -65,6 +65,16 @@ end
         @test all(chem.r_internal(s) >= 0 for s in socs)
         @test !isempty(chem.source)                            # provenance recorded
     end
+    # Each preset's default current limits are reachable within its voltage
+    # limits at mid-window SoC, in both directions. A preset whose rated current
+    # is voltage-infeasible everywhere would present an implausible resistance
+    # as a chemistry effect.
+    for chem in (illustrative_lfp(), illustrative_nmc(), illustrative_nca(),
+                 illustrative_lead_acid(), illustrative_leaf())
+        s = (chem.soc_min + chem.soc_max) / 2
+        @test chem.ocv(s) + chem.i_charge_max * chem.r_internal(s) <= chem.v_cell_max
+        @test chem.ocv(s) - chem.i_discharge_max * chem.r_internal(s) >= chem.v_cell_min
+    end
     # LFP has the characteristically flat mid-SoC plateau.
     lfp = illustrative_lfp()
     @test abs(lfp.ocv(0.7) - lfp.ocv(0.3)) < 0.1

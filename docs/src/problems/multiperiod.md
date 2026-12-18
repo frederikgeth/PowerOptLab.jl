@@ -2,7 +2,7 @@
 
 > **Kind:** Problem specification · **Maturity:** promotion candidate · **Direction:** forward · **Temporal:** inter-temporal
 
-[`solve_multiperiod_opf`](@ref) co-optimises a sequence of network snapshots in
+[`solve_multiperiod_opf`](@ref) co-optimizes a sequence of network snapshots in
 one JuMP model, with storage/EV devices whose state of charge links each period
 to the next. This is the formulation the single-snapshot `solve_opf` cannot
 express, because state of charge couples time steps.
@@ -45,7 +45,7 @@ bat  = StorageDevice(id="bat", bus="bus1",
 res = solve_multiperiod_opf(nets, [bat]; dt_h=1.0)
 
 res.dispatch["bat"].p_net   # ≈ [ +40e3, −40e3 ]  discharge then charge (W)
-res.dispatch["bat"].soc     # ≈ [ 40e3, 0.0, 40e3 ]  (Wh, cyclic)
+res.dispatch["bat"].energy_wh   # ≈ [ 40e3, 0.0, 40e3 ]  (Wh, cyclic)
 ```
 
 For nonuniform telemetry or tariff intervals, supply one positive duration per
@@ -58,9 +58,9 @@ res = solve_multiperiod_opf(nets, [bat]; time_grid=grid)
 
 ## Multiple devices
 
-Pass a mix of [`StorageDevice`](@ref), [`EVDevice`](@ref) and
-[`ChargingSession`](@ref); each gets its own
-state-of-charge trajectory and constraints, all co-optimised in the same model:
+Pass a mix of [`StorageDevice`](@ref), [`EVDevice`](@ref),
+[`ChargingSession`](@ref) and [`IVQBattery`](@ref); each gets its own
+state-of-charge trajectory and constraints, all co-optimized in the same model:
 
 ```julia
 res = solve_multiperiod_opf(nets, [bat, ev1, ev2]; dt_h=0.5)
@@ -78,8 +78,10 @@ sees.
 
 [`solve_multiperiod_opf`](@ref) returns a [`MultiperiodResult`](@ref): the
 per-period BMOPFTools result dicts (`res.snapshots`) plus each device's SI
-`p_charge`, `p_discharge`, `p_net`, `q`, and `soc` trajectories in
-`res.dispatch`. See the API reference for [`solve_multiperiod_opf`](@ref) and
+`p_charge`, `p_discharge`, `p_net`, `q` and `energy_wh` trajectories in
+`res.dispatch`, with physical residuals in `res.dispatch[id].diagnostics`.
+`soc` is a compatibility alias of `energy_wh` in Wh. An
+[`IVQBattery`](@ref) reports the fields listed in [`MultiperiodIVQResult`](@ref). See the API reference for [`solve_multiperiod_opf`](@ref) and
 [`MultiperiodResult`](@ref).
 
 Numerical values are published only when the shared solve reaches `OPTIMAL` or
